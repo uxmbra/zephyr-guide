@@ -56,6 +56,12 @@ An address that is not part of the site at all (say `…/zephyr-guide/smelting`,
 
 The home page is built from the data, so its figures, section cards and latest changes keep themselves current. The one thing it needs from you: when you add a **new category** to `guide.json`, add a line about it to `SECTION_NOTES` in `dist/core.js`, which is the sentence shown on its card. The tests fail, and say so, if a category has no line. To move a card between the Crafting, Guides and Reference groups, edit `HOME_GROUPS` just below it; a category that no group names is shown under Crafting.
 
+## Hiding a section
+
+A section can be taken off the site without deleting it: add `"hidden": true` to its entry in `categories` in `dist/data/guide.json`. It disappears from the menu, the home page, search and the recipe editor, and an address for it (such as `#generic`) opens the home page instead. Its data file stays where it is and still loads, so nothing is lost.
+
+**Generic items** and **Heist guides** are hidden this way for now. To bring one back, delete its `"hidden": true` line (and add a What's new entry). Hiding Heist guides also hides the "Used in heist guides" box on heist item pages and the Heist guides tab in **Manage guide data**; the Heist items recipes are a separate section and stay visible.
+
 ## Loading speed
 
 The first lines of `dist/index.html` ask for `guide.json` and each category file while the stylesheets and scripts are still downloading, and `app.js` picks the answers up from `window.guideData`. Nothing needs doing when data changes. If you ever rename the `data/` folder or change how files are fetched in `load()` in `app.js`, change that small script to match.

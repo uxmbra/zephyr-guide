@@ -97,7 +97,7 @@ test('recipes, written guides and materials can be pinned; other pages cannot',(
  assert.deepEqual(pinDetails('#materials/steel',guide,recipes),{hash:'#materials/steel',label:'Steel',detail:'Material'});
  assert.deepEqual(pinDetails('#substances/cocaine',guide,recipes),{hash:'#substances/cocaine',label:'Cocaine',detail:'Substance guide'});
  assert.deepEqual(pinDetails('#gathering/scrap-yard',guide,recipes),{hash:'#gathering/scrap-yard',label:'Scrap Yard',detail:'Gathering guide'});
- assert.deepEqual(pinDetails('#heist-guides/fleeca',{...guide,heistGuides:[{id:'fleeca',name:'Fleeca'}]},recipes),{hash:'#heist-guides/fleeca',label:'Fleeca',detail:'Heist guide'});
+ assert.deepEqual(pinDetails('#heist-guides/fleeca',{...guide,categories:guide.categories.map(({hidden,...c})=>c),heistGuides:[{id:'fleeca',name:'Fleeca'}]},recipes),{hash:'#heist-guides/fleeca',label:'Fleeca',detail:'Heist guide'});
  const business=recipes.find(r=>r.categoryId==='business');
  for(const hash of ['','#ammo','#plan','#plan/ammo-9mm.60','#locations','#locations/smelter-174','#materials','#weapons/tier-2','#ammo/cayo','#business/'+business.id,'#ammo/removed-recipe','#materials/removed'])assert.equal(pinDetails(hash,guide,recipes),null,hash);
  // Every recipe outside Business can be pinned, and its pin leads back to it.
