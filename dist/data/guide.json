@@ -25,7 +25,8 @@
     {
       "id": "heist-guides",
       "name": "Heist Guides",
-      "file": "heist-guides.json"
+      "file": "heist-guides.json",
+      "hidden": true
     },
     {
       "id": "heist",
@@ -35,7 +36,8 @@
     {
       "id": "generic",
       "name": "Generic Items",
-      "file": "generic.json"
+      "file": "generic.json",
+      "hidden": true
     },
     {
       "id": "melee",

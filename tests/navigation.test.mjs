@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import {resolveRoute,searchGuide,GUIDE_SECTIONS,GUIDE_TEXT_FIELDS,esc,fmt} from '../dist/core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),recipes=guide.categories.flatMap(c=>read(c.file));
+// Heist guides are hidden for now; these tests switch every section on to check how its addresses work.
+const shown=g=>({...g,categories:g.categories.map(({hidden,...c})=>c)});
 test('addresses resolve to a section, with an optional recipe, tier, method, guide or location',()=>{
  assert.deepEqual(resolveRoute('',guide,recipes),{category:'home'});
  assert.deepEqual(resolveRoute('#nonsense',guide,recipes),{category:'home'});
@@ -18,11 +20,11 @@ test('addresses resolve to a section, with an optional recipe, tier, method, gui
  assert.deepEqual(resolveRoute('#substances/cocaine',guide,recipes),{category:'substances',substance:'cocaine'});
  assert.deepEqual(resolveRoute('#gathering/scrap-yard',guide,recipes),{category:'gathering',gathering:'scrap-yard'});
  assert.deepEqual(resolveRoute('#locations/smelter-174',guide,recipes),{category:'locations',location:'smelter-174'});
- const withGuides={...guide,heistGuides:[{id:'fleeca',name:'Fleeca'}]};
+ const withGuides={...shown(guide),heistGuides:[{id:'fleeca',name:'Fleeca'}]};
  assert.deepEqual(resolveRoute('#heist-guides/fleeca',withGuides,recipes),{category:'heist-guides',heistGuide:'fleeca'});
 });
 test('unknown or mismatched selections fall back to the section alone',()=>{
- for(const hash of ['#weapons/tier-9','#weapons/ammo-9mm','#ammo/weapon-vector','#substances/tea','#gathering/fishing','#heist-guides/missing','#locations/nowhere','#business/anything'])assert.deepEqual(resolveRoute(hash,guide,recipes),{category:hash.slice(1).split('/')[0]},hash);
+ for(const hash of ['#weapons/tier-9','#weapons/ammo-9mm','#ammo/weapon-vector','#substances/tea','#gathering/fishing','#heist-guides/missing','#locations/nowhere','#business/anything'])assert.deepEqual(resolveRoute(hash,shown(guide),recipes),{category:hash.slice(1).split('/')[0]},hash);
 });
 test('search ranks exact names first, then prefixes, then any match, and links each result',()=>{
  const brass=searchGuide('brass',guide,recipes);

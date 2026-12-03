@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {homeSections,SECTION_NOTES,EXTRA_PAGES,resolveRoute,pinDetails} from '../dist/core.js';
+import {homeSections,SECTION_NOTES,EXTRA_PAGES,resolveRoute,pinDetails,shownCategories} from '../dist/core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),recipes=guide.categories.flatMap(c=>read(c.file));
 test('the home page is where a visitor lands without an address',()=>{
@@ -13,9 +13,10 @@ test('the home page is where a visitor lands without an address',()=>{
 });
 test('the home page has a card for every section, once, each with a line about it',()=>{
  const groups=homeSections(guide),ids=groups.flatMap(g=>g.ids);
- assert.deepEqual([...ids].sort(),[...guide.categories.map(c=>c.id),'locations','materials','prices'].sort());
+ assert.deepEqual([...ids].sort(),[...shownCategories(guide).map(c=>c.id),'locations','materials','prices'].sort());
  assert.equal(new Set(ids).size,ids.length);
- for(const id of ids)assert.ok(SECTION_NOTES[id]?.trim(),`Add a line about "${id}" to SECTION_NOTES in dist/core.js so its home page card says what it is.`);
+ // Hidden sections need a line too, so bringing one back is a one-word change.
+ for(const id of [...ids,...guide.categories.map(c=>c.id)])assert.ok(SECTION_NOTES[id]?.trim(),`Add a line about "${id}" to SECTION_NOTES in dist/core.js so its home page card says what it is.`);
  for(const group of groups){assert.ok(group.title&&group.note);assert.ok(group.ids.length);}
  assert.deepEqual(groups.map(g=>g.title),['Crafting','Guides','Reference']);
 });

@@ -37,8 +37,6 @@ Everything in the guide has been gathered from real play in the city. Nothing is
 | 🔩 | **Business** | Repair kits and performance parts for mechanics |
 | 📍 | **Locations & benches** | Postcodes, map screenshots and bench photos for every spot |
 
-Heist guides and generic items are on the way.
-
 ## Take a look
 
 <table>
