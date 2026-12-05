@@ -35,6 +35,10 @@ Every photo also needs a small copy in `dist/images/thumbs/`, which is what page
 
 It adds the thumbnails that are missing and removes ones whose photo is gone (it needs Pillow: `python3 -m pip install Pillow`). Add `--all` to remake every thumbnail, which is only needed after replacing a photo under the same filename. The tests fail, and name this command, if a thumbnail is missing. The JSON still points at the full photo; the guide works out the thumbnail's address itself.
 
+## Guide steps
+
+In a guide's `steps` text, each line is one numbered step. A line that ends in a colon, such as `Growing the weed:`, becomes a small heading instead, and the numbering starts again under it. Use this to split a long guide into stages.
+
 ## Links to pages
 
 Every page has its own address, so links can point straight at a recipe, tier, guide or location:
