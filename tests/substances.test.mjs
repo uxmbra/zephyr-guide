@@ -16,3 +16,11 @@ test('substance guide images must be safe paths',()=>{
  for(const images of ['images/a.webp',[{}],[{src:'http://example.com/a.png'}],[{src:'../a.png'}],[{src:'images/a.webp',title:3}]])assert.throws(()=>validateData(withImages(images),[]));
  assert.equal(validateData(withImages([{src:'images/a.webp',title:'A'}]),[]),true);
 });
+test('weed guide has every section, grouped steps and its images exist',()=>{
+ const weed=guide.substanceGuides.weed;
+ for(const key of ['overview','requirements','locations','steps','tips'])assert.ok(weed[key].trim(),key);
+ const headings=weed.steps.split('\n').filter(line=>line.endsWith(':'));
+ assert.deepEqual(headings,['Growing the weed:','Bagging the weed:']);
+ assert.equal(weed.images.length,7);
+ for(const image of weed.images)assert.ok(fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src);
+});

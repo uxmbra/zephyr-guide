@@ -289,6 +289,8 @@ button.tag:hover{background:var(--gold-line);border-color:var(--gold);color:var(
 .guide-chapter p:last-child{margin-bottom:0}
 .guide-chapter li{padding-left:6px;margin-bottom:12px}
 .guide-chapter li::marker{color:var(--gold);font-weight:700}
+.guide-chapter .step-group{margin:20px 0 8px;font-size:.95rem;color:var(--text)}
+.guide-chapter .step-group:first-of-type{margin-top:4px}
 .guide-photos{margin-top:18px}
 .guide-photos .photo-slot img{height:240px}
 
