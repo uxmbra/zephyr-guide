@@ -1,4 +1,4 @@
-import {calculate,combinePlan,validateData,MAX_QUANTITY,formatDuration,planDuration,calculateAvailable,smelterRuns,SUBSTANCE_SECTIONS,GUIDE_SECTIONS,GUIDE_TEXT_FIELDS,AMMO_METHODS,GATHERING_METHODS,esc,fmt,resolveRoute,searchGuide,validateChangelog,unseenChanges,formatDate,THEMES,SYSTEM_THEME,resolveTheme,materialIndex,EXTRA_PAGES,encodePlan,expandPlan,pinDetails,thumbFor,SECTION_NOTES,homeSections,shownCategories,isShown,priceList,formatPrice,PRICE_MONEY,PRICE_CATEGORIES} from './core.js?v=23';
+import {calculate,combinePlan,validateData,MAX_QUANTITY,formatDuration,planDuration,calculateAvailable,smelterRuns,SUBSTANCE_SECTIONS,GUIDE_SECTIONS,GUIDE_TEXT_FIELDS,AMMO_METHODS,GATHERING_METHODS,esc,fmt,resolveRoute,searchGuide,validateChangelog,unseenChanges,formatDate,THEMES,SYSTEM_THEME,resolveTheme,materialIndex,recipeHash,EXTRA_PAGES,encodePlan,expandPlan,pinDetails,thumbFor,SECTION_NOTES,homeSections,shownCategories,isShown,priceList,formatPrice,PRICE_MONEY,PRICE_CATEGORIES} from './core.js?v=24';
 import {renderBusiness,configureBusiness} from './business.js?v=14';
 const $=s=>document.querySelector(s);
 const SITE_TITLE='Zephyr City Field Guide';
@@ -16,6 +16,7 @@ let substanceSection='meth';
 let heistGuideId;
 let gatheringMethod='hobo-camps';
 let materialId;
+let revealHash=null; // the address of a materials-list link just followed, see revealRecipe
 let priceKey,priceMoney='clean';
 // A plan opened from someone's link, waiting for the visitor to choose what to do with it.
 let sharedPlan=null;
@@ -153,7 +154,7 @@ try{history.scrollRestoration='manual';}catch{}
 // Following a link to something with the same name as the address (the plan box on a recipe page) makes the browser scroll
 // to it before the page changes, so the position is noted at the click, while it is still the reader's own.
 const noteLeaving=()=>{leaving={y:scrollY,at:performance.now()};};
-document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))noteLeaving();},true);
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a)return;noteLeaving();if(a.hasAttribute('data-reveal')&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.button))revealHash=a.getAttribute('href');},true);
 function keepPlace(y=leaving&&performance.now()-leaving.at<1000?leaving.y:scrollY){
   leaving=null;if(!stop)return;
   delete places[stop];places[stop]=Math.round(y);
@@ -171,7 +172,8 @@ addEventListener('pagehide',()=>{keepPlace(scrollY);try{sessionStorage.setItem(P
 // A different page appears at once where it should be; moving within the page you are on glides there (unless the device asks for less motion).
 function route(scroll=false){
   if(!guide)return;
-  const r=resolveRoute(location.hash,guide,recipes),behavior=r.category===category?'auto':'instant';
+  const r=resolveRoute(location.hash,guide,recipes),behavior=r.category===category?'auto':'instant',reveal=!!r.recipeId&&revealHash===location.hash;
+  revealHash=null;
   category=r.category;
   if(category==='materials')materialId=r.material;
   if(category==='prices'){priceKey=r.price;if(r.money)priceMoney=r.money;}
@@ -184,9 +186,18 @@ function route(scroll=false){
   let loaded=false;sharedPlan=null;
   if(category==='plan'&&r.shared){if(!plan.length){plan=r.shared;savePlan();loaded=true;}else if(encodePlan(plan)!==encodePlan(r.shared))sharedPlan=r.shared;}
   render();
-  const target=r.location&&$('#location-'+r.location)||r.price&&$('#price-'+r.price);
+  const target=r.location&&$('#location-'+r.location)||r.price&&$('#price-'+r.price)||reveal&&revealRecipe(r.recipeId);
   if(target)target.scrollIntoView({behavior});else if(scroll)scrollTo({top:0,behavior});
   if(loaded)toast('Shared plan loaded. It is saved on this device now.');
+}
+// A link from a materials list (the Materials page, a plan, "Where it goes") opens the recipe's page scrolled to the recipe itself,
+// which glows for a moment so it is clear what the link led to: the calculator, or the recipe's card on the Business page.
+function revealRecipe(id){
+  const el=category==='business'?document.querySelector(`[data-quota="${CSS.escape(id)}"]`)?.closest('.stock-part'):$('.calculator');
+  if(!el)return null;
+  el.classList.remove('revealed');void el.offsetWidth;el.classList.add('revealed');
+  el.addEventListener('animationend',()=>el.classList.remove('revealed'),{once:true});
+  return el;
 }
 // Go to an address, re-rendering if the page is already there.
 function navigate(hash){if(location.hash===hash)route(true);else{noteLeaving();location.hash=hash;}}
@@ -307,9 +318,9 @@ function renderHomeNews(){
 function renderMaterials(){
   const all=materialIndex(guide,recipes),m=all.find(x=>x.id===materialId),price=guide.items.find(i=>i.id===materialId)?.sellPrice,player=Object.keys(PRICE_MONEY).map(money=>[money,priceList(guide,recipes,money).find(p=>p.key===materialId&&p.low!==null)]).filter(([,p])=>p);
   const label=r=>r.name+(r.categoryId==='weapons'?' · Tier '+r.tier:r.categoryId==='ammo'?' · '+AMMO_METHODS[r.method]:'');
-  const link=(r,text,note)=>`<li><a class="item-link" href="#${esc(r.categoryId)}/${esc(r.id)}">${esc(text)}${note?` <small>${esc(note)}</small>`:''}</a></li>`;
+  const link=(r,text,note)=>`<li><a class="item-link" href="${esc(recipeHash(r))}" data-reveal>${esc(text)}${note?` <small>${esc(note)}</small>`:''}</a></li>`;
   const groups=m?shownCategories(guide).map(c=>[c,m.usedIn.filter(u=>u.recipe.categoryId===c.id)]).filter(([,list])=>list.length):[];
-  const detail=m?`<section class="material-detail" aria-label="${esc(m.name)}"><div class="section-header"><div><p class="eyebrow">MATERIAL</p><h2>${esc(m.name)}</h2></div><span class="muted">Used in ${fmt(m.usedIn.length)} ${m.usedIn.length===1?'recipe':'recipes'}${price===undefined?'':' · sells for $'+fmt(price)+' each'}${player.map(([money,p])=>` · <a href="#prices/${money}/${esc(p.key)}">players pay ${formatPrice(p)} ${esc(PRICE_MONEY[money].toLowerCase())}</a>`).join('')}</span></div><h3>How to get it</h3>${m.madeBy.length?`<ul class="item-links">${m.madeBy.map(r=>link(r,guide.categories.find(c=>c.id===r.categoryId).name+': '+r.ingredients.map(i=>fmt(i.quantity)+' '+itemName(i.itemId)).join(' + ')+' makes '+fmt(r.outputQuantity)+' '+m.name)).join('')}</ul>`:'<p class="muted">No recipe in the guide makes this. It is gathered, bought or found in the city.</p>'}<h3>What it is used for</h3>${groups.length?groups.map(([c,list])=>`<div class="material-uses"><h4>${esc(c.name)} <small>${fmt(list.length)}</small></h4><ul class="item-links">${list.map(u=>link(u.recipe,label(u.recipe),fmt(u.quantity)+' per craft')).join('')}</ul></div>`).join(''):'<p class="muted">No recipe in the guide uses it yet.</p>'}</section>`:'';
+  const detail=m?`<section class="material-detail" aria-label="${esc(m.name)}"><div class="section-header"><div><p class="eyebrow">MATERIAL</p><h2>${esc(m.name)}</h2></div><span class="muted">Used in ${fmt(m.usedIn.length)} ${m.usedIn.length===1?'recipe':'recipes'}${price===undefined?'':' · sells for $'+fmt(price)+' each'}${player.map(([money,p])=>` · <a href="#prices/${money}/${esc(p.key)}">players pay ${formatPrice(p)} ${esc(PRICE_MONEY[money].toLowerCase())}</a>`).join('')}</span></div><h3>How to get it</h3>${m.madeBy.length||m.gatheredFrom.length?`<ul class="item-links">${m.madeBy.map(r=>link(r,guide.categories.find(c=>c.id===r.categoryId).name+': '+r.ingredients.map(i=>fmt(i.quantity)+' '+itemName(i.itemId)).join(' + ')+' makes '+fmt(r.outputQuantity)+' '+m.name)).join('')}${m.gatheredFrom.map(id=>`<li><a class="item-link" href="#gathering/${esc(id)}">Gathering: ${esc(GATHERING_METHODS[id])}</a></li>`).join('')}</ul>`:'<p class="muted">No recipe in the guide makes this. It is gathered, bought or found in the city.</p>'}<h3>What it is used for</h3>${groups.length?groups.map(([c,list])=>`<div class="material-uses"><h4>${esc(c.name)} <small>${fmt(list.length)}</small></h4><ul class="item-links">${list.map(u=>link(u.recipe,label(u.recipe),fmt(u.quantity)+' per craft')).join('')}</ul></div>`).join(''):'<p class="muted">No recipe in the guide uses it yet.</p>'}</section>`:'';
   $('#content').innerHTML=`${detail}<section class="material-list" aria-label="All materials"><div class="section-header"><div><p class="eyebrow">ALL MATERIALS</p><h2>${m?'Look up another':'Pick a material'}</h2></div><span class="muted">${fmt(all.length)} materials</span></div><label class="visually-hidden" for="material-filter">Filter materials by name</label><input id="material-filter" type="search" placeholder="Filter materials" autocomplete="off"><div class="material-grid">${all.map(x=>`<a href="#materials/${esc(x.id)}" class="material-chip${x.id===materialId?' active':''}" ${x.id===materialId?'aria-current="true"':''} data-name="${esc(x.name.toLowerCase())}"><span>${esc(x.name)}</span><small>${fmt(x.usedIn.length)} ${x.usedIn.length===1?'recipe':'recipes'}${x.madeBy.length?' · can be made':''}</small></a>`).join('')}</div><p id="material-empty" class="muted" hidden>No material matches that.</p></section>`;
   $('#material-filter').oninput=e=>{const q=e.target.value.trim().toLowerCase();let shown=0;document.querySelectorAll('.material-chip').forEach(chip=>{chip.hidden=!chip.dataset.name.includes(q);if(!chip.hidden)shown++;});$('#material-empty').hidden=shown>0;};
 }
@@ -380,11 +391,11 @@ function sellValue(r,result){
 }
 function usedInRecipes(r){
   if(!r.outputItemId)return '';
-  const item=itemName(r.outputItemId),users=recipes.filter(o=>o.ingredients.some(i=>i.itemId===r.outputItemId)),groups=shownCategories(guide).map(c=>[c,users.filter(o=>o.categoryId===c.id)]).filter(([,list])=>list.length);
+  const item=itemName(r.outputItemId),users=recipes.filter(o=>isShown(guide,o.categoryId)&&o.ingredients.some(i=>i.itemId===r.outputItemId)),groups=shownCategories(guide).map(c=>[c,users.filter(o=>o.categoryId===c.id)]).filter(([,list])=>list.length);
   const label=o=>o.name+(o.categoryId==='weapons'?' · Tier '+o.tier:o.categoryId==='ammo'?' · '+AMMO_METHODS[o.method]:'');
   return `<section class="used-in-recipes" aria-label="Recipes that use ${esc(item)}"><div class="section-header"><div><p class="eyebrow">USED IN</p><h2>Where ${esc(item)} goes</h2></div><span class="muted">${users.length?fmt(users.length)+(users.length===1?' recipe':' recipes'):''}</span></div>${groups.length?groups.map(([c,list])=>`<details><summary>${esc(c.name)} <small>${fmt(list.length)}</small></summary><ul class="item-links">${list.map(o=>`<li><button type="button" class="item-link" data-goto-recipe="${esc(o.id)}">${esc(label(o))}</button></li>`).join('')}</ul></details>`).join(''):'<p class="muted">No recipe in the guide uses it yet.</p>'}</section>`;
 }
-function gotoRecipe(id){const r=recipes.find(r=>r.id===id);navigate('#'+r.categoryId+'/'+r.id);}
+function gotoRecipe(id){const r=recipes.find(r=>r.id===id);revealHash=recipeHash(r);navigate(revealHash);}
 function runsNote(r,batches){const runs=smelterRuns(r,batches);return runs?`<p class="limit-note">That is ${fmt(runs.runs)} smelter runs of up to ${fmt(runs.perRun)} smelts each.</p>`:'';}
 function otherMethods(r){const others=recipes.filter(o=>o.categoryId===r.categoryId&&o.id!==r.id&&productName(o)===productName(r));return others.length?`<div class="other-method"><p class="eyebrow">OTHER METHOD</p>${others.map(o=>`<button type="button" data-variant="${esc(o.id)}">${esc(o.ingredients.map(i=>fmt(i.quantity)+' '+itemName(i.itemId)).join(' + '))} makes ${fmt(o.outputQuantity)} ${esc(o.outputName||o.name)}</button>`).join('')}</div>`:'';}
 // Pages show the small copy of a photo; if that is missing the full picture is used instead.
@@ -451,7 +462,7 @@ function renderPlan(){
   if(!$('#plan'))return;
   savePlan();
   const view=planView(),names=breakable(),some=names.length>3?names.slice(0,3).join(', ')+' and more':names.join(', ').replace(/, ([^,]*)$/,' and $1');
-  $('#plan').innerHTML=`<section class="plan"><div class="section-header"><h2>Your crafting plan</h2><span class="muted">Saved on this device</span></div>${!plan.length?`<p class="muted">${category==='plan'?'Your plan is empty. Open any recipe, set how many you need and choose Add to crafting plan. Everything you add is combined here into one materials list.':'Add recipes to combine their materials into one preparation list. It stays here until you clear it.'}</p>`:`<ul>${plan.map(p=>{const r=recipes.find(r=>r.id===p.recipeId);return `<li><div><a href="#${esc(r.categoryId)}/${esc(r.id)}">${esc(r.name)}</a> <small data-plan-note="${esc(p.recipeId)}">${planNote(p)}</small></div><div class="plan-entry"><input type="number" min="1" max="${MAX_QUANTITY}" step="1" inputmode="numeric" data-plan-quantity="${esc(p.recipeId)}" aria-label="How many ${esc(r.name)} you want" value="${p.quantity}"><button data-remove="${esc(p.recipeId)}" aria-label="Remove ${esc(r.name)} from plan">Remove</button></div></li>`;}).join('')}</ul>${names.length?`<label class="plan-raw"><input type="checkbox" id="plan-raw" ${rawMode?'checked':''}><span><strong>Break down to raw materials</strong><small>Works out the smelting for ${esc(some)}, so the list shows what to gather.</small></span></label>`:''}<div class="plan-time">${planTime(view)}</div><table><thead><tr><th>Material</th><th>Required</th><th>You have</th><th>Still need</th></tr></thead><tbody>${planRows(view)}</tbody></table><p class="fine">Change an amount in the list to update the totals. Repeated requests for the same recipe are combined before rounding to full crafts. ${view.steps.length?'What you already have of a metal reduces how much is smelted, and so the ore for it.':'Inventory reduces the shopping list, not the number of crafts.'}</p><div class="plan-actions"><button id="copy-plan">Copy materials list</button><button id="share-plan">Copy plan link</button><button id="clear-plan" class="quiet">Clear plan</button></div><p id="plan-status" role="status" class="fine"></p>`}</section>`;
+  $('#plan').innerHTML=`<section class="plan"><div class="section-header"><h2>Your crafting plan</h2><span class="muted">Saved on this device</span></div>${!plan.length?`<p class="muted">${category==='plan'?'Your plan is empty. Open any recipe, set how many you need and choose Add to crafting plan. Everything you add is combined here into one materials list.':'Add recipes to combine their materials into one preparation list. It stays here until you clear it.'}</p>`:`<ul>${plan.map(p=>{const r=recipes.find(r=>r.id===p.recipeId);return `<li><div><a href="${esc(recipeHash(r))}" data-reveal>${esc(r.name)}</a> <small data-plan-note="${esc(p.recipeId)}">${planNote(p)}</small></div><div class="plan-entry"><input type="number" min="1" max="${MAX_QUANTITY}" step="1" inputmode="numeric" data-plan-quantity="${esc(p.recipeId)}" aria-label="How many ${esc(r.name)} you want" value="${p.quantity}"><button data-remove="${esc(p.recipeId)}" aria-label="Remove ${esc(r.name)} from plan">Remove</button></div></li>`;}).join('')}</ul>${names.length?`<label class="plan-raw"><input type="checkbox" id="plan-raw" ${rawMode?'checked':''}><span><strong>Break down to raw materials</strong><small>Works out the smelting for ${esc(some)}, so the list shows what to gather.</small></span></label>`:''}<div class="plan-time">${planTime(view)}</div><table><thead><tr><th>Material</th><th>Required</th><th>You have</th><th>Still need</th></tr></thead><tbody>${planRows(view)}</tbody></table><p class="fine">Change an amount in the list to update the totals. Repeated requests for the same recipe are combined before rounding to full crafts. ${view.steps.length?'What you already have of a metal reduces how much is smelted, and so the ore for it.':'Inventory reduces the shopping list, not the number of crafts.'}</p><div class="plan-actions"><button id="copy-plan">Copy materials list</button><button id="share-plan">Copy plan link</button><button id="clear-plan" class="quiet">Clear plan</button></div><p id="plan-status" role="status" class="fine"></p>`}</section>`;
   if(!plan.length)return;
   // Typing a new amount updates that recipe and everything worked out from it straight away.
   document.querySelectorAll('[data-plan-quantity]').forEach(input=>input.oninput=()=>{

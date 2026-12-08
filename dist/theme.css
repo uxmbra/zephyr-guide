@@ -712,3 +712,8 @@ a.button{text-decoration:none}
 .price-empty-group{margin:0;padding:10px 6px;border-top:1px solid var(--line);font-size:.85rem}
 .price-report .quiet{padding:4px 8px;color:var(--accent-strong)}
 @media(max-width:680px){.price-table{font-size:.85rem}.price-table th,.price-table td{padding:9px 4px}.price-table td:last-child,.price-table thead th:last-child{width:4.5rem}}
+/* A recipe reached from a materials list glows for a moment (see revealRecipe in app.js). */
+.calculator,.stock-part{scroll-margin-top:20px}
+.revealed{box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+@media(prefers-reduced-motion:no-preference){.revealed{animation:reveal 2.4s ease-out both}@keyframes reveal{0%,35%{box-shadow:0 0 0 3px var(--accent),0 0 0 10px var(--accent-tint-strong),var(--shadow)}100%{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--shadow)}}}
+@media(max-width:1000px){.calculator,.stock-part{scroll-margin-top:84px}}

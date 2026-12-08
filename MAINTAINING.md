@@ -82,6 +82,14 @@ The **Materials** page is built from the recipes, so it needs no upkeep: every i
 
 The same `outputItemId` is what lets a crafting plan be broken down to raw materials: any material that a recipe produces is replaced by that recipe's ingredients. A new smelting recipe joins in as soon as it has an `outputItemId`.
 
+Links on a material page (and in the crafting plan, and a smelting recipe's "Where it goes" list) open the recipe's page scrolled to the recipe, which glows for a moment. Recipes in a hidden section are left off material pages, since their pages can't be opened. The tests open every one of these links and fail if any lands anywhere other than its recipe.
+
+A raw material can also point to the Gathering guides that say where to find it. Add a `gathering` list to the item in `guide.json`, naming guides by ID (`hobo-camps`, `bin-diving`, `metal-detecting`, `scrap-yard`, `recycling-centre`):
+
+    {"id":"metal-scrap","name":"Metal Scrap","gathering":["scrap-yard"]}
+
+Its page then shows a "Gathering: Scrap Yard" link under "How to get it". Without the list, the page says the item is gathered, bought or found in the city.
+
 ## Player prices
 
 The **Prices** page lists what players pay each other. It has a **Clean** and a **Dirty** tab (`#prices/clean`, `#prices/dirty`), and each tab groups its prices under Materials, Guns, Ammo, BP's and Drugs (the list is `PRICE_CATEGORIES` in `dist/core.js`). The prices live in the `playerPrices` list in `dist/data/guide.json`. The Clean tab also lists every material with a `sellPrice`, marked "Not known yet" until it has a player price, so the two can be compared.
