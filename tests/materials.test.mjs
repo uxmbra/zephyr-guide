@@ -16,7 +16,7 @@ test('the materials index lists every item once, by name, with what makes it and
   for(const r of m.madeBy)assert.equal(r.outputItemId,m.id);
  }
  assert.equal(index.reduce((sum,m)=>sum+m.usedIn.length,0),recipes.reduce((sum,r)=>sum+r.ingredients.length,0));
- const tiny=materialIndex({items:[{id:'b',name:'Bolt'},{id:'a',name:'Axle'}]},[{id:'r',ingredients:[{itemId:'b',quantity:2}],outputItemId:'a'}]);
+ const tiny=materialIndex({categories:[{id:'parts',name:'Parts'}],items:[{id:'b',name:'Bolt'},{id:'a',name:'Axle'}]},[{id:'r',categoryId:'parts',ingredients:[{itemId:'b',quantity:2}],outputItemId:'a'}]);
  assert.deepEqual(tiny.map(m=>[m.id,m.madeBy.length,m.usedIn.length]),[['a',1,0],['b',0,1]]);
 });
 test('the Materials and Plan pages have addresses',()=>{

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-08-material-links-take-you-straight-to-the-",
+    "date": "2026-12-08",
+    "title": "Material links take you straight to the recipe",
+    "notes": [
+      "On the Materials page, your crafting plan and a smelting recipe's Where it goes list, a recipe link now scrolls to that recipe and highlights it, instead of leaving you at the top of the page.",
+      "Business recipes, like Repair Kit, now open with their card highlighted on the Business page."
+    ]
+  },
+  {
     "id": "2026-12-05-weed-guide",
     "date": "2026-12-05",
     "title": "Weed guide",

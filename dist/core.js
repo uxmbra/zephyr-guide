@@ -161,8 +161,19 @@ export function priceList(guide,recipes,money='clean'){
 }
 // "$40" for one price, "$40–$60" for a range, or "" while it is not known.
 export const formatPrice=row=>row.low===null?'':'$'+fmt(row.low)+(row.high!==row.low?'–$'+fmt(row.high):'');
+// The address of a recipe's page. Every link to a recipe is built with this, so the tests can check each one opens that recipe.
+export const recipeHash=r=>'#'+r.categoryId+'/'+r.id;
+// Only recipes in sections the site shows are listed, so every one of them can be linked to. An item's optional `gathering`
+// list names the Gathering guides (GATHERING_METHODS) that say where to find it.
 export function materialIndex(guide,recipes){
-  return guide.items.map(item=>({id:item.id,name:item.name,madeBy:recipes.filter(r=>r.outputItemId===item.id),usedIn:recipes.flatMap(r=>{const i=r.ingredients.find(i=>i.itemId===item.id);return i?[{recipe:r,quantity:i.quantity}]:[];})})).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+  const live=recipes.filter(r=>isShown(guide,r.categoryId)),gathering=isShown(guide,'gathering');
+  return guide.items.map(item=>({id:item.id,name:item.name,madeBy:live.filter(r=>r.outputItemId===item.id),usedIn:live.flatMap(r=>{const i=r.ingredients.find(i=>i.itemId===item.id);return i?[{recipe:r,quantity:i.quantity}]:[];}),gatheredFrom:gathering?(item.gathering||[]).filter(id=>Object.hasOwn(GATHERING_METHODS,id)):[]})).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+}
+// Every link a material's page shows, with the page each one should open: the recipes that make it or use it, and the Gathering guides for it.
+export function materialLinks(guide,recipes,itemId){
+  const m=materialIndex(guide,recipes).find(x=>x.id===itemId);
+  if(!m)return [];
+  return [...m.madeBy.map(r=>({hash:recipeHash(r),recipeId:r.id,categoryId:r.categoryId})),...m.usedIn.map(u=>({hash:recipeHash(u.recipe),recipeId:u.recipe.id,categoryId:u.recipe.categoryId})),...m.gatheredFrom.map(id=>({hash:'#gathering/'+id,gathering:id,categoryId:'gathering'}))];
 }
 // How many single-letter slips (a wrong, missing, extra or swapped letter) turn one word into another, up to `max`.
 // Used to forgive a typo in a search, so it gives up as soon as the words are clearly different.
@@ -306,6 +317,7 @@ export function validateData(guide,recipes,{links=true}={}){
   for(const c of guide.categories)if(c?.hidden!==undefined&&typeof c.hidden!=='boolean')fail('A category\'s "hidden" must be true or false.');
   for(const key of ['categories','items','locations','benches']){ids[key]=new Set();for(const row of guide[key]){if(!row||typeof row.id!=='string'||!/^[a-z0-9-]+$/.test(row.id)||!row.name||typeof row.name!=='string'||ids[key].has(row.id))fail('Invalid or duplicate ID/name in '+key+'.');ids[key].add(row.id);}}
   for(const item of guide.items)if(item.sellPrice!==undefined&&(!Number.isSafeInteger(item.sellPrice)||item.sellPrice<0))fail(item.name+' needs a sell price in whole dollars.');
+  for(const item of guide.items)if(item.gathering!==undefined&&(!Array.isArray(item.gathering)||item.gathering.some(id=>!Object.hasOwn(GATHERING_METHODS,id))||new Set(item.gathering).size!==item.gathering.length))fail(item.name+' has a gathering list that names an unknown Gathering guide. Use: '+Object.keys(GATHERING_METHODS).join(', ')+'.');
   if(guide.playerPrices!==undefined){
     if(!Array.isArray(guide.playerPrices))fail('Player prices must be a list.');
     const keys=new Set(),dollars=n=>Number.isSafeInteger(n)&&n>=0,price=v=>dollars(v)||Array.isArray(v)&&v.length===2&&v.every(dollars)&&v[0]<v[1];
