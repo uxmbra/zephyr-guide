@@ -331,6 +331,10 @@
       "name": "Sweeper Shotgun Blueprint"
     },
     {
+      "id": "mini-smg-blueprint",
+      "name": "Mini SMG Blueprint"
+    },
+    {
       "id": "ruger-57-blueprint",
       "name": "Ruger 57 BP"
     },
