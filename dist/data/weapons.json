@@ -972,6 +972,47 @@
     "source": "Supplied by guide maintainer"
   },
   {
+    "id": "weapon-mini-smg",
+    "name": "Mini SMG",
+    "categoryId": "weapons",
+    "tier": 2,
+    "benchId": "weapons-tier-2",
+    "outputQuantity": 1,
+    "craftTimeSeconds": 90,
+    "ingredients": [
+      {
+        "itemId": "mini-smg-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 180
+      },
+      {
+        "itemId": "steel",
+        "quantity": 135
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 60
+      },
+      {
+        "itemId": "plastic",
+        "quantity": 85
+      },
+      {
+        "itemId": "silver-ingot",
+        "quantity": 20
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 2
+      }
+    ],
+    "notes": "Craft time is approximately 1 minute 30 seconds per weapon, based on maintainer observations.",
+    "source": "Supplied by guide maintainer"
+  },
+  {
     "id": "weapon-ruger-57",
     "name": "Ruger 57",
     "categoryId": "weapons",
