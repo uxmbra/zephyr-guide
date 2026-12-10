@@ -33,7 +33,7 @@ test('search finds materials, after recipes of the same name',()=>{
  assert.equal(steel[0].hash,'#smelting/smelting-steel');
  const material=steel.find(r=>r.hash==='#materials/steel');
  assert.match(material.detail,/^Material · used in \d+ recipes$/);
- assert.deepEqual(searchGuide('gun powder',guide,recipes).map(r=>r.hash),['#materials/gun-powder']);
+ assert.deepEqual(searchGuide('gun powder',guide,recipes).map(r=>r.hash).filter(h=>!h.startsWith('#prices/')),['#materials/gun-powder']); // A player price row for it may follow.
 });
 test('search matches several words across a name and its detail line',()=>{
  assert.deepEqual(searchGuide('cayo 9mm',guide,recipes).map(r=>r.hash),['#ammo/ammo-cayo-9mm']);

@@ -80,3 +80,24 @@ test('mistakes in player prices are caught with a clear message',()=>{
  assert.throws(()=>validateData(withPrices([{itemId:'steel',clean:5},{itemId:'steel',dirty:6}]),recipes),/listed twice/);
  assert.throws(()=>validateData({...guide,playerPrices:{steel:5}},recipes),/must be a list/);
 });
+test('a price can be split into buy and sell, each a number or a range',()=>{
+ const g=withPrices([
+  {itemId:'iron',clean:{buy:230,sell:350},dirty:{sell:[300,320]}},
+  {id:'ak47',name:'AK47',category:'guns',clean:{buy:2800000}},
+ ]),clean=priceList(g,recipes,'clean'),dirty=priceList(g,recipes,'dirty'),get=(rows,key)=>rows.find(r=>r.key===key);
+ assert.equal(validateData(g,recipes),true);
+ assert.equal(formatPrice(get(clean,'iron')),'Buy $230 · Sell $350');
+ assert.deepEqual([get(clean,'iron').low,get(clean,'iron').high],[230,350],'low and high span both sides');
+ assert.equal(formatPrice(get(dirty,'iron')),'Sell $300–$320');
+ assert.equal(formatPrice(get(clean,'ak47')),'Buy $2,800,000');
+ assert.equal(get(clean,'steel')?.buy??null,null);
+ assert.match(searchGuide('iron',g,recipes).find(r=>r.hash==='#prices/clean/iron').detail,/^Clean price · Buy \$230 · Sell \$350 each$/);
+ const bad=entry=>assert.throws(()=>validateData(withPrices([entry]),recipes),/buy and sell prices/);
+ bad({itemId:'iron',clean:{}});
+ bad({itemId:'iron',clean:{buy:230,cost:5}});
+ bad({itemId:'iron',clean:{buy:12.5}});
+ bad({itemId:'iron',clean:{sell:[60,40]}});
+});
+test('every live player price shows a price',()=>{
+ for(const money of Object.keys(PRICE_MONEY))for(const row of priceList(guide,recipes,money))if(row.low!==null)assert.ok(formatPrice(row),row.key+' has a price but shows none');
+});

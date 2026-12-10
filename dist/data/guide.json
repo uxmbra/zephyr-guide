@@ -563,6 +563,640 @@
         180
       ],
       "updated": "2026-11-23"
+    },
+    {
+      "id": "suppressor",
+      "name": "Suppressor",
+      "category": "guns",
+      "clean": {
+        "buy": 500000
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "suppressor-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "sell": 400000
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "extended-pistol-clip",
+      "name": "Extended Pistol Clip",
+      "category": "guns",
+      "clean": {
+        "sell": 400000
+      },
+      "updated": "2026-08-23"
+    },
+    {
+      "itemId": "extended-pistol-clip-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "sell": 300000
+      },
+      "updated": "2026-08-23"
+    },
+    {
+      "itemId": "hkus-pistol-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 300000,
+        "sell": 400000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "m270d-pistol-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 300000,
+        "sell": 400000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "pistol-50-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 400000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "ap-pistol",
+      "name": "AP Pistol",
+      "category": "guns",
+      "clean": {
+        "sell": 500000
+      },
+      "updated": "2026-08-23"
+    },
+    {
+      "itemId": "ap-pistol-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "sell": 400000
+      },
+      "updated": "2026-08-23"
+    },
+    {
+      "id": "assault-rifle",
+      "name": "Assault Rifle",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "assault-rifle-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "famas",
+      "name": "Famas",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "famas-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "ppsh41",
+      "name": "PPSH41",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "ppsh41-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "scar-l-black",
+      "name": "SCAR-L Black",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "scar-l-black-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "ak47",
+      "name": "AK47",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "ak47-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "xm7",
+      "name": "XM7",
+      "category": "guns",
+      "clean": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "dirty": {
+        "buy": 2800000,
+        "sell": 3000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "itemId": "xm7-blueprint",
+      "category": "blueprints",
+      "clean": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "dirty": {
+        "buy": 1800000,
+        "sell": 2000000
+      },
+      "updated": "2026-08-19"
+    },
+    {
+      "id": "lvl-10-joints",
+      "name": "Lvl 10 Joints",
+      "category": "drugs",
+      "clean": {
+        "sell": 10000
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "action-figures",
+      "name": "Action Figures",
+      "category": "materials",
+      "clean": {
+        "buy": 50,
+        "sell": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "aluminum",
+      "clean": {
+        "buy": 100,
+        "sell": 250
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "auto-parts",
+      "name": "Auto Parts",
+      "category": "materials",
+      "clean": {
+        "buy": 2000,
+        "sell": 3500
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "bag-slasher",
+      "name": "Bag Slasher",
+      "category": "materials",
+      "clean": {
+        "buy": 100000,
+        "sell": 600000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "bandages",
+      "name": "Bandages",
+      "category": "materials",
+      "clean": {
+        "buy": 30,
+        "sell": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "bottle-caps",
+      "clean": {
+        "buy": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "brass",
+      "clean": {
+        "buy": 400,
+        "sell": 550
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "broken-cups",
+      "name": "Broken Cups",
+      "category": "materials",
+      "clean": {
+        "buy": 10,
+        "sell": 150
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "bullet-casings",
+      "clean": {
+        "buy": 150,
+        "sell": 250
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "carbon",
+      "clean": {
+        "buy": 2,
+        "sell": 50
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "carbon-fiber",
+      "clean": {
+        "buy": 200,
+        "sell": 400
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "copper",
+      "clean": {
+        "buy": 200,
+        "sell": 325
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "copper-ore",
+      "clean": {
+        "buy": 100,
+        "sell": 180
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "electric-scrap",
+      "clean": {
+        "buy": 50,
+        "sell": 150
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "fabric-scrap",
+      "clean": {
+        "buy": 100,
+        "sell": 250
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "garbage",
+      "name": "Garbage",
+      "category": "materials",
+      "clean": {
+        "buy": 50,
+        "sell": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "glass",
+      "clean": {
+        "buy": 50,
+        "sell": 100
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "gold-ingot",
+      "clean": {
+        "buy": 2500,
+        "sell": 4500
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "gold-ore",
+      "clean": {
+        "buy": 400,
+        "sell": 800
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "gun-powder",
+      "clean": {
+        "buy": 5,
+        "sell": 30
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "hardened-case",
+      "name": "Hardened Case",
+      "category": "materials",
+      "clean": {
+        "buy": 30000,
+        "sell": 45000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "heavy-bandages",
+      "name": "Heavy Bandages",
+      "category": "materials",
+      "clean": {
+        "buy": 2500,
+        "sell": 5000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "iron",
+      "clean": {
+        "buy": 230,
+        "sell": 350
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "iron-ore",
+      "clean": {
+        "buy": 100,
+        "sell": 180
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "junk-items",
+      "name": "Junk Items",
+      "category": "materials",
+      "clean": {
+        "buy": 50,
+        "sell": 200
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "metal-scrap",
+      "clean": {
+        "buy": 100,
+        "sell": 200
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "mining-tres-chest",
+      "name": "Mining Tres Chest",
+      "category": "materials",
+      "clean": {
+        "buy": 2500,
+        "sell": 7000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "plastic",
+      "clean": {
+        "buy": 300,
+        "sell": 450
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "id": "recycle-boxes",
+      "name": "Recycle Boxes",
+      "category": "materials",
+      "clean": {
+        "buy": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "rubber",
+      "clean": {
+        "buy": 350,
+        "sell": 500
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "silver-ingot",
+      "clean": {
+        "buy": 1500,
+        "sell": 2500
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "silver-ore",
+      "clean": {
+        "buy": 200,
+        "sell": 400
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "special-case",
+      "name": "Special Case",
+      "category": "materials",
+      "clean": {
+        "buy": 20000,
+        "sell": 35000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "special-medicated-lollipop",
+      "name": "Special Medicated Lollipop",
+      "category": "materials",
+      "clean": {
+        "buy": 1000,
+        "sell": 5000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "spray",
+      "name": "Spray",
+      "category": "materials",
+      "clean": {
+        "buy": 1000,
+        "sell": 20000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "spray-remover",
+      "name": "Spray Remover",
+      "category": "materials",
+      "clean": {
+        "buy": 20000,
+        "sell": 80000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "steel",
+      "clean": {
+        "buy": 400,
+        "sell": 600
+      },
+      "updated": "2026-08-16"
+    },
+    {
+      "itemId": "steel-trash",
+      "clean": {
+        "buy": 100,
+        "sell": 250
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "teddy-bears",
+      "name": "Teddy Bears",
+      "category": "materials",
+      "clean": {
+        "buy": 50,
+        "sell": 300
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "weapon-tints",
+      "name": "Weapon Tints",
+      "category": "materials",
+      "clean": {
+        "buy": 1000,
+        "sell": 5000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "wood-plank",
+      "clean": {
+        "buy": 50,
+        "sell": 100
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "id": "zephyr-cases",
+      "name": "Zephyr Cases",
+      "category": "materials",
+      "clean": {
+        "buy": 40000,
+        "sell": 60000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "zephyr-lubricant-spray",
+      "clean": {
+        "buy": 2000,
+        "sell": 5000
+      },
+      "updated": "2026-08-17"
+    },
+    {
+      "itemId": "zinc-ore",
+      "clean": {
+        "buy": 400,
+        "sell": 700
+      },
+      "updated": "2026-08-16"
     }
   ],
   "substanceGuides": {

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-10-player-prices-for-materials-guns-and-blu",
+    "date": "2026-12-10",
+    "title": "Player prices for materials, guns and blueprints",
+    "notes": [
+      "The Player prices page now lists buy and sell prices for 45 materials, 9 guns and attachments, and 12 weapon blueprints, plus Level 10 Joints under Drugs.",
+      "Tier 3 rifles and their blueprints have clean and dirty prices. Each price shows the date it was last checked."
+    ]
+  },
+  {
     "id": "2026-12-08-material-links-take-you-straight-to-the-",
     "date": "2026-12-08",
     "title": "Material links take you straight to the recipe",
