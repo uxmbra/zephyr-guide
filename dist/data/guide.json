@@ -562,7 +562,7 @@
         150,
         180
       ],
-      "updated": "2026-11-23"
+      "updated": "2026-12-10"
     },
     {
       "id": "suppressor",
@@ -571,7 +571,7 @@
       "clean": {
         "buy": 500000
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "suppressor-blueprint",
@@ -579,7 +579,7 @@
       "clean": {
         "sell": 400000
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "extended-pistol-clip",
@@ -588,7 +588,7 @@
       "clean": {
         "sell": 400000
       },
-      "updated": "2026-08-23"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "extended-pistol-clip-blueprint",
@@ -596,7 +596,7 @@
       "clean": {
         "sell": 300000
       },
-      "updated": "2026-08-23"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "hkus-pistol-blueprint",
@@ -605,7 +605,7 @@
         "buy": 300000,
         "sell": 400000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "m270d-pistol-blueprint",
@@ -614,7 +614,7 @@
         "buy": 300000,
         "sell": 400000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "pistol-50-blueprint",
@@ -622,7 +622,7 @@
       "clean": {
         "buy": 400000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "ap-pistol",
@@ -631,7 +631,7 @@
       "clean": {
         "sell": 500000
       },
-      "updated": "2026-08-23"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "ap-pistol-blueprint",
@@ -639,7 +639,7 @@
       "clean": {
         "sell": 400000
       },
-      "updated": "2026-08-23"
+      "updated": "2026-12-10"
     },
     {
       "id": "assault-rifle",
@@ -653,7 +653,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "assault-rifle-blueprint",
@@ -666,7 +666,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "famas",
@@ -680,7 +680,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "famas-blueprint",
@@ -693,7 +693,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "ppsh41",
@@ -707,7 +707,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "ppsh41-blueprint",
@@ -720,7 +720,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "scar-l-black",
@@ -734,7 +734,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "scar-l-black-blueprint",
@@ -747,7 +747,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "ak47",
@@ -761,7 +761,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "ak47-blueprint",
@@ -774,7 +774,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "xm7",
@@ -788,7 +788,7 @@
         "buy": 2800000,
         "sell": 3000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "xm7-blueprint",
@@ -801,7 +801,7 @@
         "buy": 1800000,
         "sell": 2000000
       },
-      "updated": "2026-08-19"
+      "updated": "2026-12-10"
     },
     {
       "id": "lvl-10-joints",
@@ -810,7 +810,7 @@
       "clean": {
         "sell": 10000
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "action-figures",
@@ -820,7 +820,7 @@
         "buy": 50,
         "sell": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "aluminum",
@@ -828,7 +828,7 @@
         "buy": 100,
         "sell": 250
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "auto-parts",
@@ -838,7 +838,7 @@
         "buy": 2000,
         "sell": 3500
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "bag-slasher",
@@ -848,7 +848,7 @@
         "buy": 100000,
         "sell": 600000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "bandages",
@@ -858,14 +858,14 @@
         "buy": 30,
         "sell": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "bottle-caps",
       "clean": {
         "buy": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "brass",
@@ -873,7 +873,7 @@
         "buy": 400,
         "sell": 550
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "broken-cups",
@@ -883,7 +883,7 @@
         "buy": 10,
         "sell": 150
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "bullet-casings",
@@ -891,7 +891,7 @@
         "buy": 150,
         "sell": 250
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "carbon",
@@ -899,7 +899,7 @@
         "buy": 2,
         "sell": 50
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "carbon-fiber",
@@ -907,7 +907,7 @@
         "buy": 200,
         "sell": 400
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "copper",
@@ -915,7 +915,7 @@
         "buy": 200,
         "sell": 325
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "copper-ore",
@@ -923,7 +923,7 @@
         "buy": 100,
         "sell": 180
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "electric-scrap",
@@ -931,7 +931,7 @@
         "buy": 50,
         "sell": 150
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "fabric-scrap",
@@ -939,7 +939,7 @@
         "buy": 100,
         "sell": 250
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "garbage",
@@ -949,7 +949,7 @@
         "buy": 50,
         "sell": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "glass",
@@ -957,7 +957,7 @@
         "buy": 50,
         "sell": 100
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "gold-ingot",
@@ -965,7 +965,7 @@
         "buy": 2500,
         "sell": 4500
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "gold-ore",
@@ -973,7 +973,7 @@
         "buy": 400,
         "sell": 800
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "gun-powder",
@@ -981,7 +981,7 @@
         "buy": 5,
         "sell": 30
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "hardened-case",
@@ -991,7 +991,7 @@
         "buy": 30000,
         "sell": 45000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "heavy-bandages",
@@ -1001,7 +1001,7 @@
         "buy": 2500,
         "sell": 5000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "iron",
@@ -1009,7 +1009,7 @@
         "buy": 230,
         "sell": 350
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "iron-ore",
@@ -1017,7 +1017,7 @@
         "buy": 100,
         "sell": 180
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "junk-items",
@@ -1027,7 +1027,7 @@
         "buy": 50,
         "sell": 200
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "metal-scrap",
@@ -1035,7 +1035,7 @@
         "buy": 100,
         "sell": 200
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "mining-tres-chest",
@@ -1045,7 +1045,7 @@
         "buy": 2500,
         "sell": 7000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "plastic",
@@ -1053,7 +1053,7 @@
         "buy": 300,
         "sell": 450
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "id": "recycle-boxes",
@@ -1062,7 +1062,7 @@
       "clean": {
         "buy": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "rubber",
@@ -1070,7 +1070,7 @@
         "buy": 350,
         "sell": 500
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "silver-ingot",
@@ -1078,7 +1078,7 @@
         "buy": 1500,
         "sell": 2500
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "silver-ore",
@@ -1086,7 +1086,7 @@
         "buy": 200,
         "sell": 400
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "special-case",
@@ -1096,7 +1096,7 @@
         "buy": 20000,
         "sell": 35000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "special-medicated-lollipop",
@@ -1106,7 +1106,7 @@
         "buy": 1000,
         "sell": 5000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "spray",
@@ -1116,7 +1116,7 @@
         "buy": 1000,
         "sell": 20000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "spray-remover",
@@ -1126,7 +1126,7 @@
         "buy": 20000,
         "sell": 80000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "steel",
@@ -1134,7 +1134,7 @@
         "buy": 400,
         "sell": 600
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "steel-trash",
@@ -1142,7 +1142,7 @@
         "buy": 100,
         "sell": 250
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "teddy-bears",
@@ -1152,7 +1152,7 @@
         "buy": 50,
         "sell": 300
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "weapon-tints",
@@ -1162,7 +1162,7 @@
         "buy": 1000,
         "sell": 5000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "wood-plank",
@@ -1170,7 +1170,7 @@
         "buy": 50,
         "sell": 100
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "id": "zephyr-cases",
@@ -1180,7 +1180,7 @@
         "buy": 40000,
         "sell": 60000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "zephyr-lubricant-spray",
@@ -1188,7 +1188,7 @@
         "buy": 2000,
         "sell": 5000
       },
-      "updated": "2026-08-17"
+      "updated": "2026-12-10"
     },
     {
       "itemId": "zinc-ore",
@@ -1196,7 +1196,7 @@
         "buy": 400,
         "sell": 700
       },
-      "updated": "2026-08-16"
+      "updated": "2026-12-10"
     }
   ],
   "substanceGuides": {
