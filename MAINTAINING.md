@@ -100,10 +100,11 @@ Each entry names exactly one thing:
 - `"recipeId": "weapon-vector"` for anything the guide crafts. It takes the recipe's name. Weapons go under Guns, ammo under Ammo and substances under Drugs; anything else needs a `"category"`.
 - `"id": "vector-bp", "name": "Vector BP", "category": "blueprints"` for anything else.
 
-Then a `"clean"` price, a `"dirty"` price, or both: whole dollars, either one number (`200`) or a range (`[40, 60]`). `"category"` is one of `materials`, `guns`, `ammo`, `blueprints` or `drugs`, and can be given on any entry to move it. Optional: `"unit"` (defaults to "each", for example `"per brick"`), `"notes"`, and `"updated"` written `YYYY-MM-DD`, shown as "Checked …". For example:
+Then a `"clean"` price, a `"dirty"` price, or both: whole dollars, either one number (`200`), a range (`[40, 60]`), or separate buy and sell prices (`{"buy": 100, "sell": 180}`, either one on its own is fine, and each can be a range). Buy and sell show as "Buy $100 · Sell $180". `"category"` is one of `materials`, `guns`, `ammo`, `blueprints` or `drugs`, and can be given on any entry to move it. Optional: `"unit"` (defaults to "each", for example `"per brick"`), `"notes"`, and `"updated"` written `YYYY-MM-DD`, shown as "Checked …". For example:
 
     "playerPrices": [
       {"itemId": "steel", "clean": [40, 60], "dirty": 35, "updated": "2026-11-23"},
+      {"itemId": "iron", "clean": {"buy": 230, "sell": 350}},
       {"recipeId": "weapon-vector", "dirty": 15000, "notes": "Less with your own attachments"},
       {"id": "vector-bp", "name": "Vector BP", "category": "blueprints", "dirty": [50000, 60000]},
       {"id": "fresh-cocaine-brick", "name": "Fresh Cocaine Brick", "category": "drugs", "dirty": 900, "unit": "per brick"}

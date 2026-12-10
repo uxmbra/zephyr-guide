@@ -702,6 +702,7 @@ a.button{text-decoration:none}
 .price-table b{color:var(--accent-strong);font-weight:700}
 .price-table small{display:block;margin-top:3px;color:var(--muted);font-size:.75rem;font-weight:500}
 .price-unit{color:var(--muted);font-size:.8rem}
+.price-side{white-space:nowrap}
 .price-none{color:var(--faint)}
 .price-table tr.active{background:var(--accent-soft)}
 .price-table tr.active th{box-shadow:3px 0 0 var(--accent) inset}

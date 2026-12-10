@@ -45,7 +45,7 @@ test('search forgives a typo only when nothing matches properly',()=>{
  assert.equal(find('vecter')[0].hash,'#weapons/weapon-vector');
  assert.equal(find('vetcor')[0].hash,'#weapons/weapon-vector');
  assert.ok(find('cooper').some(r=>r.hash==='#materials/copper'));
- assert.deepEqual(find('gun podwer').map(r=>r.hash),['#materials/gun-powder']);
+ assert.deepEqual(find('gun podwer').map(r=>r.hash).filter(h=>!h.startsWith('#prices/')),['#materials/gun-powder']); // A player price row for it may follow.
  assert.ok(find('suppresor').every(r=>/suppressor/i.test(r.label)));
  // A real match is never padded out with near misses.
  assert.ok(find('steel').every(r=>/steel/i.test(r.label)));

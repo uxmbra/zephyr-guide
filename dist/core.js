@@ -140,7 +140,8 @@ export function formatDate(date){return new Date(date+'T00:00:00').toLocaleDateS
 // (itemId), a crafted item (recipeId) or its own item (id and name), with a clean price, a dirty price or both.
 // priceList gives the rows for one kind of money. Each row has a `key` (its item, recipe or own ID), which is its address
 // (#prices/<money>/<key>), and a `category` from PRICE_CATEGORIES. `low` and `high` are null until a price is known; a single
-// price has low equal to high. The clean list also holds every material with a city sell price, so the two can be compared.
+// price has low equal to high. A price given as buy and sell also fills `buy` and `sell` ([low, high] each, or null), and
+// low/high then span both. The clean list also holds every material with a city sell price, so the two can be compared.
 export function priceCategory(entry,guide,recipes){
   if(entry.category)return entry.category;
   if(entry.itemId!==undefined)return 'materials';
@@ -152,15 +153,18 @@ export function priceList(guide,recipes,money='clean'){
   for(const p of guide.playerPrices||[]){
     if(p[money]===undefined)continue;
     const item=p.itemId!==undefined?guide.items.find(i=>i.id===p.itemId):undefined,recipe=p.recipeId!==undefined?recipes.find(r=>r.id===p.recipeId):undefined;
-    const [low,high]=Array.isArray(p[money])?p[money]:[p[money],p[money]];
-    rows.push({key:p.itemId||p.recipeId||p.id,name:p.name||item?.name||recipe?.name||p.recipeId,category:priceCategory(p,guide,recipes)||'materials',low,high,unit:p.unit||'each',notes:p.notes||'',updated:p.updated||'',sellPrice:money==='clean'?item?.sellPrice:undefined,hash:item?'#materials/'+item.id:recipe?'#'+recipe.categoryId+'/'+recipe.id:''});
+    const span=v=>v===undefined?null:Array.isArray(v)?v:[v,v],v=p[money],split=typeof v==='object'&&!Array.isArray(v);
+    const buy=split?span(v.buy):null,sell=split?span(v.sell):null,all=split?[buy,sell].filter(Boolean).flat():span(v);
+    const low=Math.min(...all),high=Math.max(...all);
+    rows.push({key:p.itemId||p.recipeId||p.id,name:p.name||item?.name||recipe?.name||p.recipeId,category:priceCategory(p,guide,recipes)||'materials',low,high,buy,sell,unit:p.unit||'each',notes:p.notes||'',updated:p.updated||'',sellPrice:money==='clean'?item?.sellPrice:undefined,hash:item?'#materials/'+item.id:recipe?'#'+recipe.categoryId+'/'+recipe.id:''});
   }
-  if(money==='clean')for(const item of guide.items)if(item.sellPrice!==undefined&&!rows.some(r=>r.key===item.id))rows.push({key:item.id,name:item.name,category:'materials',low:null,high:null,unit:'each',notes:'',updated:'',sellPrice:item.sellPrice,hash:'#materials/'+item.id});
+  if(money==='clean')for(const item of guide.items)if(item.sellPrice!==undefined&&!rows.some(r=>r.key===item.id))rows.push({key:item.id,name:item.name,category:'materials',low:null,high:null,buy:null,sell:null,unit:'each',notes:'',updated:'',sellPrice:item.sellPrice,hash:'#materials/'+item.id});
   const order=Object.keys(PRICE_CATEGORIES);
   return rows.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category)||a.name.localeCompare(b.name,'en',{numeric:true}));
 }
-// "$40" for one price, "$40–$60" for a range, or "" while it is not known.
-export const formatPrice=row=>row.low===null?'':'$'+fmt(row.low)+(row.high!==row.low?'–$'+fmt(row.high):'');
+// "$40" for one price, "$40–$60" for a range, "Buy $40 · Sell $60" for buy and sell prices, or "" while it is not known.
+const formatRange=([low,high])=>'$'+fmt(low)+(high!==low?'–$'+fmt(high):'');
+export const formatPrice=row=>row.low===null?'':row.buy||row.sell?[row.buy&&'Buy '+formatRange(row.buy),row.sell&&'Sell '+formatRange(row.sell)].filter(Boolean).join(' · '):formatRange([row.low,row.high]);
 // The address of a recipe's page. Every link to a recipe is built with this, so the tests can check each one opens that recipe.
 export const recipeHash=r=>'#'+r.categoryId+'/'+r.id;
 // Only recipes in sections the site shows are listed, so every one of them can be linked to. An item's optional `gathering`
@@ -320,7 +324,8 @@ export function validateData(guide,recipes,{links=true}={}){
   for(const item of guide.items)if(item.gathering!==undefined&&(!Array.isArray(item.gathering)||item.gathering.some(id=>!Object.hasOwn(GATHERING_METHODS,id))||new Set(item.gathering).size!==item.gathering.length))fail(item.name+' has a gathering list that names an unknown Gathering guide. Use: '+Object.keys(GATHERING_METHODS).join(', ')+'.');
   if(guide.playerPrices!==undefined){
     if(!Array.isArray(guide.playerPrices))fail('Player prices must be a list.');
-    const keys=new Set(),dollars=n=>Number.isSafeInteger(n)&&n>=0,price=v=>dollars(v)||Array.isArray(v)&&v.length===2&&v.every(dollars)&&v[0]<v[1];
+    const keys=new Set(),dollars=n=>Number.isSafeInteger(n)&&n>=0,single=v=>dollars(v)||Array.isArray(v)&&v.length===2&&v.every(dollars)&&v[0]<v[1];
+    const price=v=>single(v)||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length>0&&Object.keys(v).every(k=>(k==='buy'||k==='sell')&&single(v[k]));
     for(const p of guide.playerPrices){
       if(!p||typeof p!=='object'||Array.isArray(p))fail('Each player price must be an object.');
       const refs=['itemId','recipeId','id'].filter(key=>p[key]!==undefined),key=p[refs[0]];
@@ -331,7 +336,7 @@ export function validateData(guide,recipes,{links=true}={}){
       if(p.category!==undefined&&!Object.hasOwn(PRICE_CATEGORIES,p.category))fail('Player price '+key+' needs a category of '+Object.keys(PRICE_CATEGORIES).join(', ')+'.');
       if(p.id!==undefined&&p.category===undefined)fail('Player price '+key+' needs a category of '+Object.keys(PRICE_CATEGORIES).join(', ')+'.');
       if(p.clean===undefined&&p.dirty===undefined)fail('Player price '+key+' needs a clean price, a dirty price or both.');
-      for(const money of Object.keys(PRICE_MONEY))if(p[money]!==undefined&&!price(p[money]))fail('Player price '+key+' needs its '+money+' price in whole dollars, or a range such as [40, 60].');
+      for(const money of Object.keys(PRICE_MONEY))if(p[money]!==undefined&&!price(p[money]))fail('Player price '+key+' needs its '+money+' price in whole dollars, a range such as [40, 60], or buy and sell prices such as {"buy": 40, "sell": 60}.');
       for(const field of ['name','unit','notes'])if(p[field]!==undefined&&(typeof p[field]!=='string'||!p[field].trim()))fail('Player price '+key+' has an empty or non-text '+field+'.');
       if(p.updated!==undefined&&(typeof p.updated!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.updated)))fail('Player price '+key+' needs its updated date written YYYY-MM-DD.');
       for(const field of Object.keys(p))if(!['itemId','recipeId','id','name','category','clean','dirty','unit','notes','updated'].includes(field))fail('Player price '+key+' has an unknown field: '+field+'.');
