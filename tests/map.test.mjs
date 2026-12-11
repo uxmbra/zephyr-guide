@@ -7,10 +7,10 @@ const dist=new URL('../dist/',import.meta.url);
 const guide=JSON.parse(fs.readFileSync(new URL('data/guide.json',dist)));
 const postals=JSON.parse(fs.readFileSync(new URL('map/postals.json',dist)));
 
-test('every crafting location is pinned on the city map, except Cayo, which is off the map and keeps its screenshot',()=>{
+test('every crafting location, Cayo included, is pinned on the city map',()=>{
  for(const l of guide.locations){
-  if(l.id==='cayo-ammo'){assert.equal(l.pin,undefined);assert.ok(fs.existsSync(new URL(l.mapImage,dist)));continue;}
   assert.ok(validPin(l.pin),l.id+' needs a "pin": [x, y] on the city map');
+  assert.equal(l.mapImage,undefined,l.id+' has a pin, so it needs no map screenshot');
  }
 });
 test('each place on the city map has its own address, and its link leads to a real page',()=>{
@@ -41,7 +41,7 @@ test('a pin must be two numbers on the map, and a guide picture is a photo or a 
  assert.throws(()=>validateData(withImages([{pin:[100]}]),[],{links:false}));
 });
 test('every tile the map asks for exists, and open sea uses the one sea tile',()=>{
- const sizes={0:2,1:3,2:5,3:9,4:18,5:36};
+ const sizes={0:2,1:3,2:5,3:10,4:20,5:40};
  let count=0;
  for(const [z,cols] of Object.entries(sizes))for(let x=0;x<cols;x++)for(let y=0;y<cols;y++){
   const file=new URL(tileUrl(Number(z),x,y),dist);
@@ -56,8 +56,8 @@ test('every tile the map asks for exists, and open sea uses the one sea tile',()
 });
 test('the postal finder knows the postals the guide uses, and says so when one is missing',()=>{
  for(const [code,at] of Object.entries(postals)){assert.match(code,/^\d{1,4}$/);assert.ok(validPin(at),code);}
- assert.ok(Object.keys(postals).length>500);
- for(const code of ['174','54','2008','938','1007','906','924','707','720','3031','308','3029','215','216','323','121','954','3021','817'])assert.ok(postals[code],'postal '+code+' is used in the guide but is not in map/postals.json');
+ assert.ok(Object.keys(postals).length>900);
+ for(const code of ['174','54','2008','938','1007','906','924','707','720','3031','308','3029','215','216','323','121','954','3021','817','168','1355'])assert.ok(postals[code],'postal '+code+' is used in the guide but is not in map/postals.json');
  assert.deepEqual(findPostal(postals,'216'),{code:'216',at:postals['216']});
  assert.deepEqual(findPostal(postals,' 0216 '),{code:'216',at:postals['216']});
  assert.ok(findPostal(postals,'abc').error);
@@ -66,6 +66,14 @@ test('the postal finder knows the postals the guide uses, and says so when one i
  assert.equal(missing.missing,String(gap));
  assert.ok(missing.near.includes(String(gap-1)),'the postal just below is offered');
  for(const near of missing.near){assert.ok(postals[near]);assert.ok(Math.abs(near-gap)<=10);}
+});
+test('Cayo Perico is on the map with its own postals, south east of the city',()=>{
+ const cayo=Object.entries(postals).filter(([code])=>/^13\d\d$/.test(code));
+ assert.ok(cayo.length>=40);
+ for(const [,[x,y]] of cayo){assert.ok(x>postals['54'][0]&&y>postals['54'][1],'Cayo lies south east of Los Santos');assert.ok(hasTile(5,Math.floor(x/256),Math.floor(y/256)));}
+ const bench=guide.locations.find(l=>l.id==='cayo-ammo');
+ assert.equal(bench.postcode,'1355');
+ assert.ok(Math.hypot(bench.pin[0]-postals['1355'][0],bench.pin[1]-postals['1355'][1])<60,'the Cayo bench is next to postal 1355');
 });
 test('the map library ships with its licence, and the page loads it only when a map is shown',()=>{
  for(const file of ['map/leaflet-1.9.4.js','map/leaflet-1.9.4.css','map/LEAFLET-LICENSE.txt','map/sea.webp'])assert.ok(fs.existsSync(new URL(file,dist)),file);

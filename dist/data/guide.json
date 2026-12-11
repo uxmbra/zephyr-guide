@@ -396,7 +396,7 @@
       "id": "weapons-tier-1-817",
       "name": "Tier 1 Weapon Crafting",
       "postcode": "817",
-      "pin": [3846, 4705],
+      "pin": [4102, 4833],
       "mapAlt": "Map showing Tier 1 weapon crafting near postcode 817 in Tongva Valley",
       "notes": "Lower level, closest postal 817 in Tongva Valley."
     },
@@ -404,7 +404,7 @@
       "id": "weapons-tier-2-54",
       "name": "Tier 2 Weapon Crafting",
       "postcode": "54",
-      "pin": [5910, 7178],
+      "pin": [6166, 7306],
       "mapAlt": "Map showing Tier 2 weapon crafting at postcode 54 near Murrieta Oil Field",
       "notes": "Inside the main shed at postcode 54, behind the white box."
     },
@@ -412,7 +412,7 @@
       "id": "weapons-tier-3-2008",
       "name": "Tier 3 Weapon Crafting",
       "postcode": "2008",
-      "pin": [5666, 2844],
+      "pin": [5922, 2972],
       "mapAlt": "Map showing Tier 3 weapon crafting at postcode 2008",
       "notes": "Tier 3 weapon crafting at postcode 2008."
     },
@@ -420,7 +420,7 @@
       "id": "smelter-174",
       "name": "Smelter",
       "postcode": "174",
-      "pin": [5616, 7102],
+      "pin": [5872, 7230],
       "mapAlt": "Map showing the smelter at postcode 174",
       "notes": "Smelter at postcode 174."
     },
@@ -428,7 +428,7 @@
       "id": "mainland-938",
       "name": "Main Land",
       "postcode": "938",
-      "pin": [5588, 4161],
+      "pin": [5844, 4289],
       "mapAlt": "Map showing the mainland ammo crafting location at postcode 938",
       "notes": "Postcode 938 — Redwood Lights Track.",
       "warningTitle": "Crews only",
@@ -439,7 +439,7 @@
       "name": "Attachment Crafting",
       "postcode": "1007",
       "postcodeType": "closest",
-      "pin": [4727, 3234],
+      "pin": [4983, 3362],
       "mapAlt": "Map showing attachment crafting near closest postal 1007",
       "notes": "1007 is the closest postal to the attachment crafting bench."
     },
@@ -447,7 +447,7 @@
       "id": "melee-906",
       "name": "Melee Crafting",
       "postcode": "906",
-      "pin": [2530, 5077],
+      "pin": [2786, 5205],
       "mapAlt": "Map showing the melee crafting bench on the Chumash pier at postcode 906",
       "notes": "On the pier at Chumash, postcode 906."
     },
@@ -455,17 +455,18 @@
       "id": "heist-924",
       "name": "Heist Crafting",
       "postcode": "924",
-      "pin": [5299, 3829],
+      "pin": [5555, 3957],
       "mapAlt": "Map showing the heist crafting bench in Harmony at postcode 924",
       "notes": "In Harmony, postcode 924. The table is at the back of the red shipping container, under the metal gantry."
     },
     {
       "id": "cayo-ammo",
       "name": "Cayo Perico",
-      "postcode": "",
-      "mapImage": "images/cayo-ammo-map.webp",
+      "postcode": "1355",
+      "postcodeType": "closest",
+      "pin": [8592, 9792],
       "mapAlt": "Map showing the Cayo ammo crafting bench on Cayo Perico",
-      "notes": "There are no postals on Cayo. Use the map to find the bench.",
+      "notes": "On the east side of the walled compound in the south of the island, next to postal 1355.",
       "warning": "Cayo is a rob zone. Anything you carry to or from this bench can be taken, so you could lose everything. Only go if you are willing to take that risk."
     }
   ],
@@ -1223,31 +1224,31 @@
           "alt": "Rows of coca bushes on a coke island"
         },
         {
-          "pin": [8355, 6496],
+          "pin": [8611, 6624],
           "title": "Island 1",
           "detail": "Above Cayo Perico",
           "alt": "Map showing coke island 1 above Cayo Perico"
         },
         {
-          "pin": [9107, 3906],
+          "pin": [9363, 4034],
           "title": "Island 2 (hidden)",
           "detail": "In line with mining, a few hundred metres out",
           "alt": "Map showing hidden coke island 2 off the coast in line with the mining area"
         },
         {
-          "pin": [7796, 460],
+          "pin": [8052, 588],
           "title": "Island 3",
           "detail": "Top right of the map",
           "alt": "Map showing coke island 3 at the top right of the map"
         },
         {
-          "pin": [559, 3791],
+          "pin": [815, 3919],
           "title": "Island 4",
           "detail": "Left side of the map, in line with Zancudo",
           "alt": "Map showing coke island 4 off the west coast in line with Zancudo"
         },
         {
-          "pin": [5716, 4455],
+          "pin": [5972, 4583],
           "title": "Coke lab",
           "detail": "Postal 720",
           "alt": "Map showing the coke lab at postal 720"
@@ -1268,7 +1269,7 @@
           "alt": "Rows of weed plants under a white tarp tunnel at postal 3031"
         },
         {
-          "pin": [6380, 1934],
+          "pin": [6636, 2062],
           "title": "Seeds map",
           "detail": "Postal 3031, off the Senora Freeway",
           "alt": "Map showing the seed spot at postal 3031 near Route 1"
@@ -1280,7 +1281,7 @@
           "alt": "The green Smoke on the Water storefront at Goma St and Melanoma St"
         },
         {
-          "pin": [4080, 6790],
+          "pin": [4336, 6918],
           "title": "Smoke on the Water map",
           "detail": "Postal 308",
           "alt": "Map of Vespucci Beach showing Smoke on the Water at postal 308"
@@ -1292,7 +1293,7 @@
           "alt": "Smoke on the Water menu listing Empty Baggy, Water, Fertilizer, Plant Pot, Shovel, Shears and Rolling Paper with prices"
         },
         {
-          "pin": [4844, 4422],
+          "pin": [5100, 4550],
           "title": "Weed lab map",
           "detail": "Postal 707",
           "alt": "Map showing the weed lab at postal 707"
@@ -1323,7 +1324,7 @@
       "tips": "The higher your level, the more loot and the better loot you find in bins and hobo camps.\nEach camp can only be picked about every 10 minutes, so clear one area and move on in a big loop.\nIf someone else picks a camp, wait a little and you can usually pick it too. If they pick it while you are out of the area, it does not affect your picking.",
       "images": [
         {
-          "pin": [4901, 6577],
+          "pin": [5157, 6705],
           "title": "Camps 1 & 2 map",
           "detail": "Under the Olympic Freeway near VU",
           "alt": "Map showing hobo camps 1 and 2 under the Olympic Freeway near postals 200 and 125"
@@ -1347,7 +1348,7 @@
           "alt": "The Hobo King standing at the bottom of a stairwell at camp 1"
         },
         {
-          "pin": [5230, 6340],
+          "pin": [5486, 6468],
           "title": "Camp 3 map",
           "detail": "Between postals 215 and 216",
           "alt": "Map showing hobo camp 3 under the bridge between postals 215 and 216"
@@ -1359,7 +1360,7 @@
           "alt": "Tents under the bridge near MRPD at hobo camp 3"
         },
         {
-          "pin": [5883, 1418],
+          "pin": [6139, 1546],
           "title": "Camp 4 map",
           "detail": "Postal 3029, up north",
           "alt": "Map showing hobo camp 4 at postal 3029 in the north"
@@ -1380,7 +1381,7 @@
       "tips": "Your Hobo King level also improves what you find in bins. The higher your level, the more loot and the better loot. See the Hobo Camps guide for how to level up.",
       "images": [
         {
-          "pin": [4015, 6301],
+          "pin": [4271, 6429],
           "title": "Bin diving alleyway",
           "detail": "Postal 323",
           "alt": "Map showing the bin diving alleyway at postal 323"
@@ -1401,13 +1402,13 @@
       "tips": "",
       "images": [
         {
-          "pin": [4909, 6914],
+          "pin": [5165, 7042],
           "title": "YouTool",
           "detail": "Postal 121, buy the Metal Detector",
           "alt": "Map showing the YouTool store at postal 121"
         },
         {
-          "pin": [3549, 6342],
+          "pin": [3805, 6470],
           "title": "Vespucci Beach",
           "detail": "Below Sunset, where you metal detect",
           "alt": "Map showing the metal detecting spot on Vespucci Beach"
@@ -1422,7 +1423,7 @@
       "tips": "Search the wrecks in any order. Finding a route that works for you makes each run quicker.\nOnly the first search has a skill check. Inspect wreck does not.",
       "images": [
         {
-          "pin": [6499, 3613],
+          "pin": [6755, 3741],
           "title": "Scrap yard",
           "detail": "Postal 954, the quieter yard outside the inner city",
           "alt": "Map showing the scrap yard at postal 954"
@@ -1437,13 +1438,13 @@
       "tips": "If you have nothing the Recyclables Buyer accepts, the buyer shows a Nothing to sell message.",
       "images": [
         {
-          "pin": [4940, 1385],
+          "pin": [5196, 1513],
           "title": "Recycling centre map",
           "detail": "Postal 3021, near Paleto Bay",
           "alt": "Map showing the recycling centre at postal 3021 near Paleto Bay"
         },
         {
-          "pin": [5496, 6786],
+          "pin": [5752, 6914],
           "title": "Recyclers at postal 168 map",
           "detail": "Postal 168, recyclers only",
           "alt": "Map showing the recyclers at postal 168 in the city"

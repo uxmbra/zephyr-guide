@@ -1,17 +1,17 @@
-// The city map: the in-game postal map, cut into tiles in map/tiles/ and shown with Leaflet (map/leaflet-1.9.4.js).
+// The city map: Corey's in-game postal map, with Cayo Perico, cut into tiles in map/tiles/ and shown with Leaflet (map/leaflet-1.9.4.js).
 //
 // Places are given in map pixels: the whole map is MAP_SIZE × MAP_SIZE pixels at its sharpest, with x running right and y
 // down, the same as reading a position off a screenshot of map/tiles/5. A pin is "pin": [x, y] in guide.json. The easiest
 // way to find one is the editor's Pick on map button, or the city map opened with ?edit, which shows the spot you click.
 //
 // Nothing here loads until a map scrolls into view, and only the tiles on screen are downloaded.
-import {esc,MAP_SIZE,validPin} from './core.js?v=27';
-const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#091830';
+import {esc,MAP_SIZE,validPin} from './core.js?v=28';
+const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#71a0c1';
 // Which tiles exist at each zoom, one bit per tile, row by row. Tiles that would be open sea are left out and the sea tile
 // is shown instead. Remade with the tiles; see MAINTAINING.md.
-const TILES={0:{cols:2,bits:'Bw=='},1:{cols:3,bits:'+wA='},2:{cols:5,bits:'7jnvAA=='},3:{cols:9,bits:'+Pjx68ePH398eAA='},4:{cols:18,bits:'AI8A/gP8D/g/4P/A/wP/z/w/8P/A/wP/D/w/4H8B/wH8B/APwB8AAAA='},5:{cols:36,bits:'AAAAAAAA8AcEAID/TwAA/P8DAOD/PwAA/v8HAOD/fwCA//8PAPz//wDA//8PAP7//wDw//8PAP///wDw//8PBv///2Dg//8PAP//fwDw//8HAP//fwDw//8DAP//PwDw//8HAP//fwDg//8HAPz/PwOA//8zAPD/PwAA/v8BAPD/HwAA//8BAPD/DwAA/38AAOD/AwAAOAcAAAAAAAAAAAAA'}};
-// The land, for a first view of the whole city.
-const LAND=[[160,2400],[9000,8000]];
+const TILES={0:{cols:2,bits:'Dw=='},1:{cols:3,bits:'/wE='},2:{cols:5,bits:'7jvvAQ=='},3:{cols:10,bits:'8ODDX3/88MMfPvgBBg=='},4:{cols:20,bits:'AIAA8A+A/wD8D+D/Af4f4P8h/h/g/wD/D/D/AP8P4P8D/DfAfwD8B8C/AAA8AMADADg='},5:{cols:40,bits:'AAAAAAAAAACAAAAA/oEAAAD/PwAAgP9/AACA/38AAMD/fwAA4P//AADw//8BAPj//wEA+P//AQD8//8BAPz//wEA/P//AQz8//8BDPz//wEA/P//AAD8//8AAP7//wAA/v9/AAD+/38AAP7/fwAA/v9/AAD8/38AAPj/fwAA8P9/BgDg/z8GAMD/PwAAwP8/AADg/z8AAOD/HwAA4P8PAADg/wcAAIDngQAAAADABwAAAOAHAAAA4A8AAACADwAAAIAPAAAAAAM='}};
+// The land, from the top of the city to the bottom of Cayo Perico, for a first view of the whole map.
+const LAND=[[300,2650],[10000,9050]];
 export function hasTile(z,x,y){
   const t=TILES[z];if(!t||x<0||y<0||x>=t.cols||y>=t.cols)return false;
   t.bytes??=Uint8Array.from(atob(t.bits),c=>c.charCodeAt(0));

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-11-a-new-city-map-with-cayo-perico",
+    "date": "2026-12-11",
+    "title": "A new city map with Cayo Perico",
+    "notes": [
+      "The city map is now Corey's postal map: brighter, clearer, and with Cayo Perico and its postals on the same map.",
+      "The Cayo ammo bench has a live map pin now, next to postal 1355.",
+      "The postal finder knows every postal, Cayo's included."
+    ]
+  },
+  {
     "id": "2026-12-11-recyclers-at-postal-168",
     "date": "2026-12-11",
     "title": "Recyclers at postal 168",
