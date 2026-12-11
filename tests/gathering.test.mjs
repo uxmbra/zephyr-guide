@@ -29,7 +29,7 @@ test('recycling centre guide covers both options and its images exist',()=>{
  const recycling=guide.gatheringGuides['recycling-centre'];
  for(const key of ['overview','requirements','locations','steps','tips'])assert.ok(recycling[key].trim(),key);
  assert.equal(recycling.steps.split('\n').length,7);
- assert.equal(recycling.images.length,5);
+ assert.equal(recycling.images.length,6);
  for(const image of recycling.images)assert.ok(image.pin?validPin(image.pin):fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src||image.title);
  assert.deepEqual(Object.keys(guide.gatheringGuides).sort(),Object.keys(GATHERING_METHODS).sort());
 });
