@@ -430,7 +430,9 @@
       "postcode": "938",
       "pin": [5588, 4161],
       "mapAlt": "Map showing the mainland ammo crafting location at postcode 938",
-      "notes": "Postcode 938 — Redwood Lights Track."
+      "notes": "Postcode 938 — Redwood Lights Track.",
+      "warningTitle": "Crews only",
+      "warning": "Mainland ammo crafting is disabled for everyone except the crew(s) who hold the ammo vendors. If you are not in one of those crews, you cannot craft here."
     },
     {
       "id": "attachments-1007",

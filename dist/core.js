@@ -119,7 +119,7 @@ const slug=text=>String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').repla
 // Each has an id for its address (#map/<id>), the page it comes from (href) and a group for colouring and filtering.
 export function mapPlaces(guide){
   const places=[];
-  for(const l of guide.locations){if(!validPin(l.pin))continue;const benches=guide.benches.filter(b=>b.locationId===l.id);places.push({id:l.id,pin:l.pin,title:benches.length===1?benches[0].name:l.name,detail:l.notes||'',postcode:l.postcode||'',postcodeType:l.postcodeType||'',group:'crafting',kicker:'Crafting',href:'#locations/'+l.id,warning:l.warning||''});}
+  for(const l of guide.locations){if(!validPin(l.pin))continue;const benches=guide.benches.filter(b=>b.locationId===l.id);places.push({id:l.id,pin:l.pin,title:benches.length===1?benches[0].name:l.name,detail:l.notes||'',postcode:l.postcode||'',postcodeType:l.postcodeType||'',group:'crafting',kicker:'Crafting',href:'#locations/'+l.id,warning:l.warning?(l.warningTitle||'Rob zone'):''});}
   const guides=[...Object.entries(SUBSTANCE_SECTIONS).map(([id,name])=>['substances',id,name,guide.substanceGuides?.[id]]),...Object.entries(GATHERING_METHODS).map(([id,name])=>['gathering',id,name,guide.gatheringGuides?.[id]]),...(guide.heistGuides||[]).map(g=>['heist-guides',g.id,g.name,g])];
   for(const [section,id,name,entry] of guides){
     if(!isShown(guide,section))continue;
@@ -371,7 +371,7 @@ export function validateData(guide,recipes,{links=true}={}){
     }
   }
   const files=new Set();for(const c of guide.categories){if(!/^[a-z0-9-]+\.json$/.test(c.file)||c.file==='guide.json'||files.has(c.file))fail('Category files must be unique simple JSON filenames.');files.add(c.file);}
-  for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if(l.warning!==undefined&&typeof l.warning!=='string')fail('Location warning must be text.');if(l.mapImage!==undefined&&!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');if(l.pin!==undefined&&!validPin(l.pin))fail('Location '+l.id+' has a map pin that is not two numbers on the map (0 to '+MAP_SIZE+').');}
+  for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if((l.warning!==undefined&&typeof l.warning!=='string')||(l.warningTitle!==undefined&&typeof l.warningTitle!=='string'))fail('Location warning must be text.');if(l.mapImage!==undefined&&!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');if(l.pin!==undefined&&!validPin(l.pin))fail('Location '+l.id+' has a map pin that is not two numbers on the map (0 to '+MAP_SIZE+').');}
   for(const b of guide.benches){if(!ids.locations.has(b.locationId))fail('Bench references an unknown location.');if(!safeImage(b.image))fail('Use an HTTPS URL or images/ path for bench photos.');}
   if(!Array.isArray(recipes))fail('Recipes must be an array.');const seen=new Set();
   for(const r of recipes)if(r?.categoryId==='weapons'&&![1,2,3].includes(r.tier))fail('Weapon recipes require tier 1, 2 or 3.');

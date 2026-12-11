@@ -20,6 +20,10 @@ test('ammo recipes are split into Mainland and Cayo crafting methods',()=>{
  const bench=guide.benches.find(b=>b.id==='cayo-ammo'),loc=guide.locations.find(l=>l.id===bench.locationId);
  assert.equal(loc.postcode,'');
  assert.match(loc.warning,/rob zone/i);
+ const mainland=guide.locations.find(l=>l.id==='mainland-938');
+ assert.equal(mainland.warningTitle,'Crews only');
+ assert.match(mainland.warning,/ammo vendors/);
+ assert.throws(()=>validateData({...guide,locations:guide.locations.map(l=>l.id===mainland.id?{...l,warningTitle:1}:l)},ammo));
  assert.throws(()=>validateData({...guide,locations:guide.locations.map(l=>l.id===loc.id?{...l,warning:1}:l)},ammo));
  for(const method of [undefined,null,'','island','Mainland'])assert.throws(()=>validateData(guide,[{...ammo[0],method}]));
  for(const method of Object.keys(AMMO_METHODS))assert.equal(validateData(guide,[{...ammo[0],method}]),true);
