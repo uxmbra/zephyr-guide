@@ -467,7 +467,7 @@
       "pin": [8592, 9792],
       "mapAlt": "Map showing the Cayo ammo crafting bench on Cayo Perico",
       "notes": "On the east side of the walled compound in the south of the island, next to postal 1355.",
-      "warning": "Cayo is a rob zone. Anything you carry to or from this bench can be taken, so you could lose everything. Only go if you are willing to take that risk."
+      "warning": "This bench is inside the Cayo rob zone, shaded red on the map. Anything you carry to or from it can be taken, so you could lose everything. Only go if you are willing to take that risk."
     }
   ],
   "benches": [
@@ -1475,5 +1475,13 @@
         }
       ]
     }
-  }
+  },
+  "mapZones": [
+    {
+      "id": "cayo-rob-zone",
+      "title": "Rob zone",
+      "detail": "The south west of Cayo Perico, around the compound. Anything you carry here can be taken.",
+      "points": [[8351, 9631], [8345, 9656], [8347, 9664], [8352, 9666], [8355, 9687], [8340, 9695], [8326, 9696], [8322, 9701], [8312, 9705], [8309, 9719], [8312, 9727], [8309, 9730], [8314, 9731], [8317, 9736], [8322, 9736], [8324, 9740], [8330, 9741], [8349, 9763], [8336, 9789], [8335, 9801], [8338, 9807], [8338, 9818], [8345, 9828], [8347, 9843], [8354, 9858], [8358, 9925], [8366, 9942], [8389, 9963], [8389, 9968], [8396, 9975], [8417, 9974], [8420, 9978], [8427, 9978], [8454, 9952], [8454, 9936], [8447, 9918], [8451, 9908], [8461, 9895], [8475, 9887], [8498, 9886], [8510, 9896], [8516, 9906], [8526, 9907], [8529, 9912], [8541, 9912], [8551, 9895], [8567, 9882], [8566, 9873], [8553, 9863], [8549, 9847], [8557, 9842], [8557, 9826], [8570, 9817], [8589, 9809], [8605, 9790], [8611, 9790], [8617, 9781], [8630, 9783], [8641, 9777], [8648, 9782], [8609, 9717], [8559, 9696], [8522, 9671], [8495, 9661], [8420, 9651]]
+    }
+  ]
 }

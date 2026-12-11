@@ -5,7 +5,7 @@
 // way to find one is the editor's Pick on map button, or the city map opened with ?edit, which shows the spot you click.
 //
 // Nothing here loads until a map scrolls into view, and only the tiles on screen are downloaded.
-import {esc,MAP_SIZE,validPin} from './core.js?v=28';
+import {esc,MAP_SIZE,validPin} from './core.js?v=29';
 const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#71a0c1';
 // Which tiles exist at each zoom, one bit per tile, row by row. Tiles that would be open sea are left out and the sea tile
 // is shown instead. Remade with the tiles; see MAINTAINING.md.
@@ -18,6 +18,10 @@ export function hasTile(z,x,y){
   const i=y*t.cols+x;return (t.bytes[i>>3]&1<<(i&7))!==0;
 }
 export const tileUrl=(z,x,y)=>hasTile(z,x,y)?`map/tiles/${z}/${x}/${y}.webp`:SEA_TILE;
+
+// Areas shaded on every map, such as rob zones: [{id, title, detail, points:[[x,y], …]}] from guide.json's mapZones.
+let zones=[];
+export function setZones(list){zones=Array.isArray(list)?list.filter(z=>Array.isArray(z?.points)&&z.points.length>=3&&z.points.every(validPin)):[];}
 
 let leaflet=null;
 function loadLeaflet(){
@@ -77,6 +81,12 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   // Each tile is drawn one pixel larger than its slot, so no hairline gaps show between tiles at in-between zooms.
   const Tiles=L.TileLayer.extend({getTileUrl(c){return tileUrl(this._getZoomForUrl(),c.x,c.y);},_initTile(tile){L.TileLayer.prototype._initTile.call(this,tile);const size=this.getTileSize();tile.style.width=size.x+1+'px';tile.style.height=size.y+1+'px';}});
   new Tiles('',{tileSize:retina?128:256,zoomOffset:retina?1:0,maxNativeZoom:retina?MAX_NATIVE-1:MAX_NATIVE,minNativeZoom:0,minZoom:-.5,maxZoom:7,bounds,keepBuffer:preview?1:3,updateWhenIdle:touch,className:'map-tiles'}).addTo(map);
+  // Rob zones and other areas, shaded red under the pins. Hover shows what the area is; in a full map a click explains it.
+  for(const zone of zones){
+    const shape=L.polygon(zone.points.map(ll),{className:'map-zone',interactive:!onPick,bubblingMouseEvents:true}).addTo(map);
+    if(!onPick){shape.bindTooltip('⚠ '+esc(zone.title),{sticky:true,direction:'top',className:'map-label map-zone-label'});
+      if(!preview&&zone.detail)shape.bindPopup(`<p class="eyebrow">Warning</p><strong class="map-popup-title">⚠ ${esc(zone.title)}</strong><p class="map-popup-detail">${esc(zone.detail)}</p>`,{className:'map-popup',maxWidth:280});}
+  }
   L.control.zoom({position:'topleft',zoomInTitle:'Zoom in',zoomOutTitle:'Zoom out'}).addTo(map);
   // A small map only zooms with the mouse wheel after it has been clicked, so scrolling the page never gets caught on it.
   if(preview){map.on('focus click',()=>map.scrollWheelZoom.enable());map.getContainer().addEventListener('mouseleave',()=>{map.scrollWheelZoom.disable();});}
