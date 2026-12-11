@@ -33,7 +33,7 @@ function start(){
  const lifecycle=async type=>{const waits=[];listeners[type]({waitUntil:p=>waits.push(p)});await Promise.all(waits);};
  // Asks the worker for a file the way a page would. Resolves to undefined when the worker leaves the request to the browser.
  const ask=async(path,{mode='no-cors',method='GET'}={})=>{let answer;const waits=[];listeners.fetch({request:{url:new URL(path,SCOPE).href,method,mode},respondWith:p=>{answer=p;},waitUntil:p=>waits.push(p)});const response=answer&&await answer;await Promise.all(waits);return response;};
- const saved=()=>[...(stores.get('zephyr-guide-v1')?.keys()||[])].map(url=>url.slice(SCOPE.length));
+ const saved=()=>[...(stores.get('zephyr-guide-v2')?.keys()||[])].map(url=>url.slice(SCOPE.length));
  return {lifecycle,ask,saved,network,stores};
 }
 const referenced=[...guide.locations.map(l=>l.mapImage),...guide.benches.map(b=>b.image),...Object.values(guide.substanceGuides||{}).flatMap(g=>(g.images||[]).map(i=>i.src)),...Object.values(guide.gatheringGuides||{}).flatMap(g=>(g.images||[]).map(i=>i.src)),...(guide.heistGuides||[]).flatMap(g=>(g.images||[]).map(i=>i.src))].filter(src=>src&&src.startsWith('images/'));
@@ -117,9 +117,9 @@ test('the worker leaves alone what is not part of the guide',async()=>{
  assert.equal(await sw.ask('nothing-here',{mode:'navigate'}),undefined);
 });
 test('a new worker clears out copies kept under an older name',async()=>{
- const sw=start();sw.stores.set('zephyr-guide-v0',new Map([['x',1]]));sw.stores.set('someone-elses-cache',new Map());
+ const sw=start();sw.stores.set('zephyr-guide-v1',new Map([['x',1]]));sw.stores.set('someone-elses-cache',new Map());
  await sw.lifecycle('install');await sw.lifecycle('activate');
- assert.deepEqual([...sw.stores.keys()].sort(),['someone-elses-cache','zephyr-guide-v1']);
+ assert.deepEqual([...sw.stores.keys()].sort(),['someone-elses-cache','zephyr-guide-v2']);
 });
 test('the page registers the worker, and the worker sits beside the page so it covers the whole guide',()=>{
  assert.ok(fs.existsSync(new URL('sw.js',dist)));

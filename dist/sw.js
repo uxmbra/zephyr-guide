@@ -11,7 +11,7 @@
 //
 // Nothing here needs editing when the guide changes: the list of files is read from index.html and guide.json.
 // Change CACHE only to throw away every saved copy.
-const CACHE='zephyr-guide-v1';
+const CACHE='zephyr-guide-v2';
 const SLOW=4000;
 const scope=new URL('./',self.location.href).href;
 const pageKey=scope;

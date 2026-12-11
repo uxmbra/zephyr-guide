@@ -112,7 +112,7 @@ export function pinDetails(hash,guide,recipes){
   return null;
 }
 // The city map (map.js) is MAP_SIZE pixels square at its sharpest zoom. A pin is [x, y] in those pixels.
-export const MAP_SIZE=9216;
+export const MAP_SIZE=10240;
 export const validPin=pin=>Array.isArray(pin)&&pin.length===2&&pin.every(n=>Number.isFinite(n)&&n>=0&&n<=MAP_SIZE);
 const slug=text=>String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // Everything with a pin, for the City map page: crafting locations, then the map spots in the written guides that are shown.

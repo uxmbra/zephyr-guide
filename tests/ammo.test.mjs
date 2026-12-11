@@ -18,7 +18,7 @@ test('ammo recipes are split into Mainland and Cayo crafting methods',()=>{
   ['12 Gauge',40,60,'steel:20,brass:20,gun-powder:20,copper:20']]);
  assert.ok(ammo.filter(r=>r.method==='cayo').every(r=>r.benchId==='cayo-ammo'));
  const bench=guide.benches.find(b=>b.id==='cayo-ammo'),loc=guide.locations.find(l=>l.id===bench.locationId);
- assert.equal(loc.postcode,'');
+ assert.equal(loc.postcode,'1355');assert.equal(loc.postcodeType,'closest');
  assert.match(loc.warning,/rob zone/i);
  const mainland=guide.locations.find(l=>l.id==='mainland-938');
  assert.equal(mainland.warningTitle,'Crews only');

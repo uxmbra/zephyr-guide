@@ -27,20 +27,20 @@ Write entries for players, not for the code: say what they can now do or find, a
 
 ## The city map
 
-Locations and guide spots are shown on a live map of the city (`dist/map.js`), not a screenshot. The map is the in-game postal map, cut into small tiles in `dist/map/tiles/`; a visitor only downloads the tiles on screen, and nothing about the map loads until one scrolls into view. It uses Leaflet (`dist/map/leaflet-1.9.4.js`, with its licence beside it).
+Locations and guide spots are shown on a live map of the city (`dist/map.js`), not a screenshot. The map is Corey's in-game postal map of the city and Cayo Perico, cut into small tiles in `dist/map/tiles/`; a visitor only downloads the tiles on screen, and nothing about the map loads until one scrolls into view. It uses Leaflet (`dist/map/leaflet-1.9.4.js`, with its licence beside it).
 
 **Placing a pin.** A location gets `"pin": [x, y]` instead of a `mapImage`; a picture in a guide's `images` list gets `"pin": [x, y]` instead of a `src`:
 
-    {"id": "smelter-174", "name": "Smelter", "postcode": "174", "pin": [5616, 7102], "mapAlt": "Map showing the smelter at postcode 174", "notes": "…"}
-    {"pin": [6380, 1934], "title": "Seeds map", "detail": "Postal 3031", "alt": "Map showing the seed spot at postal 3031"}
+    {"id": "smelter-174", "name": "Smelter", "postcode": "174", "pin": [5872, 7230], "mapAlt": "Map showing the smelter at postcode 174", "notes": "…"}
+    {"pin": [6636, 2062], "title": "Seeds map", "detail": "Postal 3031", "alt": "Map showing the seed spot at postal 3031"}
 
-The numbers are pixels on the full-size map (9216 across, 9216 down, x to the right and y down). You never need to work them out: in **Manage guide data**, **Photos** has a **Pick on map** button, or open the City map with `?edit` on the address (`…/zephyr-guide/?edit#map`) and click the spot to read its pin. Keep `mapAlt` (or `alt`): screen readers read it out in place of the map.
+The numbers are pixels on the full-size map (10240 across, 10240 down, x to the right and y down). You never need to work them out: in **Manage guide data**, **Photos** has a **Pick on map** button, or open the City map with `?edit` on the address (`…/zephyr-guide/?edit#map`) and click the spot to read its pin. Keep `mapAlt` (or `alt`): screen readers read it out in place of the map.
 
-A place that is off the map (Cayo Perico) keeps a screenshot in `mapImage` and no pin. Every pinned place also appears on the **City map** page, with its own address such as `#map/smelter-174`; a guide's spots are named after the guide and the picture's title, such as `#map/weed-seeds`.
+A place that is somehow off the map can keep a screenshot in `mapImage` instead of a pin. Every pinned place also appears on the **City map** page, with its own address such as `#map/smelter-174`; a guide's spots are named after the guide and the picture's title, such as `#map/weed-seeds`.
 
-**The postal finder.** `dist/map/postals.json` lists where each postal number is printed on the map, one per line: `"216":[5183,6351]`. It was read off the map automatically, so a few numbers are missing (the finder then offers the nearest ones it knows). To add one, open the City map with `?edit`, click the middle of the number, and add a line with that number and the pin it shows. The tests check that every postal the guide uses is in the list.
+**The postal finder.** `dist/map/postals.json` lists where each postal is on the map, one per line: `"216":[5439,6479]`. It is made from the postal map's own list of postals and their in-game spots, so it covers every postal, Cayo's included. If a postal is ever missing, open the City map with `?edit`, click the spot, and add a line with that number and the pin it shows. The tests check that every postal the guide uses is in the list.
 
-**Rebuilding the map.** Only needed if the map itself changes, such as a newer postal map mod: `python3 scripts/map/make-map.py "path/to/OCRP Postal Code MAP.oiv"` remakes the tiles and prints a line to paste into `dist/map.js` (see the top of the script). Pins and postals stay where they are. Visitors' devices keep map tiles they have seen for good, so also change the `CACHE` name in `dist/sw.js` to have them fetch the new ones. The map textures come from the OCRP Postal Code Map (Orange County Roleplay, converted by Ophelia).
+**Rebuilding the map.** Only needed if the map itself changes, such as a newer version of the postal map: unpack `Corey-PostalMap.rar` and run `python3 scripts/map/make-map.py "path/to/Corey-PostalMap"`. It remakes the tiles and `dist/map/postals.json`, and prints a line to paste into `dist/map.js` (see the top of the script). Pins stay where they are. Visitors' devices keep map tiles they have seen for good, so also change the `CACHE` name in `dist/sw.js` to have them fetch the new ones. The map comes from Corey's postal map: Virus City's atlas map edited to use OCRP postals, with Cayo Perico postals from LUX CAD. The coke islands are not on the in-game map, so they are added from `scripts/map/islands/`.
 
 ## Images
 
