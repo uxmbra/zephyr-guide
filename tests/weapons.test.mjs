@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateData,calculate,combinePlan,planDuration} from '../dist/core.js';
+import {validateData,calculate,combinePlan,planDuration,validPin} from '../dist/core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),all=read('weapons.json'),weapons=all.filter(r=>r.tier===3),tier2=all.filter(r=>r.tier===2),tier1=all.filter(r=>r.tier===1);
 test('seven tier 3 recipes have valid references, single output and observed 90 second time',()=>{
@@ -29,7 +29,7 @@ test('eighteen tier 2 recipes share one cost and take 90 seconds',()=>{
  assert.equal(new Set(all.map(r=>r.ingredients[0].itemId)).size,39);
  const bench=guide.benches.find(b=>b.id==='weapons-tier-2'),loc=guide.locations.find(l=>l.id===bench.locationId);
  assert.equal(loc.postcode,'54');
- for(const src of [loc.mapImage,bench.image])assert.ok(src&&fs.existsSync(new URL('../dist/'+src,import.meta.url)),src);
+ assert.ok(validPin(loc.pin),loc.id+' needs a pin on the city map');assert.ok(bench.image&&fs.existsSync(new URL('../dist/'+bench.image,import.meta.url)),bench.image);
  assert.equal(guide.items.find(i=>i.id==='tommygun-chrome-blueprint')?.name,'Blueprint - Gusenberg');
 });
 test('fourteen tier 1 pistols use one of three carbon fiber cost sizes and one lubricant',()=>{
@@ -45,7 +45,7 @@ test('fourteen tier 1 pistols use one of three carbon fiber cost sizes and one l
  const bench=guide.benches.find(b=>b.id==='weapons-tier-1'),loc=guide.locations.find(l=>l.id===bench.locationId);
  assert.equal(loc.postcode,'817');
  assert.ok(fs.existsSync(new URL('../dist/'+bench.image,import.meta.url)));
- assert.ok(fs.existsSync(new URL('../dist/'+loc.mapImage,import.meta.url)));
+ assert.ok(validPin(loc.pin),loc.id+' needs a pin on the city map');
 });
 test('multi-weapon plans aggregate common materials and multiply time',()=>{
  const xm7=weapons[0],ak47=weapons[4],plan=[{recipeId:xm7.id,quantity:2},{recipeId:ak47.id,quantity:1}];

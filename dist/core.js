@@ -28,7 +28,7 @@ export function resolveTheme(choice,prefersLight=false){if(choice===SYSTEM_THEME
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt=n=>n.toLocaleString('en-AU');
 // Pages that are built from the data rather than listed as a category in guide.json.
-export const EXTRA_PAGES={home:'Home',locations:'Locations & benches',materials:'Materials',prices:'Player prices',plan:'Crafting plan'};
+export const EXTRA_PAGES={home:'Home',locations:'Locations & benches',map:'City map',materials:'Materials',prices:'Player prices',plan:'Crafting plan'};
 // One line about each section, shown on its card on the home page. Every category in guide.json needs a line here (the tests check).
 export const SECTION_NOTES={
  ammo:'Every calibre from 9mm to 12 Gauge, for the Mainland and Cayo benches.',
@@ -43,6 +43,7 @@ export const SECTION_NOTES={
  gathering:'Where to collect raw materials, what to bring and what you get.',
  'heist-guides':'Plan the job: what to bring, where to go and which items to craft.',
  locations:'Postcodes, maps and bench photos for every crafting spot.',
+ map:'Every spot in the guide on the postal map, and a finder for any postal.',
  materials:'Look up any material: how to get it and every recipe that uses it.',
  prices:'What players pay each other, in clean or dirty money.',
 };
@@ -53,7 +54,7 @@ export const isShown=(guide,id)=>guide.categories.some(c=>c.id===id&&!c.hidden);
 const HOME_GROUPS=[
  {title:'Crafting',note:'Recipes with a calculator, a bench and a postcode.',ids:['ammo','weapons','attachments','melee','heist','generic','smelting','business']},
  {title:'Guides',note:'Written walkthroughs for activities in the city.',ids:['substances','gathering','heist-guides']},
- {title:'Reference',note:'Look things up fast.',ids:['locations','materials','prices']},
+ {title:'Reference',note:'Look things up fast.',ids:['locations','map','materials','prices']},
 ];
 // The sections on the home page, in groups. A category the groups do not name yet joins Crafting, so nothing is ever left off.
 export function homeSections(guide){
@@ -75,6 +76,8 @@ export function resolveRoute(hash,guide,recipes){
   else if(category==='gathering'&&Object.hasOwn(GATHERING_METHODS,sub))route.gathering=sub;
   else if(category==='heist-guides'&&(guide.heistGuides||[]).some(g=>g.id===sub))route.heistGuide=sub;
   else if(category==='locations'&&guide.locations.some(l=>l.id===sub))route.location=sub;
+  else if(category==='map'&&/^postal-\d{1,4}$/.test(sub))route.postal=String(Number(sub.slice(7)));
+  else if(category==='map'&&mapPlaces(guide).some(p=>p.id===sub))route.place=sub;
   else if(category==='materials'&&guide.items.some(i=>i.id===sub))route.material=sub;
   else if(category==='prices'){
     // #prices/clean, #prices/dirty/<item>, or #prices/<item> for whichever money it has a price in (clean first).
@@ -107,6 +110,27 @@ export function pinDetails(hash,guide,recipes){
   if(r.heistGuide)return {hash:'#heist-guides/'+r.heistGuide,label:guide.heistGuides.find(g=>g.id===r.heistGuide).name,detail:'Heist guide'};
   if(r.material)return {hash:'#materials/'+r.material,label:guide.items.find(i=>i.id===r.material).name,detail:'Material'};
   return null;
+}
+// The city map (map.js) is MAP_SIZE pixels square at its sharpest zoom. A pin is [x, y] in those pixels.
+export const MAP_SIZE=9216;
+export const validPin=pin=>Array.isArray(pin)&&pin.length===2&&pin.every(n=>Number.isFinite(n)&&n>=0&&n<=MAP_SIZE);
+const slug=text=>String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Everything with a pin, for the City map page: crafting locations, then the map spots in the written guides that are shown.
+// Each has an id for its address (#map/<id>), the page it comes from (href) and a group for colouring and filtering.
+export function mapPlaces(guide){
+  const places=[];
+  for(const l of guide.locations){if(!validPin(l.pin))continue;const benches=guide.benches.filter(b=>b.locationId===l.id);places.push({id:l.id,pin:l.pin,title:benches.length===1?benches[0].name:l.name,detail:l.notes||'',postcode:l.postcode||'',postcodeType:l.postcodeType||'',group:'crafting',kicker:'Crafting',href:'#locations/'+l.id,warning:l.warning?(l.warningTitle||'Rob zone'):''});}
+  const guides=[...Object.entries(SUBSTANCE_SECTIONS).map(([id,name])=>['substances',id,name,guide.substanceGuides?.[id]]),...Object.entries(GATHERING_METHODS).map(([id,name])=>['gathering',id,name,guide.gatheringGuides?.[id]]),...(guide.heistGuides||[]).map(g=>['heist-guides',g.id,g.name,g])];
+  for(const [section,id,name,entry] of guides){
+    if(!isShown(guide,section))continue;
+    for(const image of entry?.images||[]){
+      if(!validPin(image.pin))continue;
+      const title=String(image.title||name).replace(/\s+map$/i,''),base=id+'-'+(slug(title)||'spot');
+      let key=base;for(let n=2;places.some(p=>p.id===key);n++)key=base+'-'+n;
+      places.push({id:key,pin:image.pin,title,detail:image.detail||'',postcode:'',group:section,kicker:name,href:'#'+section+'/'+id});
+    }
+  }
+  return places;
 }
 // Local photos have a small copy in images/thumbs/ (always WebP) for the page; the full picture loads when it is enlarged.
 export function thumbFor(src){const match=/^images\/(?!thumbs\/)(.+)\.(?:png|jpe?g|webp|gif)$/i.exec(src||'');return match?'images/thumbs/'+match[1]+'.webp':src;}
@@ -227,6 +251,9 @@ export function searchGuide(query,guide,recipes,limit=8){
   };
   const pick=rank=>entries.map(({keys,text,...entry})=>{const value=rank({keys,text,...entry});return {...entry,detail:value===.25?entry.detail+(text.includes(q)?' · mentions “'+String(query).trim().replace(/\s+/g,' ')+'”':' · mentions these words'):entry.detail,score:value};}).filter(entry=>entry.score).sort((a,b)=>b.score-a.score).slice(0,limit).map(({score,...entry})=>entry);
   const found=pick(score);
+  // A number could be any postal in the city (they run from 1 into the low 3000s), so it also offers to find it on the map.
+  const postal=/^(?:postal |postcode )?(\d{1,4})$/.exec(q);
+  if(postal&&Number(postal[1])>0&&Number(postal[1])<4000)return [...found.slice(0,limit-1),{label:'Postal '+Number(postal[1]),detail:'Find it on the city map',hash:'#map/postal-'+Number(postal[1])}];
   if(found.length)return found;
   // Near misses: every word typed must be in a name, or one slip away from a word in it (two slips for long words).
   // Short words and numbers are left alone, because one letter out in "9mm" or a postcode is a different thing.
@@ -292,7 +319,8 @@ export function expandPlan(recipes,plan,inventory={},methods={}){
   const made=new Set(steps.map(s=>s.itemId));
   return {steps,materials:[...totals].filter(([id])=>!made.has(id)).map(([itemId,quantity])=>({itemId,quantity,owned:inventory[itemId]||0,missing:Math.max(0,quantity-(inventory[itemId]||0))}))};
 }
-const validGuideImages=value=>Array.isArray(value)&&!value.some(image=>!image||typeof image!=='object'||typeof image.src!=='string'||!image.src||!safeImage(image.src)||typeof (image.title??'')!=='string'||typeof (image.alt??'')!=='string'||typeof (image.detail??'')!=='string');
+// A guide picture is a photo (src) or a spot on the city map (pin), never both.
+const validGuideImages=value=>Array.isArray(value)&&!value.some(image=>!image||typeof image!=='object'||(image.pin!==undefined?image.src!==undefined||!validPin(image.pin):typeof image.src!=='string'||!image.src||!safeImage(image.src))||typeof (image.title??'')!=='string'||typeof (image.alt??'')!=='string'||typeof (image.detail??'')!=='string');
 export function safeImage(value){return typeof value==='string'&&(value===''||/^https:\/\//i.test(value)||/^images\/[a-z0-9_./-]+\.(png|jpe?g|webp|gif)$/i.test(value)&&!value.includes('..'));}
 // Pass {links:false} to check guide.json on its own, before the recipe files are loaded.
 export function validateData(guide,recipes,{links=true}={}){
@@ -343,7 +371,7 @@ export function validateData(guide,recipes,{links=true}={}){
     }
   }
   const files=new Set();for(const c of guide.categories){if(!/^[a-z0-9-]+\.json$/.test(c.file)||c.file==='guide.json'||files.has(c.file))fail('Category files must be unique simple JSON filenames.');files.add(c.file);}
-  for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if((l.warning!==undefined&&typeof l.warning!=='string')||(l.warningTitle!==undefined&&typeof l.warningTitle!=='string'))fail('Location warning must be text.');if(!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');}
+  for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if((l.warning!==undefined&&typeof l.warning!=='string')||(l.warningTitle!==undefined&&typeof l.warningTitle!=='string'))fail('Location warning must be text.');if(l.mapImage!==undefined&&!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');if(l.pin!==undefined&&!validPin(l.pin))fail('Location '+l.id+' has a map pin that is not two numbers on the map (0 to '+MAP_SIZE+').');}
   for(const b of guide.benches){if(!ids.locations.has(b.locationId))fail('Bench references an unknown location.');if(!safeImage(b.image))fail('Use an HTTPS URL or images/ path for bench photos.');}
   if(!Array.isArray(recipes))fail('Recipes must be an array.');const seen=new Set();
   for(const r of recipes)if(r?.categoryId==='weapons'&&![1,2,3].includes(r.tier))fail('Weapon recipes require tier 1, 2 or 3.');

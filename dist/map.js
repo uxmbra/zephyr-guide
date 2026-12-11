@@ -1,0 +1,169 @@
+// The city map: the in-game postal map, cut into tiles in map/tiles/ and shown with Leaflet (map/leaflet-1.9.4.js).
+//
+// Places are given in map pixels: the whole map is MAP_SIZE × MAP_SIZE pixels at its sharpest, with x running right and y
+// down, the same as reading a position off a screenshot of map/tiles/5. A pin is "pin": [x, y] in guide.json. The easiest
+// way to find one is the editor's Pick on map button, or the city map opened with ?edit, which shows the spot you click.
+//
+// Nothing here loads until a map scrolls into view, and only the tiles on screen are downloaded.
+import {esc,MAP_SIZE,validPin} from './core.js?v=27';
+const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#091830';
+// Which tiles exist at each zoom, one bit per tile, row by row. Tiles that would be open sea are left out and the sea tile
+// is shown instead. Remade with the tiles; see MAINTAINING.md.
+const TILES={0:{cols:2,bits:'Bw=='},1:{cols:3,bits:'+wA='},2:{cols:5,bits:'7jnvAA=='},3:{cols:9,bits:'+Pjx68ePH398eAA='},4:{cols:18,bits:'AI8A/gP8D/g/4P/A/wP/z/w/8P/A/wP/D/w/4H8B/wH8B/APwB8AAAA='},5:{cols:36,bits:'AAAAAAAA8AcEAID/TwAA/P8DAOD/PwAA/v8HAOD/fwCA//8PAPz//wDA//8PAP7//wDw//8PAP///wDw//8PBv///2Dg//8PAP//fwDw//8HAP//fwDw//8DAP//PwDw//8HAP//fwDg//8HAPz/PwOA//8zAPD/PwAA/v8BAPD/HwAA//8BAPD/DwAA/38AAOD/AwAAOAcAAAAAAAAAAAAA'}};
+// The land, for a first view of the whole city.
+const LAND=[[160,2400],[9000,8000]];
+export function hasTile(z,x,y){
+  const t=TILES[z];if(!t||x<0||y<0||x>=t.cols||y>=t.cols)return false;
+  t.bytes??=Uint8Array.from(atob(t.bits),c=>c.charCodeAt(0));
+  const i=y*t.cols+x;return (t.bytes[i>>3]&1<<(i&7))!==0;
+}
+export const tileUrl=(z,x,y)=>hasTile(z,x,y)?`map/tiles/${z}/${x}/${y}.webp`:SEA_TILE;
+
+let leaflet=null;
+function loadLeaflet(){
+  return leaflet??=new Promise((resolve,reject)=>{
+    if(window.L)return resolve(window.L);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=LEAFLET+'.css';
+    // The guide's own map styles in theme.css must win over Leaflet's, so Leaflet's go first.
+    document.head.prepend(css);
+    const script=document.createElement('script');script.src=LEAFLET+'.js';
+    script.onload=()=>window.L?resolve(window.L):reject(new Error('The map could not load.'));
+    script.onerror=()=>{leaflet=null;script.remove();reject(new Error('The map could not load.'));};
+    document.head.append(script);
+  });
+}
+let postals=null;
+// Every postal number printed on the map, read off the map itself: {"216":[x,y], …}, at the middle of the number.
+export function postalIndex(){return postals??=fetch('map/postals.json').then(r=>{if(!r.ok)throw new Error('Postals could not load.');return r.json();}).catch(error=>{postals=null;throw error;});}
+// The postal asked for, or the known postals either side of it when that number was not found on the map.
+export function findPostal(index,code){
+  const n=Number(code);if(!/^\d{1,4}$/.test(String(code).trim()))return {error:'Type a postal number, such as 216.'};
+  if(index[n])return {code:String(n),at:index[n]};
+  const known=Object.keys(index).map(Number).sort((a,b)=>a-b),below=known.filter(k=>k<n).at(-1),above=known.find(k=>k>n);
+  return {missing:String(n),near:[below,above].filter(k=>k!==undefined&&Math.abs(k-n)<=10).map(String)};
+}
+
+const live=new Set();
+// Maps whose page has been redrawn are taken down, so nothing keeps running in the background.
+function sweep(){for(const map of live)if(!map.getContainer().isConnected){map.remove();live.delete(map);}}
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse=()=>matchMedia('(pointer: coarse)').matches;
+const PIN='<svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 38.5S27.5 25.6 27.5 15a12.5 12.5 0 0 0-25 0c0 10.6 12.5 23.5 12.5 23.5Z"/><circle cx="15" cy="15" r="5"/></svg>';
+const EXPAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const RESET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+
+// Draws a map into el. Options:
+//   places   [{id, pin:[x,y], title, group, label}]  pins to show
+//   focus    id of the place to centre on (and mark as the one this map is about)
+//   mode     'preview' (a small map in a page: scroll and one-finger drag are left to the page), or 'full'
+//   popup    place => HTML shown when a pin is opened (full mode)
+//   onPick   (x, y) => …  makes a click on the map choose a spot
+//   onFocus  place => …  called when a pin is opened
+export async function createMap(el,{places=[],focus=null,mode='preview',popup=null,onPick=null,onFocus=null,zoom=null}={}){
+  let L;
+  try{L=await loadLeaflet();}
+  catch{el.classList.add('map-failed');el.dataset.message=navigator.onLine===false?'The map needs a connection the first time it opens.':'The map could not load. Refresh to try again.';return null;}
+  if(!el.isConnected||el._map)return el._map||null;
+  sweep();
+  const preview=mode==='preview',touch=coarse();
+  const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/32,0,1/32,0)});
+  const ll=([x,y])=>L.latLng(y,x),bounds=L.latLngBounds([0,0],[MAP_SIZE,MAP_SIZE]);
+  const map=L.map(el,{crs,minZoom:-.5,maxZoom:7,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:110,attributionControl:false,
+    maxBounds:bounds.pad(.1),maxBoundsViscosity:.85,dragging:!(preview&&touch),scrollWheelZoom:!preview,tapHold:false,zoomControl:false});
+  el._map=map;live.add(map);
+  el.style.background=SEA;
+  // Phones and other sharp screens get the next zoom's tiles at half size, so the postal numbers stay crisp.
+  const retina=(window.devicePixelRatio||1)>=1.5;
+  // Each tile is drawn one pixel larger than its slot, so no hairline gaps show between tiles at in-between zooms.
+  const Tiles=L.TileLayer.extend({getTileUrl(c){return tileUrl(this._getZoomForUrl(),c.x,c.y);},_initTile(tile){L.TileLayer.prototype._initTile.call(this,tile);const size=this.getTileSize();tile.style.width=size.x+1+'px';tile.style.height=size.y+1+'px';}});
+  new Tiles('',{tileSize:retina?128:256,zoomOffset:retina?1:0,maxNativeZoom:retina?MAX_NATIVE-1:MAX_NATIVE,minNativeZoom:0,minZoom:-.5,maxZoom:7,bounds,keepBuffer:preview?1:3,updateWhenIdle:touch,className:'map-tiles'}).addTo(map);
+  L.control.zoom({position:'topleft',zoomInTitle:'Zoom in',zoomOutTitle:'Zoom out'}).addTo(map);
+  // A small map only zooms with the mouse wheel after it has been clicked, so scrolling the page never gets caught on it.
+  if(preview){map.on('focus click',()=>map.scrollWheelZoom.enable());map.getContainer().addEventListener('mouseleave',()=>{map.scrollWheelZoom.disable();});}
+  const markers=new Map();
+  for(const place of places){
+    const active=place.id===focus;
+    const icon=L.divIcon({className:'map-pin'+(place.group?' map-pin-'+place.group:'')+(active?' is-focus':''),html:PIN,iconSize:[30,40],iconAnchor:[15,39],tooltipAnchor:[0,-34],popupAnchor:[0,-36]});
+    const marker=L.marker(ll(place.pin),{icon,title:place.title,alt:place.title,riseOnHover:true,zIndexOffset:active?1000:0,keyboard:!preview}).addTo(map);
+    if(place.label&&!preview)marker.bindTooltip(esc(place.label),{permanent:active,direction:'top',className:'map-label'});
+    if(popup&&!preview)marker.bindPopup(()=>popup(place),{className:'map-popup',maxWidth:280,autoPanPadding:[24,24]});
+    if(onFocus)marker.on('popupopen',()=>onFocus(place));
+    markers.set(place.id,marker);
+  }
+  const focusPlace=focus&&places.find(p=>p.id===focus);
+  if(focusPlace)map.setView(ll(focusPlace.pin),zoom??(preview?4:4.5),{animate:false});
+  else if(places.length&&!preview){map.fitBounds(L.latLngBounds(places.map(p=>ll(p.pin))).extend(L.latLngBounds(LAND)),{padding:[16,16],animate:false});}
+  else map.fitBounds(LAND,{animate:false});
+  const home={center:map.getCenter(),zoom:map.getZoom()};
+  // Back to where this map started.
+  const Reset=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control');b.type='button';b.title=b.ariaLabel=focusPlace?'Back to the pin':'Show the whole city';b.innerHTML=RESET;L.DomEvent.disableClickPropagation(b);b.onclick=()=>map.flyTo(home.center,home.zoom,{animate:!reduceMotion(),duration:.6});return b;}});
+  new Reset({position:'topleft'}).addTo(map);
+  if(preview){
+    const Expand=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control map-expand');b.type='button';b.title=b.ariaLabel='Open a bigger map';b.innerHTML=EXPAND+'<span>Expand</span>';L.DomEvent.disableClickPropagation(b);b.onclick=()=>openMapDialog({places,focus,title:focusPlace?.title||'City map',popup});return b;}});
+    new Expand({position:'topright'}).addTo(map);
+    if(touch){const hint=L.DomUtil.create('p','map-hint',el);hint.textContent='Pinch to zoom · Expand to move around';}
+  }
+  let picked=null;
+  if(onPick){
+    el.classList.add('map-picking');
+    map.on('click',e=>{const x=Math.round(e.latlng.lng),y=Math.round(e.latlng.lat);if(x<0||y<0||x>MAP_SIZE||y>MAP_SIZE)return;
+      const icon=L.divIcon({className:'map-pin map-pin-picked',html:PIN,iconSize:[30,40],iconAnchor:[15,39]});
+      if(picked)picked.setLatLng(e.latlng);else picked=L.marker(e.latlng,{icon,keyboard:false,interactive:false}).addTo(map);
+      onPick(x,y);});
+  }
+  el.classList.add('is-ready');
+  let ring=null;
+  return {map,
+    // Centres on a place and opens its details.
+    focus(id){const place=places.find(p=>p.id===id),marker=markers.get(id);if(!place)return false;map.flyTo(ll(place.pin),Math.max(map.getZoom(),4.25),{animate:!reduceMotion(),duration:.8});if(marker.getPopup())setTimeout(()=>marker.openPopup(),reduceMotion()?0:820);return true;},
+    // Rings a postal's number on the map.
+    showPostal(code,at){ring?.remove();ring=L.layerGroup([L.circle(ll(at),{radius:54,className:'map-postal-ring',interactive:false}),L.tooltip({permanent:true,direction:'top',className:'map-label map-postal-label',offset:[0,-40]}).setLatLng(ll(at)).setContent('Postal '+esc(code))]).addTo(map);map.flyTo(ll(at),Math.max(map.getZoom(),4.5),{animate:!reduceMotion(),duration:.8});},
+    // Shows only the places that pass the test.
+    filter(show){for(const place of places){const marker=markers.get(place.id);if(show(place))marker.addTo(map);else marker.remove();}},
+    resize(){map.invalidateSize();}};
+}
+
+// Small maps in a page start when they come near the screen. Each element carries its options as JSON in data-map, and
+// popup is shared by all of them.
+let observer=null;const pending=new WeakMap();
+export function bindMaps(root=document,popup=null){
+  sweep();
+  observer??=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);const options=pending.get(entry.target);if(options)createMap(entry.target,options);}},{rootMargin:'400px 0px'});
+  for(const el of root.querySelectorAll('.live-map[data-map]')){
+    if(pending.has(el))continue;
+    let options;try{options=JSON.parse(el.dataset.map);}catch{continue;}
+    pending.set(el,{...options,popup,mode:'preview'});observer.observe(el);
+  }
+}
+
+// A bigger map over the page, for a closer look at one place on a phone or a small screen.
+let dialog=null;
+export async function openMapDialog({places,focus,title,popup}){
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='map-dialog';dialog.className='map-dialog';
+    dialog.innerHTML='<div class="dialog-heading"><div><p class="eyebrow">MAP</p><h2></h2></div><button class="close" type="button">Close</button></div><div class="live-map map-dialog-canvas" role="region" aria-label="Map"></div>';
+    dialog.querySelector('.close').onclick=()=>dialog.close();
+    // A click outside the window, or on a link in a pin's details, closes it.
+    dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('a[href^="#"]'))dialog.close();});
+    dialog.addEventListener('close',()=>{const old=dialog.querySelector('.live-map');const fresh=old.cloneNode(false);fresh.className='live-map map-dialog-canvas';fresh.removeAttribute('style');delete fresh._map;old.replaceWith(fresh);sweep();});
+    document.body.append(dialog);
+  }
+  dialog.querySelector('h2').textContent=title;
+  dialog.showModal();
+  return createMap(dialog.querySelector('.live-map'),{places,focus,mode:'full',popup,zoom:4.5});
+}
+// Lets a maintainer choose a spot. Resolves to [x, y], or null if the window is closed without choosing.
+export function pickOnMap({pin=null,title='Choose the spot'}={}){
+  return new Promise(resolve=>{
+    let chosen=null;
+    const holder=document.createElement('dialog');holder.className='map-dialog';
+    holder.innerHTML=`<div class="dialog-heading"><div><p class="eyebrow">PLACE A PIN</p><h2>${esc(title)}</h2></div><button class="close" type="button">Cancel</button></div><p class="muted map-pick-help">Zoom in and click exactly where the pin should go. <span id="map-pick-value"></span></p><div class="live-map map-dialog-canvas" role="region" aria-label="Map to place the pin on"></div><p class="map-pick-actions"><button class="primary" type="button" disabled>Use this spot</button></p>`;
+    const use=holder.querySelector('.primary'),value=holder.querySelector('#map-pick-value');
+    holder.querySelector('.close').onclick=()=>holder.close();
+    use.onclick=()=>{holder.returnValue='use';holder.close();};
+    holder.addEventListener('close',()=>{holder.remove();sweep();resolve(holder.returnValue==='use'?chosen:null);});
+    document.body.append(holder);holder.showModal();
+    const places=validPin(pin)?[{id:'current',pin,title:'Current pin',label:'Current pin'}]:[];
+    createMap(holder.querySelector('.live-map'),{places,focus:places.length?'current':null,mode:'full',zoom:4.5,onPick:(x,y)=>{chosen=[x,y];use.disabled=false;value.textContent=`Chosen: [${x}, ${y}]`;}});
+  });
+}

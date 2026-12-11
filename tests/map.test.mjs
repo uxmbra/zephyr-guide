@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {validateData,mapPlaces,resolveRoute,validPin,MAP_SIZE} from '../dist/core.js';
+import {hasTile,tileUrl,findPostal} from '../dist/map.js';
+const dist=new URL('../dist/',import.meta.url);
+const guide=JSON.parse(fs.readFileSync(new URL('data/guide.json',dist)));
+const postals=JSON.parse(fs.readFileSync(new URL('map/postals.json',dist)));
+
+test('every crafting location is pinned on the city map, except Cayo, which is off the map and keeps its screenshot',()=>{
+ for(const l of guide.locations){
+  if(l.id==='cayo-ammo'){assert.equal(l.pin,undefined);assert.ok(fs.existsSync(new URL(l.mapImage,dist)));continue;}
+  assert.ok(validPin(l.pin),l.id+' needs a "pin": [x, y] on the city map');
+ }
+});
+test('each place on the city map has its own address, and its link leads to a real page',()=>{
+ const places=mapPlaces(guide),ids=places.map(p=>p.id);
+ assert.ok(places.length>=20);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const p of places){
+  assert.deepEqual(resolveRoute('#map/'+p.id,guide,[]),{category:'map',place:p.id});
+  assert.notEqual(resolveRoute(p.href,guide,[]).category,'home',p.href);
+ }
+ assert.deepEqual(resolveRoute('#map',guide,[]),{category:'map'});
+ assert.deepEqual(resolveRoute('#map/postal-216',guide,[]),{category:'map',postal:'216'});
+ assert.deepEqual(resolveRoute('#map/nowhere',guide,[]),{category:'map'});
+});
+test('a hidden section keeps its map spots off the city map',()=>{
+ const shown=mapPlaces({...guide,categories:guide.categories.map(c=>c.id==='gathering'?{...c,hidden:true}:c)});
+ assert.ok(!shown.some(p=>p.group==='gathering'));
+ assert.ok(mapPlaces(guide).some(p=>p.group==='gathering'));
+});
+test('a pin must be two numbers on the map, and a guide picture is a photo or a pin, never both',()=>{
+ for(const pin of [[1],[1,2,3],['1','2'],[-1,5],[5,MAP_SIZE+1],[NaN,4],'1,2'])assert.equal(validPin(pin),false,JSON.stringify(pin));
+ const withLocationPin=pin=>({...guide,locations:guide.locations.map((l,i)=>i?l:{...l,pin})});
+ assert.throws(()=>validateData(withLocationPin([1]),[],{links:false}),/map pin/);
+ assert.equal(validateData(withLocationPin([10,20]),[],{links:false}),true);
+ const withImages=images=>({...guide,substanceGuides:{...guide.substanceGuides,cocaine:{...guide.substanceGuides.cocaine,images}}});
+ assert.equal(validateData(withImages([{pin:[100,200],title:'Spot'}]),[],{links:false}),true);
+ assert.throws(()=>validateData(withImages([{pin:[100,200],src:'images/a.webp'}]),[],{links:false}));
+ assert.throws(()=>validateData(withImages([{pin:[100]}]),[],{links:false}));
+});
+test('every tile the map asks for exists, and open sea uses the one sea tile',()=>{
+ const sizes={0:2,1:3,2:5,3:9,4:18,5:36};
+ let count=0;
+ for(const [z,cols] of Object.entries(sizes))for(let x=0;x<cols;x++)for(let y=0;y<cols;y++){
+  const file=new URL(tileUrl(Number(z),x,y),dist);
+  assert.ok(fs.existsSync(file),tileUrl(Number(z),x,y));
+  assert.equal(fs.existsSync(new URL(`map/tiles/${z}/${x}/${y}.webp`,dist)),hasTile(Number(z),x,y),`map/tiles/${z}/${x}/${y}.webp and the TILES list in map.js disagree`);
+  if(hasTile(Number(z),x,y))count++;
+ }
+ assert.equal(tileUrl(5,99,0),'map/sea.webp');
+ // Nothing is left in the tiles folder that the map would never ask for.
+ const files=fs.readdirSync(new URL('map/tiles/',dist),{recursive:true}).filter(name=>name.endsWith('.webp'));
+ assert.equal(files.length,count);
+});
+test('the postal finder knows the postals the guide uses, and says so when one is missing',()=>{
+ for(const [code,at] of Object.entries(postals)){assert.match(code,/^\d{1,4}$/);assert.ok(validPin(at),code);}
+ assert.ok(Object.keys(postals).length>500);
+ for(const code of ['174','54','2008','938','1007','906','924','707','720','3031','308','3029','215','216','323','121','954','3021','817'])assert.ok(postals[code],'postal '+code+' is used in the guide but is not in map/postals.json');
+ assert.deepEqual(findPostal(postals,'216'),{code:'216',at:postals['216']});
+ assert.deepEqual(findPostal(postals,' 0216 '),{code:'216',at:postals['216']});
+ assert.ok(findPostal(postals,'abc').error);
+ const gap=[...Array(3000).keys()].find(n=>n>100&&!postals[n]&&postals[n-1]);
+ const missing=findPostal(postals,String(gap));
+ assert.equal(missing.missing,String(gap));
+ assert.ok(missing.near.includes(String(gap-1)),'the postal just below is offered');
+ for(const near of missing.near){assert.ok(postals[near]);assert.ok(Math.abs(near-gap)<=10);}
+});
+test('the map library ships with its licence, and the page loads it only when a map is shown',()=>{
+ for(const file of ['map/leaflet-1.9.4.js','map/leaflet-1.9.4.css','map/LEAFLET-LICENSE.txt','map/sea.webp'])assert.ok(fs.existsSync(new URL(file,dist)),file);
+ assert.doesNotMatch(fs.readFileSync(new URL('index.html',dist),'utf8'),/leaflet|map\.js/);
+});

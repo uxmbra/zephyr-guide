@@ -1,11 +1,12 @@
 // Keeps a copy of the guide on the device so it opens with no connection.
 //
 // What is saved: the page, its styles and scripts, the font and icons, every data file and the small copy of every photo
-// are saved when the guide is first opened. Full-size photos are saved as they are viewed.
+// are saved when the guide is first opened. Full-size photos and pieces of the city map are saved as they are viewed.
 //
 // What a visitor gets, by kind of file:
 //   the page and data/*.json   the newest copy from the network; the saved copy only when the network fails or is very slow
 //   files named with ?v=N      the saved copy, because a changed file always gets a new number
+//   map tiles and map library  the saved copy, because they never change under the same name
 //   everything else            the saved copy straight away, refreshed in the background for next time
 //
 // Nothing here needs editing when the guide changes: the list of files is read from index.html and guide.json.
@@ -71,6 +72,11 @@ async function versioned(event,request,url){
   if(saved)return saved;
   return keep(event,cache,url.href,await fetch(request),async()=>{for(const old of await cache.keys()){const other=new URL(old.url);if(other.pathname===url.pathname&&other.href!==url.href)await cache.delete(old);}});
 }
+// Saved copy if there is one, else the network. For files that never change, so there is nothing to refresh.
+async function kept(event,request,url){
+  const cache=await caches.open(CACHE),saved=await cache.match(url.href);
+  return saved||keep(event,cache,url.href,await fetch(request));
+}
 // Saved copy now, refreshed quietly for next time.
 async function refreshed(event,request,url){
   const cache=await caches.open(CACHE),saved=await cache.match(url.href);
@@ -91,6 +97,7 @@ self.addEventListener('fetch',event=>{
     return;
   }
   if(/^data\/[^/]+\.json$/.test(path))event.respondWith(newest(event,request,url.origin+url.pathname));
+  else if(/^map\/(?:tiles\/|leaflet-|sea\.webp$)/.test(path))event.respondWith(kept(event,request,url));
   else if(url.searchParams.has('v'))event.respondWith(versioned(event,request,url));
   else event.respondWith(refreshed(event,request,url));
 });

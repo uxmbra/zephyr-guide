@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateData} from '../dist/core.js';
+import {validateData,validPin} from '../dist/core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json');
 const withImages=images=>({...guide,substanceGuides:{...guide.substanceGuides,cocaine:{...guide.substanceGuides.cocaine,images}}});
@@ -10,7 +10,7 @@ test('cocaine guide has every section and its images exist',()=>{
  const cocaine=guide.substanceGuides.cocaine;
  for(const key of ['overview','requirements','locations','steps','tips'])assert.ok(cocaine[key].trim(),key);
  assert.equal(cocaine.steps.split('\n').length,8);
- for(const image of cocaine.images)assert.ok(fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src);
+ for(const image of cocaine.images)assert.ok(image.pin?validPin(image.pin):fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src||image.title);
 });
 test('substance guide images must be safe paths',()=>{
  for(const images of ['images/a.webp',[{}],[{src:'http://example.com/a.png'}],[{src:'../a.png'}],[{src:'images/a.webp',title:3}]])assert.throws(()=>validateData(withImages(images),[]));
@@ -22,5 +22,5 @@ test('weed guide has every section, grouped steps and its images exist',()=>{
  const headings=weed.steps.split('\n').filter(line=>line.endsWith(':'));
  assert.deepEqual(headings,['Growing the weed:','Bagging the weed:']);
  assert.equal(weed.images.length,7);
- for(const image of weed.images)assert.ok(fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src);
+ for(const image of weed.images)assert.ok(image.pin?validPin(image.pin):fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src||image.title);
 });

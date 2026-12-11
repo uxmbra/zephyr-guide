@@ -125,3 +125,16 @@ test('the page registers the worker, and the worker sits beside the page so it c
  assert.ok(fs.existsSync(new URL('sw.js',dist)));
  assert.match(fs.readFileSync(new URL('app.js',dist),'utf8'),/serviceWorker\.register\('sw\.js'\)/);
 });
+test('map tiles are saved as they are seen and then never fetched again',async()=>{
+ const sw=start();await sw.lifecycle('install');
+ assert.equal(sw.saved().some(file=>file.startsWith('map/')),false,'the map is not saved until it is used');
+ const tile='map/tiles/3/4/4.webp';
+ assert.ok((await sw.ask(tile)).ok);
+ assert.ok(sw.saved().includes(tile));
+ sw.network.calls.length=0;
+ assert.ok((await sw.ask(tile)).ok);
+ assert.ok((await sw.ask(tile)).ok);
+ assert.deepEqual(sw.network.calls,[],'a saved tile needs no network, not even a refresh');
+ sw.network.online=false;
+ assert.ok((await sw.ask(tile)).ok);
+});

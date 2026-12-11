@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-11-a-live-city-map-in-place-of-the-map-scre",
+    "date": "2026-12-11",
+    "title": "A live city map in place of the map screenshots",
+    "notes": [
+      "Every location and guide now shows a live postal map you can zoom and drag, with a pin on the exact spot. Expand opens a bigger map.",
+      "The new City map page shows every spot in the guide on one map. Filter by crafting, substances or gathering, and tap a pin for its postal and a link to its guide.",
+      "Find any postal: type a number on the City map, or search for it from the search box, and the map rings it for you.",
+      "Cayo Perico is off the city map, so its bench keeps its screenshot."
+      ]
+    },
+    {
     "id": "2026-12-11-mainland-ammo-is-now-crews-only",
     "date": "2026-12-11",
     "title": "Mainland ammo is now crews only",
