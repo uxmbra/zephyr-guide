@@ -35,7 +35,8 @@ Everything in the guide has been gathered from real play in the city. Nothing is
 | 🌿 | **Gathering** | Guides to Hobo Camps, Bin Diving, Metal Detecting, the Scrap Yard and the Recycling Centre |
 | 🔥 | **Smelting** | Turn raw ore into brass, steel, copper, gold and more, and see what it all sells for |
 | 🔩 | **Business** | Repair kits and performance parts for mechanics |
-| 📍 | **Locations & benches** | Postcodes, map screenshots and bench photos for every spot |
+| 📍 | **Locations & benches** | Postcodes, live maps and bench photos for every spot |
+| 🗺️ | **City map** | Every spot in the guide on the postal map, and a finder for any postal |
 
 ## Take a look
 
@@ -66,7 +67,9 @@ Everything in the guide has been gathered from real play in the city. Nothing is
 - **What's new.** A changelog of every update to the guide, with a badge for the changes you haven't read yet.
 - **Themes.** Pick a look from the Theme button: Zephyr purple, Slate, Light, Midnight, Nord, Dracula, Solarized or High contrast, or match your device. Saved on your device.
 - **Time estimates.** See roughly how long a batch will take before you commit to it.
-- **Maps and photos.** Tap any picture to enlarge it, then use the arrows (or swipe) to step through the others on the page.
+- **Live maps.** Every location sits on the in-game postal map with a pin on the exact spot. Zoom in, drag around, or press Expand for a bigger map.
+- **Find a postal.** Type any postal on the City map, or into the search box, and the map rings it for you.
+- **Photos.** Tap any picture to enlarge it, then use the arrows (or swipe) to step through the others on the page.
 - **Keeps your place.** Back, Forward and refresh return you to the same spot on the page, and anything removed from your plan by mistake can be undone.
 - **Works on your phone.** Keep it open on a second screen or your phone while you play, or add it to your home screen.
 - **Zephyr links.** The Zephyr Tebex Store and Zephyr Support are one tap away from the menu.

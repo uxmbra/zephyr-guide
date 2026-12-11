@@ -25,6 +25,23 @@ The **What's new** button on the site lists changes from `dist/data/changelog.js
 
 Write entries for players, not for the code: say what they can now do or find, and where.
 
+## The city map
+
+Locations and guide spots are shown on a live map of the city (`dist/map.js`), not a screenshot. The map is the in-game postal map, cut into small tiles in `dist/map/tiles/`; a visitor only downloads the tiles on screen, and nothing about the map loads until one scrolls into view. It uses Leaflet (`dist/map/leaflet-1.9.4.js`, with its licence beside it).
+
+**Placing a pin.** A location gets `"pin": [x, y]` instead of a `mapImage`; a picture in a guide's `images` list gets `"pin": [x, y]` instead of a `src`:
+
+    {"id": "smelter-174", "name": "Smelter", "postcode": "174", "pin": [5616, 7102], "mapAlt": "Map showing the smelter at postcode 174", "notes": "…"}
+    {"pin": [6380, 1934], "title": "Seeds map", "detail": "Postal 3031", "alt": "Map showing the seed spot at postal 3031"}
+
+The numbers are pixels on the full-size map (9216 across, 9216 down, x to the right and y down). You never need to work them out: in **Manage guide data**, **Photos** has a **Pick on map** button, or open the City map with `?edit` on the address (`…/zephyr-guide/?edit#map`) and click the spot to read its pin. Keep `mapAlt` (or `alt`): screen readers read it out in place of the map.
+
+A place that is off the map (Cayo Perico) keeps a screenshot in `mapImage` and no pin. Every pinned place also appears on the **City map** page, with its own address such as `#map/smelter-174`; a guide's spots are named after the guide and the picture's title, such as `#map/weed-seeds`.
+
+**The postal finder.** `dist/map/postals.json` lists where each postal number is printed on the map, one per line: `"216":[5183,6351]`. It was read off the map automatically, so a few numbers are missing (the finder then offers the nearest ones it knows). To add one, open the City map with `?edit`, click the middle of the number, and add a line with that number and the pin it shows. The tests check that every postal the guide uses is in the list.
+
+**Rebuilding the map.** Only needed if the map itself changes, such as a newer postal map mod: `python3 scripts/map/make-map.py "path/to/OCRP Postal Code MAP.oiv"` remakes the tiles and prints a line to paste into `dist/map.js` (see the top of the script). Pins and postals stay where they are. Visitors' devices keep map tiles they have seen for good, so also change the `CACHE` name in `dist/sw.js` to have them fetch the new ones. The map textures come from the OCRP Postal Code Map (Orange County Roleplay, converted by Ophelia).
+
 ## Images
 
 Save screenshots as WebP, around 1600 px wide and under 1.5 MB. The tests refuse anything larger, and flag an image that no location, bench or guide points at. Reference images from the JSON as `images/<name>.webp`.
@@ -48,6 +65,7 @@ Every page has its own address, so links can point straight at a recipe, tier, g
 - `#weapons/tier-2` or `#ammo/cayo` — a weapon tier or ammo method
 - `#substances/cocaine`, `#gathering/scrap-yard`, `#heist-guides/<guide-id>` — a written guide
 - `#locations/smelter-174` — one entry on the Locations page
+- `#map`, `#map/smelter-174` or `#map/postal-216` — the City map, on a place or ringing a postal
 - `#materials/steel` — one material on the Materials page (the item ID)
 - `#plan` — the visitor's own crafting plan
 - `#plan/ammo-9mm.600_weapon-vector.1` — a shared plan: each recipe ID, a dot and the amount, joined by underscores. **Copy plan link** writes these.

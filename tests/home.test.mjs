@@ -13,7 +13,7 @@ test('the home page is where a visitor lands without an address',()=>{
 });
 test('the home page has a card for every section, once, each with a line about it',()=>{
  const groups=homeSections(guide),ids=groups.flatMap(g=>g.ids);
- assert.deepEqual([...ids].sort(),[...shownCategories(guide).map(c=>c.id),'locations','materials','prices'].sort());
+ assert.deepEqual([...ids].sort(),[...shownCategories(guide).map(c=>c.id),'locations','map','materials','prices'].sort());
  assert.equal(new Set(ids).size,ids.length);
  // Hidden sections need a line too, so bringing one back is a one-word change.
  for(const id of [...ids,...guide.categories.map(c=>c.id)])assert.ok(SECTION_NOTES[id]?.trim(),`Add a line about "${id}" to SECTION_NOTES in dist/core.js so its home page card says what it is.`);
@@ -24,5 +24,5 @@ test('a category the home page has not heard of still gets a card, and missing o
  const extra=homeSections({categories:[...guide.categories,{id:'fishing',name:'Fishing'}]});
  assert.equal(extra[0].ids.at(-1),'fishing');
  const few=homeSections({categories:[{id:'ammo',name:'Ammo'}]});
- assert.deepEqual(few.map(g=>[g.title,g.ids]),[['Crafting',['ammo']],['Reference',['locations','materials','prices']]]);
+ assert.deepEqual(few.map(g=>[g.title,g.ids]),[['Crafting',['ammo']],['Reference',['locations','map','materials','prices']]]);
 });

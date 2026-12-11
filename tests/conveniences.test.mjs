@@ -51,7 +51,7 @@ test('search forgives a typo only when nothing matches properly',()=>{
  assert.ok(find('steel').every(r=>/steel/i.test(r.label)));
  // Short words, numbers and postcodes are taken as typed.
  assert.deepEqual(find('9nm'),[]);
- assert.deepEqual(find('175'),[]);
+ assert.deepEqual(find('175').map(r=>r.hash),['#map/postal-175'],'a postcode is only offered as a postal on the map');
  assert.deepEqual(find('zzzz'),[]);
  assert.deepEqual(find('cayo zzzz'),[]);
  for(const r of find('vecter'))for(const key of ['label','detail','hash'])assert.equal(typeof r[key],'string');

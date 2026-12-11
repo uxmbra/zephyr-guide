@@ -42,7 +42,10 @@ test('search ranks exact names first, then prefixes, then any match, and links e
 test('search finds guides, benches and postcodes',()=>{
  assert.deepEqual(searchGuide('cocaine',guide,recipes)[0],{label:'Cocaine',detail:'Substance guide',hash:'#substances/cocaine'});
  assert.deepEqual(searchGuide('scrap',guide,recipes)[0],{label:'Scrap Yard',detail:'Gathering guide',hash:'#gathering/scrap-yard'});
- assert.deepEqual(searchGuide('938',guide,recipes),[{label:'Ammo Crafting (Main Land)',detail:'Location · postcode 938',hash:'#locations/mainland-938'}]);
+ assert.deepEqual(searchGuide('938',guide,recipes),[{label:'Ammo Crafting (Main Land)',detail:'Location · postcode 938',hash:'#locations/mainland-938'},{label:'Postal 938',detail:'Find it on the city map',hash:'#map/postal-938'}]);
+ // Any postal can be found on the city map, even one the guide has no location at.
+ assert.deepEqual(searchGuide('postal 216',guide,recipes).at(-1),{label:'Postal 216',detail:'Find it on the city map',hash:'#map/postal-216'});
+ assert.ok(!searchGuide('0',guide,recipes).some(r=>r.hash.startsWith('#map/')));
  assert.equal(searchGuide('smelter',guide,recipes).find(r=>r.hash==='#locations/smelter-174').detail,'Location · postcode 174');
  assert.deepEqual(searchGuide('',guide,recipes),[]);assert.deepEqual(searchGuide('   ',guide,recipes),[]);assert.deepEqual(searchGuide('zzzz',guide,recipes),[]);
 });

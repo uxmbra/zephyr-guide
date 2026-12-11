@@ -718,3 +718,99 @@ a.button{text-decoration:none}
 .revealed{box-shadow:0 0 0 2px var(--accent),var(--shadow)}
 @media(prefers-reduced-motion:no-preference){.revealed{animation:reveal 2.4s ease-out both}@keyframes reveal{0%,35%{box-shadow:0 0 0 3px var(--accent),0 0 0 10px var(--accent-tint-strong),var(--shadow)}100%{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--shadow)}}}
 @media(max-width:1000px){.calculator,.stock-part{scroll-margin-top:84px}}
+/* Live maps (map.js). The map itself is the in-game map, so only its frame, pins, labels and controls follow the theme. */
+.live-map{position:relative;display:block;width:100%;height:200px;overflow:hidden;background:var(--media);font:inherit;isolation:isolate}
+.location-entry .live-map{height:280px}
+.guide-photos .live-map{height:240px}
+/* Tiles overlap by a pixel (map.js) and simply cover each other, so no seams show at any zoom. */
+.live-map.leaflet-container img.leaflet-tile{mix-blend-mode:normal}
+.live-map:not(.is-ready)::after{content:attr(data-message);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--muted);font-size:.8rem;font-weight:600}
+.live-map:not(.is-ready):not([data-message])::after{content:'Loading map…'}
+.map-slot{container-type:inline-size}
+.map-slot .photo-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.map-slot .photo-caption small{grid-column:1}
+.map-open{grid-column:2;grid-row:1/span 2;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--accent-strong);text-decoration:none;white-space:nowrap}
+.map-open svg{width:15px;height:15px}
+/* In a narrow slot the link drops under the caption and Expand shows just its icon. */
+@container (max-width:340px){.map-slot .photo-caption{grid-template-columns:minmax(0,1fr)}.map-open{grid-column:1;grid-row:auto;margin-top:4px}.map-expand span{display:none}.leaflet-right .map-expand{padding:0;width:36px}}
+.map-open:hover{text-decoration:underline}
+.live-map .leaflet-control-container .leaflet-bar{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px -8px var(--shade-mid)}
+.live-map .leaflet-bar a,.live-map .leaflet-bar a:hover{width:34px;height:34px;line-height:32px;background:var(--glass-strong);color:var(--text);border-bottom-color:var(--line)}
+.live-map .leaflet-bar a:hover{background:var(--raised)}
+.live-map .leaflet-bar a.leaflet-disabled{color:var(--faint);background:var(--glass)}
+.map-control{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--glass-strong);color:var(--text);font:inherit;font-size:.78rem;font-weight:600;box-shadow:0 6px 18px -8px var(--shade-mid);cursor:pointer}
+.map-control:hover{background:var(--raised)}
+.map-control svg{width:16px;height:16px;flex:none}
+.leaflet-left .map-control{padding:0;width:36px}
+.map-pin{background:none;border:0}
+.map-pin svg{display:block;width:30px;height:40px;overflow:visible;filter:drop-shadow(0 3px 4px var(--shade-mid))}
+.map-pin path{fill:var(--accent);stroke:var(--ink);stroke-width:2}
+.map-pin circle{fill:var(--ink)}
+.map-pin-gathering path{fill:var(--gold)}
+.map-pin-substances path{fill:var(--danger)}
+.map-pin-heist-guides path{fill:var(--accent-strong)}
+.map-pin-picked path{fill:var(--gold);stroke-dasharray:3 2}
+.map-pin.is-focus svg{transform:scale(1.2);transform-origin:50% 100%}
+.map-pin:focus-visible{outline:none}
+.map-pin:focus-visible svg{filter:drop-shadow(0 0 0 var(--text)) drop-shadow(0 0 4px var(--accent))}
+@media(prefers-reduced-motion:no-preference){.map-pin.is-focus svg{animation:pin-drop .5s cubic-bezier(.3,1.6,.6,1) both}@keyframes pin-drop{from{transform:translateY(-14px) scale(1.2);opacity:0}to{transform:scale(1.2);opacity:1}}}
+.leaflet-tooltip.map-label{padding:4px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--glass-strong);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;box-shadow:0 6px 16px -8px var(--shade-mid)}
+.leaflet-tooltip-top.map-label::before{border-top-color:var(--line-strong)}
+.map-postal-label{color:var(--gold-text)}
+.map-postal-ring{stroke:var(--gold);stroke-width:4;fill:var(--gold);fill-opacity:.14}
+@media(prefers-reduced-motion:no-preference){.map-postal-ring{animation:postal-ring 1.6s ease-out 3}@keyframes postal-ring{0%{stroke-width:10;stroke-opacity:.2}60%,100%{stroke-width:4;stroke-opacity:1}}}
+.map-popup .leaflet-popup-content-wrapper{border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 18px 40px -16px var(--shade-deep)}
+.map-popup .leaflet-popup-tip{background:var(--panel);box-shadow:none}
+.map-popup .leaflet-popup-content{margin:14px 16px;font:inherit;font-size:.85rem;line-height:1.5}
+.map-popup .leaflet-popup-content p{margin:0}
+.map-popup .eyebrow{margin-bottom:2px}
+.map-popup-title{display:block;font-size:1rem}
+.map-popup-detail{color:var(--muted);margin-top:4px!important}
+.map-popup-warning{color:var(--danger);font-weight:700;margin-top:4px!important}
+.map-popup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.map-popup-actions .button{padding:6px 12px;font-size:.8rem}
+.map-popup a.leaflet-popup-close-button{color:var(--muted)}
+.map-popup a.leaflet-popup-close-button:hover{color:var(--text)}
+.map-hint{position:absolute;left:50%;bottom:10px;z-index:800;transform:translateX(-50%);margin:0;padding:5px 10px;border-radius:999px;background:var(--glass-strong);color:var(--muted);font-size:.72rem;font-weight:600;white-space:nowrap;pointer-events:none}
+.map-picking.leaflet-container{cursor:crosshair}
+.map-dialog{max-width:1200px;padding:20px}
+.map-dialog .dialog-heading{margin-bottom:12px}
+.map-dialog-canvas{height:min(72vh,780px);border-radius:12px;border:1px solid var(--line)}
+.map-pick-help{margin:0 0 10px}
+.map-pick-actions{display:flex;justify-content:flex-end;margin:12px 0 0}
+.pin-field{display:flex;gap:8px}
+.pin-field input{flex:1;min-width:0}
+/* The City map page: tools on the left, the map filling the rest of the screen. */
+.city-map{grid-column:1/-1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.city-map-frame{position:sticky;top:16px}
+.city-map-canvas{height:calc(100vh - 210px);min-height:460px;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.city-map-tools{display:flex;flex-direction:column;gap:16px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);max-height:calc(100vh - 210px);min-height:460px;overflow:auto}
+.postal-form label{display:block;font-weight:700;margin-bottom:6px}
+.postal-row{display:flex;gap:8px}
+.postal-row input{flex:1;min-width:0;font-size:1.05rem;font-variant-numeric:tabular-nums}
+#postal-status{margin:8px 0 0;font-size:.8rem;line-height:1.5}
+.link-button{display:inline;padding:0;min-height:0;border:0;background:none;box-shadow:none;color:var(--accent-strong);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.link-button:hover{background:none;color:var(--text)}
+.map-filters{display:flex;flex-wrap:wrap;gap:6px}
+.map-filter{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:.78rem}
+.map-filter[aria-pressed=false]{opacity:.55;background:transparent}
+.map-filter[aria-pressed=false] .map-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--faint)}
+.map-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;background:var(--accent)}
+.map-filter-gathering .map-dot,.map-dot-gathering{background:var(--gold)}
+.map-filter-substances .map-dot,.map-dot-substances{background:var(--danger)}
+.map-filter-heist-guides .map-dot,.map-dot-heist-guides{background:var(--accent-strong)}
+.map-places{display:flex;flex-direction:column;gap:14px}
+.map-place-group .eyebrow{margin:0 0 4px}
+.map-place-group ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.map-place-group button{display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--text);font:inherit;font-size:.85rem;font-weight:600;text-align:left;min-height:0}
+.map-place-group button:hover{background:var(--hover)}
+.map-place-group button .map-dot{margin-top:5px}
+.map-place-group button small{display:block;color:var(--muted);font-size:.74rem;font-weight:500}
+.map-coords{margin:0;font-size:.8rem;color:var(--muted)}
+@media(max-width:1000px){
+  .city-map{grid-template-columns:1fr}
+  .city-map-frame{position:static;order:-1}
+  .city-map-canvas{height:68vh;min-height:360px}
+  .city-map-tools{max-height:none;min-height:0}
+  .location-entry .live-map,.guide-photos .live-map{height:260px}
+}
