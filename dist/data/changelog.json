@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-11-mainland-ammo-is-now-crews-only",
+    "date": "2026-12-11",
+    "title": "Mainland ammo is now crews only",
+    "notes": [
+      "Mainland ammo crafting is disabled for everyone except the crew(s) who hold the ammo vendors. The Mainland tab in Ammo now says so.",
+      "Cayo ammo crafting is unchanged."
+    ]
+  },
+  {
     "id": "2026-12-10-player-prices-for-materials-guns-and-blu",
     "date": "2026-12-10",
     "title": "Player prices for materials, guns and blueprints",
