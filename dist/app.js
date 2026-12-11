@@ -1,4 +1,4 @@
-import {calculate,combinePlan,validateData,MAX_QUANTITY,formatDuration,planDuration,calculateAvailable,smelterRuns,SUBSTANCE_SECTIONS,GUIDE_SECTIONS,GUIDE_TEXT_FIELDS,AMMO_METHODS,GATHERING_METHODS,esc,fmt,resolveRoute,searchGuide,validateChangelog,unseenChanges,formatDate,THEMES,SYSTEM_THEME,resolveTheme,materialIndex,recipeHash,EXTRA_PAGES,encodePlan,expandPlan,pinDetails,thumbFor,SECTION_NOTES,homeSections,shownCategories,isShown,priceList,formatPrice,PRICE_MONEY,PRICE_CATEGORIES} from './core.js?v=25';
+import {calculate,combinePlan,validateData,MAX_QUANTITY,formatDuration,planDuration,calculateAvailable,smelterRuns,SUBSTANCE_SECTIONS,GUIDE_SECTIONS,GUIDE_TEXT_FIELDS,AMMO_METHODS,GATHERING_METHODS,esc,fmt,resolveRoute,searchGuide,validateChangelog,unseenChanges,formatDate,THEMES,SYSTEM_THEME,resolveTheme,materialIndex,recipeHash,EXTRA_PAGES,encodePlan,expandPlan,pinDetails,thumbFor,SECTION_NOTES,homeSections,shownCategories,isShown,priceList,formatPrice,PRICE_MONEY,PRICE_CATEGORIES} from './core.js?v=26';
 import {renderBusiness,configureBusiness} from './business.js?v=14';
 const $=s=>document.querySelector(s);
 const SITE_TITLE='Zephyr City Field Guide';
@@ -46,7 +46,7 @@ function renderSubstanceSections(){
 function renderAmmoMethods(){
   const host=$('#ammo-methods');host.hidden=category!=='ammo';
   if(host.hidden){host.innerHTML='';return;}
-  host.innerHTML=`<p class="eyebrow">CRAFTING METHOD</p><div class="tier-options method-options" role="group" aria-label="Ammo crafting method">${Object.entries(AMMO_METHODS).map(([id,name])=>{const count=recipes.filter(r=>r.categoryId==='ammo'&&r.method===id).length;return `<button data-method="${id}" aria-pressed="${ammoMethod===id}"><span>${name}</span><small>${count?count+' recipes':'Recipes coming soon'}</small></button>`;}).join('')}</div>`;
+  host.innerHTML=`<p class="eyebrow">CRAFTING METHOD</p><div class="tier-options method-options" role="group" aria-label="Ammo crafting method">${Object.entries(AMMO_METHODS).map(([id,name])=>{const count=recipes.filter(r=>r.categoryId==='ammo'&&r.method===id).length;return `<button data-method="${id}" aria-pressed="${ammoMethod===id}"><span>${name}</span><small>${count?count+' recipes':'Recipes coming soon'}${id==='mainland'?' · Crews only':''}</small></button>`;}).join('')}</div>`;
   host.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{ammoMethod=b.dataset.method;selectedId=undefined;render();host.querySelector(`[data-method="${ammoMethod}"]`).focus();});
 }
 function renderWeaponTiers(){
@@ -105,7 +105,7 @@ const postalLabel=location=>location.postcode===''?'No postal':location.postcode
 // A postcode tag copies its number, ready to paste into the in-game GPS. Locations without a number stay plain labels.
 const COPY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 const postalTag=location=>{const text=postalLabel(location).toUpperCase()+' '+esc(location.postcode);return /\d/.test(location.postcode)?`<button type="button" class="tag" data-copy-postal="${esc(location.postcode)}" title="Copy postcode" aria-label="${esc(postalLabel(location))} ${esc(location.postcode)}, copy">${text}${COPY_ICON}</button>`:`<span class="tag">${text}</span>`;};
-const warningBanner=location=>location.warning?`<div class="warning-banner" role="note"><strong>⚠ Rob zone</strong><span>${esc(location.warning)}</span></div>`:'';
+const warningBanner=location=>location.warning?`<div class="warning-banner" role="note"><strong>⚠ ${esc(location.warningTitle||'Rob zone')}</strong><span>${esc(location.warning)}</span></div>`:'';
 const itemName=id=>guide.items.find(i=>i.id===id)?.name||id;
 // Material names link to their page: how to get it and what else uses it.
 const materialLink=id=>`<a class="material-link" href="#materials/${esc(id)}">${esc(itemName(id))}</a>`;
