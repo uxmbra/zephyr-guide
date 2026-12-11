@@ -75,6 +75,18 @@ test('Cayo Perico is on the map with its own postals, south east of the city',()
  assert.equal(bench.postcode,'1355');
  assert.ok(Math.hypot(bench.pin[0]-postals['1355'][0],bench.pin[1]-postals['1355'][1])<60,'the Cayo bench is next to postal 1355');
 });
+test('the Cayo rob zone is shaded on the map, and a zone must be a real shape',()=>{
+ const zone=guide.mapZones.find(z=>z.id==='cayo-rob-zone');
+ assert.ok(zone.points.length>=3);
+ for(const [x,y] of zone.points)assert.ok(x>postals['54'][0]&&y>postals['54'][1],'the zone is on Cayo');
+ const inside=([px,py])=>{let hit=false;for(let i=0,j=zone.points.length-1;i<zone.points.length;j=i++){const [xi,yi]=zone.points[i],[xj,yj]=zone.points[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)hit=!hit;}return hit;};
+ assert.ok(inside(guide.locations.find(l=>l.id==='cayo-ammo').pin),'the Cayo bench is inside the rob zone');
+ assert.ok(!inside(postals['1310']),'the north of Cayo is outside it');
+ const withZones=mapZones=>({...guide,mapZones});
+ for(const bad of ['x',[{id:'a',title:'A',points:[[1,2],[3,4]]}],[{id:'A b',title:'A',points:[[1,2],[3,4],[5,6]]}],[{id:'a',title:'',points:[[1,2],[3,4],[5,6]]}],[{id:'a',title:'A',points:[[1,2],[3,4],[5,MAP_SIZE+1]]}]])
+  assert.throws(()=>validateData(withZones(bad),[],{links:false}),/zone/i,JSON.stringify(bad));
+ assert.equal(validateData(withZones([{id:'a',title:'A',points:[[1,2],[3,4],[5,6]]}]),[],{links:false}),true);
+});
 test('the map library ships with its licence, and the page loads it only when a map is shown',()=>{
  for(const file of ['map/leaflet-1.9.4.js','map/leaflet-1.9.4.css','map/LEAFLET-LICENSE.txt','map/sea.webp'])assert.ok(fs.existsSync(new URL(file,dist)),file);
  assert.doesNotMatch(fs.readFileSync(new URL('index.html',dist),'utf8'),/leaflet|map\.js/);
