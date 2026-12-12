@@ -16,7 +16,7 @@ import {renderMaterials} from './app/materials.js';
 import {renderPrices} from './app/prices.js';
 import {renderCityMap} from './app/citymap.js';
 import {renderHome} from './app/home.js';
-import {renderPins} from './app/pins.js';
+import {renderPins,noteVisit} from './app/pins.js';
 import './app/search.js';
 import './app/themes.js';
 // Data is revalidated on every visit (cache:'no-cache'), so a visitor always gets the latest files but unchanged ones are not downloaded again.
@@ -56,5 +56,5 @@ if(document.modelContext?.registerTool){try{Promise.resolve(document.modelContex
 Object.assign(pages,{home:renderHome,locations:renderLocations,map:renderCityMap,materials:renderMaterials,prices:renderPrices,plan:renderPlanPage,business:renderBusinessPage,substances:renderSubstanceGuide,'heist-guides':renderHeistGuide,gathering:renderGathering,crafting:renderCrafting});
 // Drawn above every page, each showing itself only in its own section; then what is refreshed after every redraw.
 choosers.push(renderWeaponTiers,renderAmmoMethods,renderSubstanceSections,renderGatheringMethods);
-afterRender.push(updatePlanCount,renderPins);
+afterRender.push(updatePlanCount,renderPins,noteVisit);
 load();

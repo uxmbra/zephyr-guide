@@ -6,6 +6,7 @@ export const $=s=>document.querySelector(s);
 export const EDITING=new URLSearchParams(location.search).has('edit');
 const PLAN_KEY='zephyr-plan';
 export const PINS_KEY='zephyr-pins';
+export const RECENT_KEY='zephyr-recent',RECENT_LIMIT=6;
 // The loaded guide. Every file may read these; they are only ever replaced whole, by setData, when the guide loads and
 // when a maintainer previews an edit.
 export let guide,recipes=[];
@@ -33,6 +34,8 @@ export const S={
   revealHash:null,
   // Pages kept at the top of the menu.
   pins:(()=>{try{const saved=JSON.parse(localStorage.getItem(PINS_KEY));return Array.isArray(saved)?[...new Set(saved.filter(hash=>typeof hash==='string'))].slice(0,60):[];}catch{return [];}})(),
+  // The recipes, guides and materials opened lately, newest first, for the home page.
+  recent:(()=>{try{const saved=JSON.parse(localStorage.getItem(RECENT_KEY));return Array.isArray(saved)?[...new Set(saved.filter(hash=>typeof hash==='string'))].slice(0,RECENT_LIMIT):[];}catch{return [];}})(),
   // The list of changes, once it has loaded.
   changelog:[],
 };
