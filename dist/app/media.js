@@ -1,10 +1,10 @@
 // Photos and live maps inside a page: the thumbnails, the enlarged photo with its arrows, and the small map on a location
 // or in a guide. The map itself is drawn by ../map.js.
-import {esc,thumbFor,mapPlaces,validPin} from '../core.js';
+import {esc,thumbFor,mapPlaces,validPin,gangTurf} from '../core.js';
 import {$,guide} from './state.js';
 import {postalLabel,postalTag} from './ui.js';
 // The map code and its library load only when a map is on screen.
-export const mapModule=()=>import('../map.js').then(m=>{m.setZones(guide.mapZones);return m;});
+export const mapModule=()=>import('../map.js').then(m=>{m.setZones(guide.mapZones);m.setTurf(gangTurf(guide));return m;});
 // Pages show the small copy of a photo; if that is missing the full picture is used instead.
 export function photo(src,alt,title,detail){const thumb=thumbFor(src);return `<div class="photo-slot">${src?`<button data-photo="${esc(src)}" data-alt="${esc(alt||title)}" aria-label="Enlarge ${esc(title)}"><img src="${esc(thumb)}"${thumb===src?'':` data-full="${esc(src)}"`} alt="${esc(alt||title)}" loading="lazy" decoding="async"></button>`:`<div class="photo-placeholder"><span>⌖</span><p>${title.includes('Map')?'Map image':'Bench photo'} awaiting upload</p></div>`}<div class="photo-caption"><span>${esc(title)}</span><small>${esc(detail)}</small></div></div>`;}
 // A live map where a screenshot of the map used to be. It starts when it scrolls near the screen (map.js), and its
