@@ -1,5 +1,19 @@
 [
   {
+    "id": "2026-12-12-plan-costs-crafting-stops-and-tickable-steps",
+    "date": "2026-12-12",
+    "title": "Plan costs, crafting stops and tickable steps",
+    "notes": [
+      "Your crafting plan now estimates what the materials you still need would cost at clean player prices, and names anything it has no price for. The calculator on each recipe shows the same for one batch.",
+      "The plan also lists where to craft everything: each bench once, with its postcode to copy, a link to its pin on the City map and a warning if it sits in a rob zone. Copy materials list includes the cost and the stops.",
+      "Steps in the written guides can be ticked off as you go. Your place is saved on your device, and Start over clears it.",
+      "Search now finds the pages and sections themselves, such as “prices”, “map” or “smelting”, and the rob zone on the map.",
+      "Player prices has a Jump to row for Materials, Guns, BP’s and Drugs, and says the date the prices were checked once instead of on every line.",
+      "A back to top button appears on long pages, and Ctrl+K (Cmd+K on a Mac) jumps to search from anywhere.",
+      "Fixed: leaving the City map quickly could leave the map’s address in the address bar while another page was showing, so Copy link and refresh pointed at the wrong page."
+    ]
+  },
+  {
     "id": "2026-12-11-the-cayo-rob-zone-on-the-map",
     "date": "2026-12-11",
     "title": "The Cayo rob zone on the map",
