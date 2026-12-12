@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateData,mapPlaces,resolveRoute,validPin,MAP_SIZE} from '../dist/core.js';
+import {validateData,mapPlaces,resolveRoute,validPin,MAP_SIZE,gangTurf,mappedGangs,searchGuide} from '../dist/core.js';
 import {hasTile,tileUrl,findPostal} from '../dist/map.js';
 const dist=new URL('../dist/',import.meta.url);
 const guide=JSON.parse(fs.readFileSync(new URL('data/guide.json',dist)));
@@ -86,6 +86,33 @@ test('the Cayo rob zone is shaded on the map, and a zone must be a real shape',(
  for(const bad of ['x',[{id:'a',title:'A',points:[[1,2],[3,4]]}],[{id:'A b',title:'A',points:[[1,2],[3,4],[5,6]]}],[{id:'a',title:'',points:[[1,2],[3,4],[5,6]]}],[{id:'a',title:'A',points:[[1,2],[3,4],[5,MAP_SIZE+1]]}]])
   assert.throws(()=>validateData(withZones(bad),[],{links:false}),/zone/i,JSON.stringify(bad));
  assert.equal(validateData(withZones([{id:'a',title:'A',points:[[1,2],[3,4],[5,6]]}]),[],{links:false}),true);
+});
+test('gangs have a name and a colour, and their turf is on the map with its own address',()=>{
+ const ids=guide.gangs.map(g=>g.id);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const g of guide.gangs){assert.ok(g.name.trim());assert.match(g.color,/^#[0-9a-f]{6}$/i,g.name);}
+ assert.ok(guide.gangs.some(g=>g.name==='Madrazo'&&g.note==='Admins'));
+ const turf=gangTurf(guide);
+ assert.equal(turf.length,guide.gangTurf.length,'every gang area names a gang in the gangs list');
+ assert.ok(turf.some(t=>t.gang.id==='madrazo'));
+ for(const g of mappedGangs(guide)){
+  assert.deepEqual(resolveRoute('#map/gang-'+g.id,guide,[]),{category:'map',gang:g.id});
+  assert.equal(searchGuide(g.name,guide,[])[0]?.hash,'#map/gang-'+g.id,'searching '+g.name+' finds its turf');
+ }
+ assert.deepEqual(resolveRoute('#map/gang-nobody',guide,[]),{category:'map'});
+ // Madrazo's area is the Tongva Hills vineyard, around postal 911.
+ const [x,y]=postals['911'],madrazo=turf.find(t=>t.gang.id==='madrazo').points;
+ const xs=madrazo.map(p=>p[0]),ys=madrazo.map(p=>p[1]);
+ assert.ok(x>Math.min(...xs)&&x<Math.max(...xs)&&y>Math.min(...ys)&&y<Math.max(...ys),'postal 911 is inside the Madrazo area');
+});
+test('a gang needs a name and a #rrggbb colour, and an area must name a listed gang',()=>{
+ const ok={id:'a',name:'A',color:'#123456'},area={id:'a-1',gang:'a',points:[[1,2],[3,4],[5,6]]};
+ const check=(gangs,gangTurf)=>validateData({...guide,gangs,gangTurf},[],{links:false});
+ assert.equal(check([ok],[area]),true);
+ for(const gang of [{...ok,color:'red'},{...ok,color:'#12345'},{...ok,name:''},{...ok,id:'A B'},{...ok,note:3}])assert.throws(()=>check([gang],[]),/gang/i,JSON.stringify(gang));
+ assert.throws(()=>check([ok,ok],[]),/gang/i);
+ for(const bad of [{...area,gang:'b'},{...area,points:[[1,2],[3,4]]},{...area,points:[[1,2],[3,4],[5,MAP_SIZE+1]]}])assert.throws(()=>check([ok],[bad]),/gang area/i,JSON.stringify(bad));
+ assert.throws(()=>check([ok],[area,area]),/gang area/i);
 });
 test('the map library ships with its licence, and the page loads it only when a map is shown',()=>{
  for(const file of ['map/leaflet-1.9.4.js','map/leaflet-1.9.4.css','map/LEAFLET-LICENSE.txt','map/sea.webp'])assert.ok(fs.existsSync(new URL(file,dist)),file);

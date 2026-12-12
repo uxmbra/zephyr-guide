@@ -23,6 +23,20 @@ export const tileUrl=(z,x,y)=>hasTile(z,x,y)?`map/tiles/${z}/${x}/${y}.webp`:SEA
 let zones=[];
 export function setZones(list){zones=Array.isArray(list)?list.filter(z=>Array.isArray(z?.points)&&z.points.length>=3&&z.points.every(validPin)):[];}
 
+// Gang turf: [{id, gang:{id, name, note, color}, points}] from gangTurf() in core.js.
+let turf=[];
+export function setTurf(list){turf=Array.isArray(list)?list.filter(t=>t?.gang&&/^#[0-9a-f]{6}$/i.test(t.gang.color)&&Array.isArray(t.points)&&t.points.length>=3&&t.points.every(validPin)):[];}
+// Dark text on a light gang colour, white text on a dark one, so every label can be read.
+const inkFor=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.3?'#14111c':'#ffffff';};
+// The middle of an area for its label: the centre of its outline, moved onto the area if the shape bends around it.
+function labelSpot(points){
+  let a=0,cx=0,cy=0;for(let i=0,j=points.length-1;i<points.length;j=i++){const [x0,y0]=points[j],[x1,y1]=points[i],f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
+  if(!a)return points[0];const c=[cx/(3*a),cy/(3*a)];
+  const inside=([px,py])=>{let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,yi]=points[i],[xj,yj]=points[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)hit=!hit;}return hit;};
+  if(inside(c))return c;
+  let best=points[0],far=-1;for(const p of points){const m=[(p[0]+c[0])/2,(p[1]+c[1])/2];if(inside(m)){const d=Math.hypot(m[0]-c[0],m[1]-c[1]);if(far<0||d<far){far=d;best=m;}}}return best;
+}
+
 let leaflet=null;
 function loadLeaflet(){
   return leaflet??=new Promise((resolve,reject)=>{
@@ -87,6 +101,19 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     if(!onPick){shape.bindTooltip('⚠ '+esc(zone.title),{sticky:true,direction:'top',className:'map-label map-zone-label'});
       if(!preview&&zone.detail)shape.bindPopup(`<p class="eyebrow">Warning</p><strong class="map-popup-title">⚠ ${esc(zone.title)}</strong><p class="map-popup-detail">${esc(zone.detail)}</p>`,{className:'map-popup',maxWidth:280});}
   }
+  // Gang turf, each in its gang's colour with the gang's name on it. Names hide when the map is zoomed far out.
+  const turfLayer=L.layerGroup().addTo(map),turfShapes=new Map();
+  for(const area of turf){
+    const {gang}=area,ink=inkFor(gang.color);
+    const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:gang.color,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
+    const spot=ll(labelSpot(area.points));shape.labelSpot=spot;
+    L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-gang-label',html:`<span style="background:${gang.color};color:${ink}">${esc(gang.name)}</span>`,iconSize:null})}).addTo(turfLayer);
+    if(!onPick&&!preview)shape.bindPopup(`<p class="eyebrow">Gang turf</p><strong class="map-popup-title">${esc(gang.name)}</strong>${gang.note?`<p class="map-popup-detail">${esc(gang.note)}</p>`:''}<p class="map-popup-detail">This area belongs to ${esc(gang.name)}.</p>`,{className:'map-popup',maxWidth:280});
+    if(!turfShapes.has(gang.id))turfShapes.set(gang.id,[]);
+    turfShapes.get(gang.id).push(shape);
+  }
+  const far=()=>el.classList.toggle('map-far',map.getZoom()<2.5);
+  map.on('zoomend',far);
   L.control.zoom({position:'topleft',zoomInTitle:'Zoom in',zoomOutTitle:'Zoom out'}).addTo(map);
   // A small map only zooms with the mouse wheel after it has been clicked, so scrolling the page never gets caught on it.
   if(preview){map.on('focus click',()=>map.scrollWheelZoom.enable());map.getContainer().addEventListener('mouseleave',()=>{map.scrollWheelZoom.disable();});}
@@ -105,6 +132,7 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   else if(places.length&&!preview){map.fitBounds(L.latLngBounds(places.map(p=>ll(p.pin))).extend(L.latLngBounds(LAND)),{padding:[16,16],animate:false});}
   else map.fitBounds(LAND,{animate:false});
   const home={center:map.getCenter(),zoom:map.getZoom()};
+  far();
   // Back to where this map started.
   const Reset=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control');b.type='button';b.title=b.ariaLabel=focusPlace?'Back to the pin':'Show the whole city';b.innerHTML=RESET;L.DomEvent.disableClickPropagation(b);b.onclick=()=>map.flyTo(home.center,home.zoom,{animate:!reduceMotion(),duration:.6});return b;}});
   new Reset({position:'topleft'}).addTo(map);
@@ -130,6 +158,10 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     showPostal(code,at){ring?.remove();ring=L.layerGroup([L.circle(ll(at),{radius:54,className:'map-postal-ring',interactive:false}),L.tooltip({permanent:true,direction:'top',className:'map-label map-postal-label',offset:[0,-40]}).setLatLng(ll(at)).setContent('Postal '+esc(code))]).addTo(map);map.flyTo(ll(at),Math.max(map.getZoom(),4.5),{animate:!reduceMotion(),duration:.8});},
     // Shows only the places that pass the test.
     filter(show){for(const place of places){const marker=markers.get(place.id);if(show(place))marker.addTo(map);else marker.remove();}},
+    // Shows or hides every gang area.
+    showTurf(show){if(show)turfLayer.addTo(map);else turfLayer.remove();},
+    // Fits a gang's areas on screen and opens the details of the first.
+    focusGang(id){const shapes=turfShapes.get(id);if(!shapes)return false;turfLayer.addTo(map);const area=shapes.reduce((b,s)=>b.extend(s.getBounds()),L.latLngBounds(shapes[0].getBounds()));map.flyToBounds(area,{padding:[40,40],maxZoom:4.5,animate:!reduceMotion(),duration:.8});if(shapes[0].getPopup())setTimeout(()=>shapes[0].openPopup(shapes[0].labelSpot),reduceMotion()?0:820);return true;},
     resize(){map.invalidateSize();}};
 }
 

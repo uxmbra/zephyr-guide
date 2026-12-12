@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-12-gang-turf-on-the-map",
+    "date": "2026-12-12",
+    "title": "Gang turf on the map",
+    "notes": [
+      "Gang areas are now shaded on the map in each gang's colour, with the gang's name on them, so you know whose turf you are in.",
+      "The City map lists the gangs. Tap one to fly to its turf, or use the Gang turf button to hide them. You can also search for a gang by name.",
+      "Madrazo's turf in Tongva Hills is the first one on the map. More are on the way."
+    ]
+  },
+  {
     "id": "2026-12-12-a-new-home-page",
     "date": "2026-12-12",
     "title": "A new home page",

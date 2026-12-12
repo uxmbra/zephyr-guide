@@ -41,7 +41,7 @@ export function route(scroll=false){
   S.category=r.category;
   if(S.category==='materials')S.materialId=r.material;
   if(S.category==='prices'){S.priceKey=r.price;if(r.money)S.priceMoney=r.money;}
-  if(S.category==='map')S.mapSub=r.postal?'postal-'+r.postal:r.place||'';
+  if(S.category==='map')S.mapSub=r.postal?'postal-'+r.postal:r.gang?'gang-'+r.gang:r.place||'';
   if(r.tier)S.weaponTier=r.tier;if(r.method)S.ammoMethod=r.method;if(r.substance)S.substanceSection=r.substance;if(r.gathering)S.gatheringMethod=r.gathering;if(r.heistGuide)S.heistGuideId=r.heistGuide;
   if(r.recipeId&&r.recipeId!==S.selectedId){S.selectedId=r.recipeId;S.quantity=recipe().outputQuantity;S.availableAmount=null;}
   const choices=recipes.filter(x=>x.categoryId===S.category);

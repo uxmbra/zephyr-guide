@@ -1476,6 +1476,29 @@
       ]
     }
   },
+  "gangs": [
+    {"id": "madrazo", "name": "Madrazo", "note": "Admins", "color": "#450606"},
+    {"id": "the-firm", "name": "The Firm", "color": "#b78141"},
+    {"id": "raiders", "name": "Raiders", "color": "#66028d"},
+    {"id": "convicts", "name": "Convicts", "color": "#dfbd69"},
+    {"id": "616", "name": "616", "color": "#f2f0ef"},
+    {"id": "sakura", "name": "Sakura", "color": "#3498db"},
+    {"id": "satans-disciples", "name": "Satans Disciples", "color": "#960000"},
+    {"id": "osiris", "name": "Osiris", "color": "#b89e3a"},
+    {"id": "oflannery-family", "name": "O'Flannery Family", "color": "#b90e0a"},
+    {"id": "otr", "name": "OTR", "color": "#af7ac2"},
+    {"id": "el-vargas", "name": "El Vargas", "color": "#e6a4a5"},
+    {"id": "havens", "name": "Havens", "color": "#5e4389"},
+    {"id": "saints", "name": "Saints", "color": "#388cae"},
+    {"id": "no-sympathy", "name": "No Sympathy", "color": "#546e7a"}
+  ],
+  "gangTurf": [
+    {
+      "id": "madrazo-tongva-hills",
+      "gang": "madrazo",
+      "points": [[3977, 4223], [3937, 4223], [3889, 4248], [3700, 4307], [3724, 4569], [3782, 4597], [3775, 4623], [3756, 4665], [3770, 4687], [3810, 4685], [3835, 4674], [3851, 4646], [3859, 4639], [3959, 4627], [3995, 4567], [3988, 4493], [4081, 4409], [4070, 4307], [4061, 4283], [4037, 4274], [4017, 4272]]
+    }
+  ],
   "mapZones": [
     {
       "id": "cayo-rob-zone",

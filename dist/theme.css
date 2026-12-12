@@ -845,6 +845,13 @@ main[data-page=home] .page-heading{display:none}
 .leaflet-tooltip.map-label{padding:4px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--glass-strong);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;box-shadow:0 6px 16px -8px var(--shade-mid)}
 .leaflet-tooltip-top.map-label::before{border-top-color:var(--line-strong)}
 .map-postal-label{color:var(--gold-text)}
+.map-filter-turf .map-dot{border-radius:3px;background:conic-gradient(from 45deg,var(--danger),var(--gold),var(--accent),var(--danger))}
+.map-swatch{display:inline-block;flex:none;width:14px;height:14px;margin-top:3px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.leaflet-marker-icon.map-gang-label{display:flex;justify-content:center;align-items:center;width:0!important;height:0!important;margin:0!important;border:0;background:none;pointer-events:none}
+.map-gang-label span{flex:none;padding:3px 10px;border:2px solid var(--glass-strong);border-radius:8px;font-size:.8rem;font-weight:800;line-height:1.3;white-space:nowrap;box-shadow:0 4px 14px -6px var(--shade-mid)}
+.map-far .map-gang-label{display:none}
+.map-turf{transition:fill-opacity .15s}
+.map-turf:hover{fill-opacity:.42}
 .map-zone-note{display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-size:.85rem;line-height:1.5}
 .map-zone-swatch{flex:none;width:18px;height:14px;border:2px dashed var(--zone);border-radius:4px;background:color-mix(in srgb,var(--zone) 34%,transparent)}
 .map-zone{fill:var(--zone);fill-opacity:.42;stroke:var(--zone);stroke-width:2.5;stroke-opacity:.95;stroke-dasharray:8 5;stroke-linejoin:round}

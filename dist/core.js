@@ -78,6 +78,7 @@ export function resolveRoute(hash,guide,recipes){
   else if(category==='locations'&&guide.locations.some(l=>l.id===sub))route.location=sub;
   else if(category==='map'&&/^postal-\d{1,4}$/.test(sub))route.postal=String(Number(sub.slice(7)));
   else if(category==='map'&&mapPlaces(guide).some(p=>p.id===sub))route.place=sub;
+  else if(category==='map'&&sub.startsWith('gang-')&&mappedGangs(guide).some(g=>g.id===sub.slice(5)))route.gang=sub.slice(5);
   else if(category==='materials'&&guide.items.some(i=>i.id===sub))route.material=sub;
   else if(category==='prices'){
     // #prices/clean, #prices/dirty/<item>, or #prices/<item> for whichever money it has a price in (clean first).
@@ -132,6 +133,13 @@ export function mapPlaces(guide){
   }
   return places;
 }
+// Gang turf for the city map: each area with its gang ({id, name, note, color}). Areas whose gang is not listed are left out.
+export function gangTurf(guide){
+  const gangs=new Map((guide.gangs||[]).map(g=>[g.id,g]));
+  return (guide.gangTurf||[]).filter(t=>gangs.has(t.gang)&&Array.isArray(t.points)&&t.points.length>=3&&t.points.every(validPin)).map(t=>({id:t.id,gang:gangs.get(t.gang),points:t.points}));
+}
+// The gangs that have at least one area on the map, in the order guide.json lists them.
+export function mappedGangs(guide){const ids=new Set(gangTurf(guide).map(t=>t.gang.id));return (guide.gangs||[]).filter(g=>ids.has(g.id));}
 // Local photos have a small copy in images/thumbs/ (always WebP) for the page; the full picture loads when it is enlarged.
 export function thumbFor(src){const match=/^images\/(?!thumbs\/)(.+)\.(?:png|jpe?g|webp|gif)$/i.exec(src||'');return match?'images/thumbs/'+match[1]+'.webp':src;}
 // The changelog is a list of entries, newest first, that the What's new button shows.
@@ -236,6 +244,7 @@ export function searchGuide(query,guide,recipes,limit=8){
   // The pages themselves, so "prices", "map" or "smelting" lead somewhere too.
   for(const c of shownCategories(guide))entries.push({label:c.name,detail:'Section',hash:'#'+c.id,keys:[c.name,c.id.replace(/-/g,' ')]});
   for(const [id,keys] of Object.entries(PAGE_WORDS))entries.push({label:EXTRA_PAGES[id],detail:'Page',hash:'#'+id,keys:[EXTRA_PAGES[id],...keys]});
+  for(const g of mappedGangs(guide))entries.push({label:g.name+' turf',detail:'Gang area on the city map',hash:'#map/gang-'+g.id,keys:[g.name,g.name+' turf','gang','turf']});
   for(const zone of guide.mapZones||[])if(zone?.title)entries.push({label:zone.title,detail:'Warning area, shaded red',hash:'#map',keys:[zone.title,'rob zone'],text:String(zone.detail||'').toLowerCase()});
   for(const r of recipes)if(isShown(guide,r.categoryId))entries.push({label:r.name,detail:[categoryName(r.categoryId),r.tier?'Tier '+r.tier:'',r.method?AMMO_METHODS[r.method]:''].filter(Boolean).join(' · '),hash:'#'+r.categoryId+'/'+r.id,keys:[r.name,r.outputName]});
   for(const [id,name] of Object.entries(SUBSTANCE_SECTIONS))entries.push({label:name,detail:'Substance guide',hash:'#substances/'+id,keys:[name],text:guideText(guide.substanceGuides?.[id])});
@@ -378,6 +387,8 @@ export function validateData(guide,recipes,{links=true}={}){
   }
   const files=new Set();for(const c of guide.categories){if(!/^[a-z0-9-]+\.json$/.test(c.file)||c.file==='guide.json'||files.has(c.file))fail('Category files must be unique simple JSON filenames.');files.add(c.file);}
   for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if((l.warning!==undefined&&typeof l.warning!=='string')||(l.warningTitle!==undefined&&typeof l.warningTitle!=='string'))fail('Location warning must be text.');if(l.mapImage!==undefined&&!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');if(l.pin!==undefined&&!validPin(l.pin))fail('Location '+l.id+' has a map pin that is not two numbers on the map (0 to '+MAP_SIZE+').');}
+  if(guide.gangs!==undefined){if(!Array.isArray(guide.gangs))fail('gangs must be a list.');const gangIds=new Set();for(const g of guide.gangs){if(!g||typeof g.id!=='string'||!/^[a-z0-9-]+$/.test(g.id)||gangIds.has(g.id))fail('Each gang needs its own id of lowercase letters, numbers and dashes.');gangIds.add(g.id);if(typeof g.name!=='string'||!g.name.trim())fail('Gang '+g.id+' needs a name.');if(typeof g.color!=='string'||!/^#[0-9a-f]{6}$/i.test(g.color))fail('Gang '+g.id+' needs a colour written like #3498db.');if(g.note!==undefined&&typeof g.note!=='string')fail('Gang '+g.id+' has a note that is not text.');}}
+  if(guide.gangTurf!==undefined){if(!Array.isArray(guide.gangTurf))fail('gangTurf must be a list.');const turfIds=new Set(),gangIds=new Set((guide.gangs||[]).map(g=>g.id));for(const t of guide.gangTurf){if(!t||typeof t.id!=='string'||!/^[a-z0-9-]+$/.test(t.id)||turfIds.has(t.id))fail('Each gang area needs its own id of lowercase letters, numbers and dashes.');turfIds.add(t.id);if(!gangIds.has(t.gang))fail('Gang area '+t.id+' names a gang that is not in the gangs list.');if(!Array.isArray(t.points)||t.points.length<3||!t.points.every(validPin))fail('Gang area '+t.id+' needs at least three points, each two numbers on the map (0 to '+MAP_SIZE+').');}}
   if(guide.mapZones!==undefined){if(!Array.isArray(guide.mapZones))fail('mapZones must be a list.');const zoneIds=new Set();for(const z of guide.mapZones){if(!z||typeof z.id!=='string'||!/^[a-z0-9-]+$/.test(z.id)||zoneIds.has(z.id))fail('Each map zone needs its own id of lowercase letters, numbers and dashes.');zoneIds.add(z.id);if(typeof z.title!=='string'||!z.title.trim()||(z.detail!==undefined&&typeof z.detail!=='string'))fail('Map zone '+z.id+' needs a title, and its detail must be text.');if(!Array.isArray(z.points)||z.points.length<3||!z.points.every(validPin))fail('Map zone '+z.id+' needs at least three points, each two numbers on the map (0 to '+MAP_SIZE+').');}}
   for(const b of guide.benches){if(!ids.locations.has(b.locationId))fail('Bench references an unknown location.');if(!safeImage(b.image))fail('Use an HTTPS URL or images/ path for bench photos.');}
   if(!Array.isArray(recipes))fail('Recipes must be an array.');const seen=new Set();
