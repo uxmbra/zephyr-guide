@@ -985,3 +985,5 @@ main[data-page=home] .page-heading{display:none}
 .to-top svg{width:20px;height:20px}
 @media (max-width:1000px){.to-top{right:14px;bottom:18px}}
 @media print{.to-top,.steps-progress,.price-jump{display:none}}
+.guide-notice{margin:0 0 18px;padding:14px 18px;border:1px solid var(--gold-line);border-radius:var(--radius);background:var(--gold-soft);line-height:1.6}
+.guide-notice p{margin:0}.guide-notice p+p{margin-top:6px;color:var(--muted)}

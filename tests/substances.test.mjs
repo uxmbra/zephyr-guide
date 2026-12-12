@@ -24,3 +24,12 @@ test('weed guide has every section, grouped steps and its images exist',()=>{
  assert.equal(weed.images.length,7);
  for(const image of weed.images)assert.ok(image.pin?validPin(image.pin):fs.existsSync(new URL('../dist/'+image.src,import.meta.url)),image.src||image.title);
 });
+test('meth and lsd carry a status and notice instead of an empty guide',()=>{
+ const {meth,lsd}=guide.substanceGuides;
+ assert.equal(meth.status,'Disabled for now');assert.match(meth.notice,/disabled/);
+ assert.equal(lsd.status,'Syndicated Org drug');assert.match(lsd.notice,/Syndicates/);
+ const withMeth=meth=>({...guide,substanceGuides:{...guide.substanceGuides,meth}});
+ assert.throws(()=>validateData(withMeth({...meth,status:3}),[]));
+ assert.throws(()=>validateData(withMeth({...meth,status:'x'.repeat(41)}),[]));
+ assert.throws(()=>validateData(withMeth({...meth,notice:['a']}),[]));
+});
