@@ -1,1 +1,8 @@
 node_modules/
+# Leftovers from the map and thumbnail scripts, and from Windows and macOS
+__pycache__/
+*-traced.png
+Corey-PostalMap/
+Thumbs.db
+desktop.ini
+.DS_Store
