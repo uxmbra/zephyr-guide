@@ -11,7 +11,8 @@ function tick(time){
 }
 function celebrate(fireworks=false){
   if(!ctx||reducedMotion.matches)return;
-  const colours=['#c2dc9d','#e7c97d','#edf3e4','#87aa83'];
+  // The theme's own colours, so the confetti matches whichever theme the visitor picked.
+  const style=getComputedStyle(document.documentElement),colours=['--accent','--gold','--text','--accent-strong'].map(name=>style.getPropertyValue(name).trim()).filter(Boolean);
   particles=Array.from({length:fireworks?320:130},(_,i)=>{const angle=Math.random()*Math.PI*2,speed=3+Math.random()*9;return {x:fireworks?innerWidth*(.2+(i%3)*.3):innerWidth/2,y:innerHeight*(fireworks?.25:.35),vx:fireworks?Math.cos(angle)*speed:(Math.random()-.5)*19,vy:fireworks?Math.sin(angle)*speed:-5-Math.random()*12,angle,spin:(Math.random()-.5)*.15,size:5+Math.random()*6,color:colours[Math.floor(Math.random()*colours.length)],life:190+Math.random()*70};});
   if(frame)cancelAnimationFrame(frame);previous=performance.now();frame=requestAnimationFrame(tick);
 }

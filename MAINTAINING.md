@@ -30,6 +30,7 @@ The interface is plain HTML, CSS and JavaScript with no build step: what is in `
 | `dist/sw.js` | The offline copy. |
 | `dist/app.js` | Where the app starts: loads the data, names the page each section opens, and wires the few controls that belong to no page. |
 | `dist/app/` | One file per area of the interface, listed below. |
+| `dist/easter-egg*.js`, `easter-egg.html`, `easter-egg.css` | The hidden extras. See [Hidden extras](#hidden-extras). |
 
 Inside `dist/app/`:
 
@@ -195,6 +196,27 @@ The **Theme** button offers the looks listed in `THEMES` in `dist/core.js`. Each
 
 - To add a theme, copy a block, give it a new id, and add a line to `THEMES` with the same id and its `--sidebar` colour. The tests check that the two lists match.
 - When writing new styles, use `var(--…)` rather than a colour code. The tests refuse a hard-coded colour, because it would look wrong in every other theme.
+
+## Hidden extras
+
+A few harmless secrets sit around the guide. Nothing in them changes data or what a visitor was doing, and the effects follow the theme and turn calmer when the device asks for reduced motion.
+
+| Secret | How to find it |
+| --- | --- |
+| The secret page (`easter-egg.html`) | Click or tap the Z logo seven times within five seconds. |
+| Most Wanted: five wanted stars and police lights | Type ↑ ↑ ↓ ↓ ← → ← → B A anywhere outside a text box, or search for `turn up the heat`. |
+| Unexplained Income: $250,000, then seized | Type `hesoyam` anywhere outside a text box, or search for it. |
+| Wasted: the screen goes grey | Type `wasted` anywhere outside a text box, or search for it. |
+| Snitched On Yourself | Search for a dupe or money glitch (`dupe`, `money glitch`, `free money` and so on). |
+| Nice. | Type 69 or 420 into any amount. |
+| Night Shift | Open the guide between 1 and 5 in the morning: the footer tells you to go to bed. |
+
+- `easter-egg.js` loads with every page and only listens. It has no imports on purpose, so nothing waits on it.
+- `easter-egg-fx.js` holds the effects and their styles, and is fetched only the first time a secret is found.
+- `easter-egg-list.js` lists the secrets with their names and hints. The secret page shows which ones the visitor has found on this device (saved under `zephyr-eggs`), with a hint for the rest.
+- The secret page loads `theme.css` first, so it wears the visitor's theme; `easter-egg.css` only uses theme colours, apart from the paper certificate. `easter-egg-party.js` and `easter-egg-overkill.js` run its confetti and "unreasonable mode".
+
+To add one: give it an entry in `EGGS` in `easter-egg-list.js`, spot it in `easter-egg.js` with `play('its-id')`, and give it an effect of the same name in `EFFECTS` in `easter-egg-fx.js`. The tests check that the three agree.
 
 ## Running the tests
 
