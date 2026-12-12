@@ -819,3 +819,41 @@ a.button{text-decoration:none}
   .city-map-tools{max-height:none;min-height:0}
   .location-entry .live-map,.guide-photos .live-map{height:260px}
 }
+/* Crafting plan: what the missing materials cost, and the benches the plan sends you to. */
+.plan-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start;gap:12px;margin-bottom:15px}
+.plan-extras:empty{display:none}
+.plan-cost,.plan-stops{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field-soft);font-size:.9rem;min-width:0}
+.plan-cost .eyebrow,.plan-stops .eyebrow{margin:0 0 6px}
+.plan-cost strong{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--accent-strong)}
+.plan-cost .fine{margin:6px 0 0}
+.plan .plan-stops ul{margin:0;padding:0;list-style:none}
+.plan .plan-stops li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0;padding:8px 0;border:0;border-bottom:1px dashed var(--line);background:none}
+.plan .plan-stops li:last-child{border-bottom:0;padding-bottom:0}
+.plan-stops li>div:first-child{min-width:0;flex:1 1 180px}
+.plan-stops a{font-weight:600}
+.plan-stops small{display:block;margin-top:2px;color:var(--muted);line-height:1.5}
+.stop-actions{display:flex;align-items:center;gap:10px}
+.stop-warning{margin-left:4px;color:var(--danger);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.total-cost{align-items:baseline}
+.total-cost small{display:block;margin-top:2px;color:var(--muted);font-size:.75rem}
+.total-cost b{white-space:nowrap}
+/* Written guides: steps can be ticked off as they are done. */
+.step-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.step-check input{flex:0 0 18px;width:18px;height:18px;max-width:none;margin:.45em 0 0;padding:0;accent-color:var(--accent);cursor:pointer}
+.step-check input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.steps-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 0}
+.steps-progress button{min-height:0;padding:4px 12px;font-size:.78rem}
+/* Player prices: jump to a group. */
+.price-jump{margin:4px 0 6px}
+.price-jump button.item-link{min-height:0;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;box-shadow:none}
+.price-jump button.item-link:hover{border-color:var(--accent-line)}
+.price-jump small{color:var(--muted);font-weight:500}
+.price-group{scroll-margin-top:16px}
+.price-group h3:focus{outline:0}
+/* Back to top, shown once a long page has been scrolled well down. */
+.to-top{position:fixed;right:20px;bottom:24px;z-index:20;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--raised);color:var(--text);box-shadow:0 6px 18px color-mix(in srgb,var(--shade) 35%,transparent)}
+.to-top[hidden]{display:none}
+.to-top:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.to-top svg{width:20px;height:20px}
+@media (max-width:1000px){.to-top{right:14px;bottom:18px}}
+@media print{.to-top,.steps-progress,.price-jump{display:none}}

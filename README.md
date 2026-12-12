@@ -57,15 +57,17 @@ Everything in the guide has been gathered from real play in the city. Nothing is
 - **"What can I make?"** Tell the smelter how much ore you've got and see what it turns into, plus what the ore, coal and finished metal sell for.
 - **Crafting plan.** Add several recipes to one list and get a single combined shopping list, minus anything you already have. The plan has its own page, amounts can be changed in the list, and it is saved on your device.
 - **Down to the ore.** Tick "Break down to raw materials" and the plan works out the smelting for you, so the list shows what to actually go and gather.
+- **What it costs and where to go.** The plan estimates what the missing materials cost at player prices and lists every bench you need to visit, with its postcode and a link to the map.
 - **Share a plan.** Copy plan link gives your crew a link that opens the same recipes and amounts.
 - **Pins.** Keep the recipes, guides and materials you use most at the top of the menu.
 - **Materials.** Look up any material to see how to get it and every recipe that uses it. Material names in the calculator and plan link straight there.
 - **Player prices.** See what players pay each other for items and materials, next to what they sell for in the city.
-- **Search.** Type a recipe, material, guide, bench or postcode and jump straight to it. Several words work too, such as "cayo 9mm". It also looks inside the written guides and forgives a small typo. Press `/` to start typing.
+- **Search.** Type a recipe, material, guide, bench or postcode and jump straight to it. Several words work too, such as "cayo 9mm". It also looks inside the written guides, finds pages such as "prices" or "map", and forgives a small typo. Press `/` or Ctrl+K to start typing.
 - **Shareable links.** Every recipe, tier, guide, material and location has its own address. Copy link grabs it, so you can send a mate straight to the Cayo 9mm recipe or the smelter.
 - **Copy a postcode.** Tap any postcode tag to copy the number for your GPS.
 - **What's new.** A changelog of every update to the guide, with a badge for the changes you haven't read yet.
 - **Themes.** Pick a look from the Theme button: Zephyr purple, Slate, Light, Midnight, Nord, Dracula, Solarized or High contrast, or match your device. Saved on your device.
+- **Tick off steps.** Tick the steps of a written guide as you do them. Your place is saved on your device.
 - **Time estimates.** See roughly how long a batch will take before you commit to it.
 - **Live maps.** Every location sits on the in-game postal map with a pin on the exact spot. Zoom in, drag around, or press Expand for a bigger map.
 - **Find a postal.** Type any postal on the City map, or into the search box, and the map rings it for you.

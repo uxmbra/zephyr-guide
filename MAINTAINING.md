@@ -58,6 +58,8 @@ It adds the thumbnails that are missing and removes ones whose photo is gone (it
 
 In a guide's `steps` text, each line is one numbered step. A line that ends in a colon, such as `Growing the weed:`, becomes a small heading instead, and the numbering starts again under it. Use this to split a long guide into stages.
 
+Visitors can tick steps off, and their ticks are saved on their own device against the wording of each step. Rewording a step clears its tick for everyone, which is usually what you want when the step has changed.
+
 ## Links to pages
 
 Every page has its own address, so links can point straight at a recipe, tier, guide or location:
@@ -131,6 +133,8 @@ Then a `"clean"` price, a `"dirty"` price, or both: whole dollars, either one nu
     ]
 
 The tests refuse an unknown material or recipe, a missing or unknown category, an entry listed twice, a price that is not whole dollars, and any field not named above. Priced entries also show up in search, and a material's page shows "players pay … clean/dirty" with a link to its row.
+
+The clean prices of materials (entries with an `itemId`, priced "each") also drive the cost estimate on the crafting plan and in the calculator. It is shown as a range from the lowest to the highest price, and a material with no clean price is named as not counted. The date said once above the list is the `updated` date most entries share; an entry with a different date shows its own.
 
 ## Link previews, icons and the font
 

@@ -221,6 +221,8 @@ export function typoDistance(a,b,max=2){
   }
   return previous[b.length];
 }
+// Other words people type for the pages that are not sections.
+const PAGE_WORDS={locations:['locations','benches'],map:['map','postal map','postals'],materials:[],prices:['prices','price list'],plan:['plan','shopping list']};
 // Finds recipes, guides, locations and materials by name or postcode. Results are ranked: an exact name, then a name that starts
 // with the search, then one that contains it, then several words found across a name and its detail line (so "cayo 9mm" finds
 // the Cayo recipe), then a written guide that mentions it. Only when nothing at all matches are near misses offered, so a typo
@@ -231,6 +233,10 @@ export function searchGuide(query,guide,recipes,limit=8){
   const categoryName=id=>guide.categories.find(c=>c.id===id)?.name||id;
   const guideText=entry=>GUIDE_TEXT_FIELDS.map(key=>entry?.[key]||'').join(' ').toLowerCase();
   const entries=[];
+  // The pages themselves, so "prices", "map" or "smelting" lead somewhere too.
+  for(const c of shownCategories(guide))entries.push({label:c.name,detail:'Section',hash:'#'+c.id,keys:[c.name,c.id.replace(/-/g,' ')]});
+  for(const [id,keys] of Object.entries(PAGE_WORDS))entries.push({label:EXTRA_PAGES[id],detail:'Page',hash:'#'+id,keys:[EXTRA_PAGES[id],...keys]});
+  for(const zone of guide.mapZones||[])if(zone?.title)entries.push({label:zone.title,detail:'Warning area, shaded red',hash:'#map',keys:[zone.title,'rob zone'],text:String(zone.detail||'').toLowerCase()});
   for(const r of recipes)if(isShown(guide,r.categoryId))entries.push({label:r.name,detail:[categoryName(r.categoryId),r.tier?'Tier '+r.tier:'',r.method?AMMO_METHODS[r.method]:''].filter(Boolean).join(' · '),hash:'#'+r.categoryId+'/'+r.id,keys:[r.name,r.outputName]});
   for(const [id,name] of Object.entries(SUBSTANCE_SECTIONS))entries.push({label:name,detail:'Substance guide',hash:'#substances/'+id,keys:[name],text:guideText(guide.substanceGuides?.[id])});
   for(const [id,name] of Object.entries(GATHERING_METHODS))entries.push({label:name,detail:'Gathering guide',hash:'#gathering/'+id,keys:[name],text:guideText(guide.gatheringGuides?.[id])});
@@ -397,3 +403,36 @@ export function planDuration(recipes,plan,steps=[]){
   for(const step of steps){if(step.totalTimeSeconds===null)unknownRecipes++;else knownSeconds+=step.totalTimeSeconds;}
   return {knownSeconds,unknownRecipes,totalSeconds:unknownRecipes?null:knownSeconds};
 }
+
+// What the materials still needed would cost to buy from other players, from the Prices page. `rows` are [{itemId, missing}].
+// A price there may be one figure, a range, or a buy and a sell price, so the answer is a range: `low` uses the lowest figure
+// for each material and `high` the highest. Materials with no price per item are named in `unknown` and left out of the sum.
+export function materialsCost(guide,recipes,rows,money='clean'){
+  const prices=new Map(priceList(guide,recipes,money).filter(p=>p.low!==null&&p.unit==='each'&&p.hash==='#materials/'+p.key).map(p=>[p.key,p]));
+  const cost={low:0,high:0,priced:[],unknown:[]};
+  for(const row of rows){
+    if(!(row.missing>0))continue;
+    const price=prices.get(row.itemId);
+    if(!price){cost.unknown.push(row.itemId);continue;}
+    cost.low+=price.low*row.missing;cost.high+=price.high*row.missing;cost.priced.push(row.itemId);
+  }
+  return cost;
+}
+// Where a plan is crafted: one stop per bench, in the order the plan needs them (anything to be smelted first comes first),
+// each with the recipes made there. `steps` are the make-first steps of a plan broken down to raw materials (expandPlan).
+// A recipe with no bench, such as a business part, has no stop.
+export function planStops(guide,recipes,plan,steps=[]){
+  const stops=[];
+  const add=recipe=>{
+    const bench=recipe&&guide.benches.find(b=>b.id===recipe.benchId);if(!bench)return;
+    let stop=stops.find(s=>s.benchId===bench.id);
+    if(!stop){const location=guide.locations.find(l=>l.id===bench.locationId)||{};stops.push(stop={benchId:bench.id,name:bench.name,locationId:location.id||'',postcode:location.postcode||'',postcodeType:location.postcodeType||'',warning:location.warning?(location.warningTitle||'Rob zone'):'',onMap:validPin(location.pin),recipes:[]});}
+    if(!stop.recipes.includes(recipe.name))stop.recipes.push(recipe.name);
+  };
+  for(const step of steps)if(step.batches)add(step.recipe);
+  for(const entry of plan)add(recipes.find(r=>r.id===entry.recipeId));
+  return stops;
+}
+// A short, steady name for a line of text, used to remember which steps of a guide have been ticked off. Rewording a step
+// gives it a new name, so it shows as not done again.
+export function stepKey(text){let h=5381;for(const c of String(text))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36);}
