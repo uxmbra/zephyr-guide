@@ -104,6 +104,14 @@ test('gangs have a name and a colour, and their turf is on the map with its own 
  const [x,y]=postals['911'],madrazo=turf.find(t=>t.gang.id==='madrazo').points;
  const xs=madrazo.map(p=>p[0]),ys=madrazo.map(p=>p[1]);
  assert.ok(x>Math.min(...xs)&&x<Math.max(...xs)&&y>Math.min(...ys)&&y<Math.max(...ys),'postal 911 is inside the Madrazo area');
+ // An outline traced along both sides of a line comes out as a thin sliver with nothing inside to shade or click.
+ // Real areas, even the long strip along a freeway, are far rounder than that.
+ for(const t of turf){
+  const p=t.points,edge=i=>p[(i+p.length-1)%p.length];
+  const area=Math.abs(p.reduce((s,q,i)=>s+edge(i)[0]*q[1]-q[0]*edge(i)[1],0))/2;
+  const perimeter=p.reduce((s,q,i)=>s+Math.hypot(q[0]-edge(i)[0],q[1]-edge(i)[1]),0);
+  assert.ok(4*Math.PI*area/perimeter**2>.05,t.id+' encloses an area, not just a line');
+ }
 });
 test('a gang needs a name and a #rrggbb colour, and an area must name a listed gang',()=>{
  const ok={id:'a',name:'A',color:'#123456'},area={id:'a-1',gang:'a',points:[[1,2],[3,4],[5,6]]};
