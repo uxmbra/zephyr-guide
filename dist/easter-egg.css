@@ -1,27 +1,72 @@
-:root{color-scheme:dark;font-family:'Segoe UI',system-ui,sans-serif;background:#101713;color:#eef2e9}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#486a343d,transparent 55%),repeating-linear-gradient(0deg,transparent,transparent 63px,#c7dda906 64px),repeating-linear-gradient(90deg,transparent,transparent 63px,#c7dda906 64px);overflow-x:hidden}
-main{position:relative;text-align:center;width:min(100%,900px);padding:44px 24px 28px}
+/* The secret page. It loads theme.css first for the visitor's theme and font, so every colour here is a theme token. */
+body{display:block;overflow-x:hidden;background:radial-gradient(ellipse at 50% 30%,var(--bg-glow),transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 63px,var(--stripe) 64px),repeating-linear-gradient(90deg,transparent,transparent 63px,var(--stripe) 64px),var(--bg);background-attachment:fixed}
+main{position:relative;z-index:1;text-align:center;width:min(100%,900px);margin:auto;padding:28px 24px 28px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.achievement{display:inline-flex;align-items:center;gap:12px;color:#d7c28e;border:1px solid #a58c484f;border-radius:100px;background:#2b2c1b80;padding:10px 18px;font-size:.66rem;letter-spacing:.19em;font-weight:700;margin:0 0 32px}
+.eyebrow{font-size:.64rem;letter-spacing:.2em;color:var(--muted);margin:0 0 14px;font-weight:700}
+.achievement{display:inline-flex;align-items:center;gap:12px;color:var(--gold-text);border:1px solid var(--gold-line);border-radius:100px;background:var(--gold-soft);padding:10px 18px;font-size:.66rem;letter-spacing:.19em;font-weight:700;margin:0 0 32px}
 .achievement span{font-size:1.15rem}
-.medal{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:0 auto 34px;border-radius:28px;background:linear-gradient(140deg,#d3e9b9,#8baa70);color:#21371d;border:1px solid #e9f4d3;box-shadow:0 0 75px #b6d69024,0 12px 0 #080d0944;transform:rotate(-8deg)}
+.medal{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:0 auto 34px;border-radius:28px;background:linear-gradient(140deg,var(--accent-strong),var(--accent-deep));color:var(--ink);box-shadow:0 0 0 1px var(--gloss-ring) inset,0 0 75px var(--accent-glow),0 12px 0 var(--shade-soft,transparent);transform:rotate(-8deg)}
 .medal>span{font-size:3.8rem;font-weight:800;transform:rotate(8deg)}
-.medal i{position:absolute;right:-10px;bottom:-10px;display:grid;place-items:center;width:34px;height:34px;background:#e7c97d;border:4px solid #152018;border-radius:50%;font-size:1rem;font-style:normal}
-.orbit{position:absolute;inset:-15px;border:1px dashed #b5d3ad4d;border-radius:40px}
-.eyebrow{font-size:.64rem;letter-spacing:.2em;color:#a5b39f;margin:0 0 14px}
-h1{font-size:clamp(3.6rem,10vw,7.3rem);letter-spacing:-.065em;line-height:.98;margin:0;font-weight:850}
-h1 span{color:#c2dc9d;text-shadow:0 0 50px #b5d3ad16}
-.subtitle{font-size:1rem;color:#b4c0ae;margin:25px 0 24px;line-height:1.6}
-.reward{display:flex;flex-direction:column;gap:5px;width:fit-content;min-width:260px;margin:0 auto 28px;padding:17px 28px;border-top:1px solid #50633e;border-bottom:1px solid #50633e;background:linear-gradient(90deg,transparent,#b5d3ad08,transparent)}
-.reward>span{color:#d7c28e;font-size:.6rem;letter-spacing:.2em}.reward strong{font-size:1.25rem;font-weight:600}.reward small{color:#94a38e;font-size:.73rem}
+.medal i{position:absolute;right:-10px;bottom:-10px;display:grid;place-items:center;width:34px;height:34px;background:var(--gold);color:var(--ink);border:4px solid var(--bg);border-radius:50%;font-size:1rem;font-style:normal}
+.orbit{position:absolute;inset:-15px;border:1px dashed var(--accent-line);border-radius:40px}
+h1{font-size:clamp(3.6rem,10vw,7.3rem);letter-spacing:-.065em;line-height:.98;margin:0;font-weight:800}
+h1 span{color:var(--accent-strong);text-shadow:0 0 50px var(--accent-glow)}
+.subtitle{font-size:1rem;color:var(--muted);margin:25px 0 24px;line-height:1.6}
+.rank{max-width:440px;margin:0 auto 22px}.rank>span{font-size:.6rem;letter-spacing:.2em;color:var(--gold-text);font-weight:700}
+.rank strong{display:block;font-size:clamp(1.1rem,3vw,1.6rem);margin:7px 0 12px}.rank small{font-size:.72rem;color:var(--muted)}
+.rank-track{height:5px;border-radius:6px;background:var(--raised);overflow:hidden;margin-bottom:9px}.rank-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--accent),var(--gold))}
+.reward{display:flex;flex-direction:column;gap:5px;width:fit-content;min-width:260px;margin:0 auto 28px;padding:17px 28px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);background:linear-gradient(90deg,transparent,var(--accent-tint),transparent)}
+.reward>span{color:var(--gold-text);font-size:.6rem;letter-spacing:.2em;font-weight:700}.reward strong{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}.reward small{color:var(--muted);font-size:.73rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:530px;margin:0 auto 28px;gap:12px}.stats b{display:block;font-size:1.7rem;color:var(--gold)}.stats span{display:block;font-size:.65rem;color:var(--muted)}.stats>div{border-right:1px solid var(--line-strong)}.stats>div:last-child{border:0}
 .actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-button,a{font:inherit;font-size:.85rem;border-radius:10px;padding:13px 20px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:20px;min-height:46px}
-button{background:#c2dc9d;color:#1f301a;border:1px solid #c2dc9d;font-weight:650}button:hover{background:#d8edbb}a{color:#c5d0bf;border:1px solid #46543f;background:#18221a}a:hover{background:#263629}button:focus-visible,a:focus-visible{outline:3px solid #e7c97d;outline-offset:4px}
-.footnote{color:#899580;letter-spacing:.13em;font-size:.56rem;margin:38px 0 0;line-height:1.8}.footnote span{margin:0 8px;color:#d7c28e}
-@media(prefers-reduced-motion:no-preference){main{animation:reveal .7s ease-out both}.medal{animation:float 4s ease-in-out infinite}.orbit{animation:spin 22s linear infinite}.achievement{animation:reveal .8s .15s both}@keyframes reveal{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}@keyframes spin{to{transform:rotate(360deg)}}}
-@media(max-width:480px){main{padding:30px 18px}.achievement{font-size:.55rem;letter-spacing:.12em;padding:9px 12px}.eyebrow{font-size:.55rem}.subtitle{font-size:.9rem}.medal{width:84px;height:84px}.medal>span{font-size:3rem}.footnote{max-width:260px;margin:30px auto 0}}
-/* The completely unnecessary victory expansion. */
-.ticker{position:absolute;top:0;left:0;width:100%;overflow:hidden;white-space:nowrap;background:#d8c082;color:#24261b;padding:8px 0;font-size:.62rem;font-weight:800;letter-spacing:.15em}.ticker span{display:inline-block}.spotlights{position:fixed;inset:0;pointer-events:none;background:conic-gradient(from 155deg at 15% -10%,transparent 0deg,#c2dc9d0d 15deg,transparent 30deg),conic-gradient(from 175deg at 85% -10%,transparent 0deg,#e7c97d0d 15deg,transparent 30deg)}main{padding-top:74px}.rank{max-width:440px;margin:0 auto 22px}.rank>span{font-size:.6rem;letter-spacing:.2em;color:#d7c28e}.rank strong{display:block;font-size:clamp(1.1rem,3vw,1.6rem);margin:7px 0 12px}.rank small{font-size:.72rem;color:#a5b39f}.rank-track{height:5px;border-radius:6px;background:#344132;overflow:hidden;margin-bottom:9px}.rank-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8aaa73,#e7c97d)}.stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:530px;margin:0 auto 28px;gap:12px}.stats b{display:block;font-size:1.7rem;color:#d7c28e}.stats span{display:block;font-size:.65rem;color:#a5b39f}.stats>div{border-right:1px solid #42513b}.stats>div:last-child{border:0}#chaos{background:#e7c97d;border-color:#e7c97d}#sound{background:transparent;color:#b7c5ac;border-color:#46543f}.party-status{min-height:2.8em;color:#d7c28e;font-size:.8rem;line-height:1.5;margin:22px 0 0}.footnote{margin-top:12px}.reward strong{font-variant-numeric:tabular-nums}.overdrive h1 span{color:#ecd493}.overdrive .medal{background:linear-gradient(135deg,#e7c97d,#c2dc9d)}
-@media(prefers-reduced-motion:no-preference){.ticker span{animation:news 32s linear infinite}.rank-track i{animation:rankup 1.4s ease-out both}.spotlights{animation:sweep 8s ease-in-out infinite alternate}.overdrive .orbit{animation-duration:6s}@keyframes news{to{transform:translateX(-50%)}}@keyframes rankup{from{width:0}}@keyframes sweep{to{opacity:.35;transform:scaleX(1.12)}}}
-@media(max-width:480px){main{padding-top:64px}.stats{gap:6px}.stats span{font-size:.6rem}.actions{gap:8px}.actions button,.actions a{font-size:.75rem;padding:12px 14px}}
+main button,main a{font:inherit;font-size:.85rem;border-radius:10px;padding:13px 20px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:20px;min-height:46px;font-weight:650}
+main button{background:var(--accent);color:var(--ink);border:1px solid var(--accent)}main button:hover{background:var(--accent-strong)}
+main a{color:var(--text);border:1px solid var(--line-strong);background:var(--panel);font-weight:500}main a:hover{background:var(--raised)}
+#chaos{background:var(--gold);border-color:var(--gold)}#chaos:hover{background:var(--gold-text)}
+#sound,#print-certificate,#skip-intro{background:transparent;color:var(--accent-strong);border-color:var(--line-strong)}#sound:hover,#print-certificate:hover,#skip-intro:hover{background:var(--hover)}
+.party-status{min-height:2.8em;color:var(--gold-text);font-size:.8rem;line-height:1.5;margin:22px 0 0}
+.footnote{color:var(--faint);letter-spacing:.13em;font-size:.56rem;margin:12px 0 0;line-height:1.8}.footnote span{margin:0 8px;color:var(--gold)}
+/* The newsreel, the lights and the sunburst behind everything. */
+.ticker{position:absolute;top:0;left:0;width:100%;overflow:hidden;white-space:nowrap;background:var(--gold);color:var(--ink);padding:8px 0;font-size:.62rem;font-weight:800;letter-spacing:.15em;z-index:1}.ticker span{display:inline-block}
+.spotlights{position:fixed;inset:0;pointer-events:none;background:conic-gradient(from 155deg at 15% -10%,transparent 0deg,var(--accent-tint) 15deg,transparent 30deg),conic-gradient(from 175deg at 85% -10%,transparent 0deg,var(--gold-soft) 15deg,transparent 30deg)}
+.sunburst{position:fixed;width:140vmax;height:140vmax;left:calc(50% - 70vmax);top:calc(35% - 70vmax);background:repeating-conic-gradient(var(--accent-faint) 0deg 10deg,transparent 10deg 20deg);pointer-events:none;z-index:0}
+.ceremony-hud{position:relative;z-index:1;display:flex;justify-content:center;flex-wrap:wrap;gap:12px 28px;width:100%;padding:52px 16px 0;color:var(--muted);font-size:.55rem;letter-spacing:.15em;font-weight:700}.ceremony-hud b{margin-left:6px;color:var(--gold);font-size:.75rem}
+.overdrive h1 span{color:var(--gold)}.overdrive .medal{background:linear-gradient(135deg,var(--gold),var(--accent-strong))}
+/* The countdown before the page. */
+dialog{text-align:center;padding:40px 24px;width:min(560px,calc(100% - 32px));background:radial-gradient(ellipse at center,var(--raised),var(--panel));border-color:var(--accent-line);box-shadow:0 0 150px var(--accent-glow)}
+dialog h2{font-size:clamp(1.5rem,4vw,2.3rem);letter-spacing:-.04em;line-height:1.2}
+#countdown{display:block;font-size:7rem;line-height:1.2;color:var(--gold)}#ceremony-caption{color:var(--muted);font-size:.85rem}#skip-intro{margin-top:15px;font:inherit;font-size:.85rem;border-radius:10px;padding:13px 20px;cursor:pointer;border:1px solid var(--line-strong)}
+.award-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);background:var(--gold);color:var(--ink);font-size:.8rem;font-weight:700;padding:16px 22px;border-radius:12px;opacity:0;pointer-events:none;z-index:4;box-shadow:0 10px 50px var(--shade-mid,transparent)}.award-toast.visible{opacity:1;transform:translate(-50%,0)}
+/* Unreasonable mode. */
+.overkill-controls{margin:35px auto;padding:26px 20px;border:1px solid var(--gold-line);border-radius:16px;background:linear-gradient(135deg,var(--gold-soft),var(--accent-faint));max-width:620px}
+main #unreasonable{background:linear-gradient(120deg,var(--gold),var(--accent-strong));border:0;font-weight:800;letter-spacing:.09em;font-size:.8rem;padding:18px 24px;box-shadow:0 0 30px var(--gold-pulse)}
+#mode-note{font-size:.75rem;color:var(--muted);margin:16px 0}main #stop-party{background:transparent;color:var(--muted);border:0;padding:5px 12px;font-size:.72rem;min-height:0}
+.unreasonable .achievement{background:var(--gold);color:var(--ink)}.unreasonable .rank strong{color:var(--gold-text)}.unreasonable .sunburst{background:repeating-conic-gradient(var(--gold-soft) 0deg 10deg,transparent 10deg 20deg)}
+/* Achievements: the page's own, then the secrets around the rest of the guide. */
+.hall{margin:48px 0 40px}.hall h2{font-size:1.5rem;letter-spacing:-.04em;margin-bottom:10px}.hall>p:not(.eyebrow){color:var(--muted);font-size:.85rem;margin:0 0 22px}
+.award-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.award-grid>div{border:1px dashed var(--line-strong);background:var(--panel);border-radius:14px;padding:20px 12px;color:var(--muted)}
+.award-grid>div>span{display:block;font-size:2rem;line-height:1.1;font-weight:800;filter:grayscale(1);opacity:.6}
+.award-grid h3{font-size:.85rem;margin:10px 0 8px;color:var(--text)}.award-grid p{font-size:.7rem;line-height:1.5;margin:0}
+.award-grid>div.unlocked{border:1px solid var(--gold-line);background:linear-gradient(145deg,var(--raised),var(--panel));color:var(--text)}.award-grid>div.unlocked>span{filter:none;opacity:1;color:var(--gold)}
+.secrets .award-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.secrets .award-grid>div:not(.unlocked) h3{color:var(--muted)}
+.secret-count{display:inline-block;margin-bottom:20px;padding:6px 14px;border-radius:100px;background:var(--accent-soft);color:var(--accent-strong);font-size:.75rem;font-weight:700;letter-spacing:.08em}
+/* The certificate is paper, so it keeps paper colours in every theme. */
+.certificate{position:relative;background:color-mix(in srgb,var(--gold) 14%,#f4efe2);color:#2b2537;border:7px double color-mix(in srgb,var(--accent-deep) 60%,#6b6352);outline:1px solid color-mix(in srgb,var(--gold) 50%,#c9bd99);outline-offset:5px;padding:38px 30px;max-width:650px;margin:0 auto 26px;box-shadow:0 20px 80px var(--shade-mid,transparent)}
+.certificate .eyebrow{color:#5b4f73}.certificate h2{font-family:Georgia,serif;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;font-weight:500;margin:20px 0}
+.certificate p:not(.eyebrow){font-size:.85rem;line-height:1.9;max-width:430px;margin:0 auto 25px}.certificate strong{display:block;letter-spacing:.2em;font-size:.9rem}
+.certificate-seal{border:2px solid #7a6a45;border-radius:50%;width:62px;height:62px;display:grid;align-content:center;margin:0 auto 22px;font-weight:800;line-height:1.1;color:#6f5a32}
+.certificate-signature{font-family:Georgia,serif;font-style:italic;padding-top:15px;border-top:1px solid #8f8a7e;font-size:.9rem}.certificate small{display:block;font-size:.6rem;margin-top:12px;color:#5d5648}
+#print-certificate{margin-bottom:24px}
+@media(prefers-reduced-motion:no-preference){
+  main{animation:reveal .7s ease-out both}.medal{animation:float 4s ease-in-out infinite}.orbit{animation:spin 22s linear infinite}.achievement{animation:reveal .8s .15s both}
+  .ticker span{animation:news 32s linear infinite}.rank-track i{animation:rankup 1.4s ease-out both}.spotlights{animation:sweep 8s ease-in-out infinite alternate}.overdrive .orbit{animation-duration:6s}
+  .sunburst{animation:ceremony-spin 100s linear infinite}.unreasonable .sunburst{animation-duration:35s}.award-toast{transition:opacity .3s,transform .3s}.unreasonable .medal{animation:ceremony-float 2s ease-in-out infinite}.unreasonable #unreasonable{animation:ceremony-glow 2s ease-in-out infinite}
+  @keyframes reveal{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes news{to{transform:translateX(-50%)}}@keyframes rankup{from{width:0}}@keyframes sweep{to{opacity:.35;transform:scaleX(1.12)}}
+  @keyframes ceremony-spin{to{transform:rotate(360deg)}}@keyframes ceremony-float{50%{transform:translateY(-15px) rotate(12deg)}}@keyframes ceremony-glow{50%{box-shadow:0 0 45px var(--gold-pulse)}}
+}
+@media(max-width:600px){.award-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.secrets .award-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.certificate{padding:26px 18px;margin-left:6px;margin-right:6px}.ceremony-hud{gap:8px 16px}.overkill-controls{padding:22px 12px}main #unreasonable{font-size:.66rem;padding:16px}.hall{margin-top:32px}}
+@media(max-width:480px){main{padding:24px 18px}.achievement{font-size:.55rem;letter-spacing:.12em;padding:9px 12px}.eyebrow{font-size:.55rem}.subtitle{font-size:.9rem}.medal{width:84px;height:84px}.medal>span{font-size:3rem}.footnote{max-width:260px;margin:30px auto 0}.ceremony-hud{padding-top:44px}.stats{gap:6px}.stats span{font-size:.6rem}.actions{gap:8px}.actions button,.actions a{font-size:.75rem;padding:12px 14px}}
+@media print{@page{margin:20mm}body{background:white!important;color:black;display:block}body>*:not(main),main>*:not(.certificate){display:none!important}main{padding:0;width:100%;margin:0;animation:none!important}.certificate{margin:10mm auto;box-shadow:none;max-width:none;break-inside:avoid}.certificate *{animation:none!important}}
