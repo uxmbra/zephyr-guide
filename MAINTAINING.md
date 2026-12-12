@@ -194,8 +194,12 @@ The clean prices of materials (entries with an `itemId`, priced "each") also dri
 
 The **Theme** button offers the looks listed in `THEMES` in `dist/core.js`. Each one is a block in `dist/theme.css` such as `[data-theme=nord]{...}` that sets about twenty base colours (`--bg`, `--panel`, `--accent`, `--gold` and so on); every tint, border and shadow is derived from those, so the rest of the stylesheet never names a colour.
 
-- To add a theme, copy a block, give it a new id, and add a line to `THEMES` with the same id and its `--sidebar` colour. The tests check that the two lists match.
+- To add a theme, copy a block, give it a new id, and add a line to `THEMES` with the same id, its `--sidebar` colour and a `group` (one of `THEME_GROUPS`: Guide looks, Popular palettes or Just for fun, which are the headings in the picker). The tests check that the two lists match.
+- **Readability is tested.** Every theme must keep body text at a contrast of at least 7:1 on every surface, and secondary text, links, highlights and the text on accent buttons at 4.5:1 (the faintest labels at 3:1). The map's pins are the `--accent`, `--gold` and `--danger` colours, so those three must also look clearly different. If a new theme fails, the test names the colour pair and its ratio: lighten or darken that colour until it passes.
+- A theme block may also set `font-family`, as Mainframe (a terminal font) and Crayon (Comic Sans, with the free Comic Neue in `dist/fonts/` for devices without it) do. A font named only there is downloaded only by visitors who pick that theme.
 - When writing new styles, use `var(--…)` rather than a colour code. The tests refuse a hard-coded colour, because it would look wrong in every other theme.
+
+**Make your own.** At the bottom of the picker, visitors can pick five colours (background, cards, text, accent and highlight) to make their own theme. `buildCustomTheme()` in `dist/core.js` works out the other colours from those five and nudges any that would be hard to read, so the same readability rules hold whatever is picked (the tests try thousands of random picks). The result is saved on the visitor's device only, under `zephyr-custom-theme`, and the small script at the top of `index.html` and `easter-egg.html` paints it before the page shows. **Reset to Zephyr** deletes it.
 
 ## Hidden extras
 
