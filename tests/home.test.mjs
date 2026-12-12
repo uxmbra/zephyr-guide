@@ -26,3 +26,16 @@ test('a category the home page has not heard of still gets a card, and missing o
  const few=homeSections({categories:[{id:'ammo',name:'Ammo'}]});
  assert.deepEqual(few.map(g=>[g.title,g.ids]),[['Crafting',['ammo']],['Reference',['locations','map','materials','prices']]]);
 });
+test('the home page map shows the island its dots are placed on',()=>{
+ const home=fs.readFileSync(new URL('../dist/app/home.js',import.meta.url),'utf8'),script=fs.readFileSync(new URL('../scripts/map/make-island.py',import.meta.url),'utf8');
+ const box=home.match(/const ISLAND=\[([\d,\s]+)\]/)?.[1].replace(/\s/g,''),made=script.match(/^BOX = \(([\d,\s]+)\)/m)?.[1].replace(/\s/g,'');
+ assert.ok(box&&made);
+ assert.equal(box,made,'ISLAND in dist/app/home.js and BOX in scripts/map/make-island.py must name the same part of the map');
+ assert.ok(fs.statSync(new URL('../dist/map/island.webp',import.meta.url)).size<80000,'dist/map/island.webp is missing or too large; run python3 scripts/map/make-island.py');
+ assert.match(fs.readFileSync(new URL('../dist/theme.css',import.meta.url),'utf8'),/url\(map\/island\.webp\)/);
+});
+test('the home page hides the usual page heading because its hero has the title',()=>{
+ assert.match(fs.readFileSync(new URL('../dist/app/router.js',import.meta.url),'utf8'),/\$\('#main'\)\.dataset\.page=S\.category/);
+ assert.match(fs.readFileSync(new URL('../dist/theme.css',import.meta.url),'utf8'),/main\[data-page=home\] \.page-heading\{display:none\}/);
+ assert.match(fs.readFileSync(new URL('../dist/app/home.js',import.meta.url),'utf8'),/<h1 id="home-title">/);
+});
