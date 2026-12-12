@@ -6,7 +6,8 @@
     "notes": [
       "Gang areas are now shaded on the map in each gang's colour, with the gang's name on them, so you know whose turf you are in.",
       "The City map lists the gangs. Tap one to fly to its turf, or use the Gang turf button to hide them. You can also search for a gang by name.",
-      "All 14 gangs are on the map."
+      "All 14 gangs are on the map.",
+      "The racing crews Vice and Nocturnal are on the map too, with a dashed edge and their own list, because they are not hostile."
     ]
   },
   {
