@@ -89,5 +89,6 @@ test('the Cayo rob zone is shaded on the map, and a zone must be a real shape',(
 });
 test('the map library ships with its licence, and the page loads it only when a map is shown',()=>{
  for(const file of ['map/leaflet-1.9.4.js','map/leaflet-1.9.4.css','map/LEAFLET-LICENSE.txt','map/sea.webp'])assert.ok(fs.existsSync(new URL(file,dist)),file);
- assert.doesNotMatch(fs.readFileSync(new URL('index.html',dist),'utf8'),/leaflet|map\.js/);
+ // app/citymap.js is the City map page and is loaded with the rest; map.js (the map itself) and the library are not.
+ assert.doesNotMatch(fs.readFileSync(new URL('index.html',dist),'utf8'),/leaflet|"map\.js/);
 });

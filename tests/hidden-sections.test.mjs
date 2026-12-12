@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {shownCategories,isShown,homeSections,resolveRoute,searchGuide,pinDetails,validateData} from '../dist/core.js';
+import {appSource} from './app-source.mjs';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),recipes=guide.categories.flatMap(c=>read(c.file));
 const unhide=g=>({...g,categories:g.categories.map(({hidden,...c})=>c)});
 const homeIds=g=>homeSections(g).flatMap(group=>group.ids);
-const app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+const app=appSource();
 
 test('Generic items and Heist guides are hidden, and Heist items are still shown',()=>{
  assert.deepEqual(guide.categories.filter(c=>c.hidden).map(c=>c.id),['heist-guides','generic']);
@@ -44,6 +45,6 @@ test('"hidden" must be true or false',()=>{
 
 test('the menu, item pages and editor follow the hidden flag',()=>{
  assert.match(app,/\$\('#navigation'\)\.innerHTML=categoryLink\('home',EXTRA_PAGES\.home,1\)\+shownCategories\(guide\)/,'the menu lists only shown sections');
- assert.match(app,/category==='heist'&&isShown\(guide,'heist-guides'\)\?usedInGuides/,'heist items only link to guides while guides are shown');
+ assert.match(app,/S\.category==='heist'&&isShown\(guide,'heist-guides'\)\?usedInGuides/,'heist items only link to guides while guides are shown');
  assert.match(app,/\.filter\(\(\[id\]\)=>id!=='heist-guides'\|\|isShown\(guide,id\)\)/,'the Heist guides editor tab hides with the section');
 });

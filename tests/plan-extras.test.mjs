@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {searchGuide,materialsCost,planStops,stepKey,expandPlan,combinePlan,shownCategories,EXTRA_PAGES,resolveRoute} from '../dist/core.js';
+import {appSource} from './app-source.mjs';
 const dist=new URL('../dist/',import.meta.url);
 const text=file=>fs.readFileSync(new URL(file,dist),'utf8');
 const read=name=>JSON.parse(text('data/'+name));
 const guide=read('guide.json'),recipes=guide.categories.flatMap(c=>read(c.file));
-const app=text('app.js'),html=text('index.html');
+const app=appSource(),html=text('index.html');
 // A small guide with known prices, so these tests do not depend on what things cost in the city this week.
 const small={
  ...guide,
@@ -112,7 +113,7 @@ test('search finds a marked area of the map by its title',()=>{
 
 test('the map only rewrites the address while the map page is open',()=>{
  const body=app.match(/function setMapSub\(sub\)\{([^\n]*)\}/)[1];
- assert.match(body,/^if\(category!=='map'\|\|!location\.hash\.startsWith\('#map'\)\)return;/,'a late report from the map must not replace the address of the page the visitor moved on to');
+ assert.match(body,/^if\(S\.category!=='map'\|\|!location\.hash\.startsWith\('#map'\)\)return;/,'a late report from the map must not replace the address of the page the visitor moved on to');
 });
 test('the page has a back to top button and Ctrl+K reaches the search box',()=>{
  assert.match(html,/<button id="to-top" class="to-top" type="button" aria-label="Back to top"[^>]* hidden>/);
