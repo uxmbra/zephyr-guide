@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {materialIndex,materialLinks,recipeHash,resolveRoute,validateData,GATHERING_METHODS} from '../dist/core.js';
+import {appSource} from './app-source.mjs';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),recipes=guide.categories.flatMap(c=>read(c.file));
-const app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+const app=appSource();
 const unhide=g=>({...g,categories:g.categories.map(({hidden,...c})=>c)});
 
 // Opening the address must land on the page of exactly that recipe or guide, not on the home page or another recipe.
@@ -53,7 +54,7 @@ test('materials lists link with recipeHash and reveal the recipe they open',()=>
  // The Materials page, the plan list and "Where it goes" all mark their links so the page scrolls to the recipe and highlights it.
  assert.match(app,/const link=\(r,text,note\)=>`<li><a class="item-link" href="\$\{esc\(recipeHash\(r\)\)\}" data-reveal>/);
  assert.match(app,/<a href="\$\{esc\(recipeHash\(r\)\)\}" data-reveal>\$\{esc\(r\.name\)\}<\/a>/);
- assert.match(app,/function gotoRecipe\(id\)\{const r=recipes\.find\(r=>r\.id===id\);revealHash=recipeHash\(r\);navigate\(revealHash\);\}/);
+ assert.match(app,/function gotoRecipe\(id\)\{const r=recipes\.find\(r=>r\.id===id\);S\.revealHash=recipeHash\(r\);navigate\(S\.revealHash\);\}/);
  assert.match(app,/\|\|reveal&&revealRecipe\(r\.recipeId\)/);
  assert.doesNotMatch(app,/href="#\$\{esc\(r\.categoryId\)\}\/\$\{esc\(r\.id\)\}"/,'build recipe links with recipeHash');
 });

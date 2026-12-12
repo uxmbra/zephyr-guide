@@ -5,7 +5,7 @@
 // way to find one is the editor's Pick on map button, or the city map opened with ?edit, which shows the spot you click.
 //
 // Nothing here loads until a map scrolls into view, and only the tiles on screen are downloaded.
-import {esc,MAP_SIZE,validPin} from './core.js?v=30';
+import {esc,MAP_SIZE,validPin} from './core.js';
 const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#71a0c1';
 // Which tiles exist at each zoom, one bit per tile, row by row. Tiles that would be open sea are left out and the sea tile
 // is shown instead. Remade with the tiles; see MAINTAINING.md.

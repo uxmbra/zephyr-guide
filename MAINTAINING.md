@@ -13,8 +13,49 @@ The live site at https://uxmbra.github.io/zephyr-guide/ updates about a minute a
 
 - **Tests failed:** read the first failing test's message, fix the file it names, and push again. Nothing was published.
 - **The site didn't change:** open the Actions tab and check the latest "Publish guide" run, then hard-refresh the site with Ctrl+F5.
-- **Changed a CSS or JS file:** raise the `?v=` number everywhere that file is named (for example `theme.css?v=2` to `theme.css?v=3`) so visitors' browsers fetch the new file instead of a cached copy. `core.js` and `business.js` are named in `dist/index.html` and in the `import` lines of the scripts that use them; the tests fail if the numbers disagree.
+- **Changed a CSS or JS file:** nothing extra to do. There are no version numbers to raise: publishing stamps every script and stylesheet for you (see [Versions](#versions-of-scripts-and-styles) below), so visitors get the new files on their next visit.
 - **Checking new data on the live site:** refresh the page. Data files are re-checked on every visit, so no version number is needed for them. The **Reload data** button only shows in `?edit` mode.
+
+## How the code is laid out
+
+The interface is plain HTML, CSS and JavaScript with no build step: what is in `dist/` is what runs. Open `dist/index.html` through any local web server to try a change (for example `python3 -m http.server --directory dist`, then http://localhost:8000). The offline copy runs there too and shows a saved script first, so press Ctrl+F5 after an edit to be sure you are looking at your change.
+
+| File | What it holds |
+| --- | --- |
+| `dist/index.html` | The page frame: top bar, menu, dialogs, and the list of scripts to load. |
+| `dist/theme.css`, `dist/business.css` | All styles. |
+| `dist/core.js` | The rules with no screen attached: the calculator, plan maths, search, addresses, data checks. The tests run this directly. |
+| `dist/business.js` | The business calculator. |
+| `dist/map.js` | The live city map. Loaded only when a map is on screen. |
+| `dist/sw.js` | The offline copy. |
+| `dist/app.js` | Where the app starts: loads the data, names the page each section opens, and wires the few controls that belong to no page. |
+| `dist/app/` | One file per area of the interface, listed below. |
+
+Inside `dist/app/`:
+
+| File | Area |
+| --- | --- |
+| `state.js` | What is loaded (`guide`, `recipes`) and what the visitor has chosen (`S`), plus small lookups. Draws nothing. |
+| `ui.js` | Small shared pieces: toast, copying, postcode tags, how names, times and money are written. |
+| `media.js` | Photos, the enlarged photo, and the small live maps inside pages. |
+| `menu.js` | Section labels, icons and counts, as the menu and home page show them. |
+| `router.js` | Reads the address, picks the page, draws the menu, and remembers scroll places for Back, Forward and refresh. |
+| `home.js`, `crafting.js`, `guides.js`, `locations.js`, `materials.js`, `prices.js`, `citymap.js`, `plan.js` | One page each. `crafting.js` is every recipe section, with the tier and method choosers, the calculator and the smelter's "What I have". `guides.js` is the substance, gathering and heist guides. |
+| `search.js`, `pins.js`, `themes.js`, `changelog.js`, `offline.js` | The search box, pins, the theme picker, What's new, and the "saved on this device" note. |
+| `editor.js` | **Manage guide data**. Loaded only when that button is pressed, so visitors never download it. |
+
+A few rules keep this easy to work in. The tests check each of them.
+
+- **Shared choices live in `S`.** A value more than one file needs (the open section, the plan, the chosen recipe) is a field of `S` in `state.js`, read and written as `S.plan`, `S.category` and so on. `guide` and `recipes` are replaced only by `setData()`.
+- **Files depend on each other in one direction.** `state.js` is at the bottom, then `ui.js`, `media.js`, `menu.js` and `router.js`, then the pages. A page may import from anything below it and from another page, but never in a loop. The router does not import the pages; `app.js` hands them to it.
+- **Adding a page:** write `dist/app/yourpage.js` with a function that draws it, import it in `app.js` and add it to the `pages` list there, then add one `<link rel="modulepreload" href="app/yourpage.js">` to `dist/index.html` beside the others. That line is what makes the file download alongside the rest and be saved for offline use on the first visit; the tests fail if it is missing.
+- **Something only a few visitors open** (like the editor) can be loaded on demand with `import('./app/thing.js')` instead, and is then left out of `index.html`.
+
+### Versions of scripts and styles
+
+Browsers and the offline copy hold on to scripts and stylesheets, so each published file is named with a version stamp, such as `app.js?v=3f9a1c2b7e`. Nobody types these. The files in the repository name each other plainly (`./state.js`, `theme.css`), and the publish step runs `node scripts/stamp.mjs dist` on its own copy after the tests pass. The stamp is worked out from the contents of every script and stylesheet together, so it changes whenever any of them changes, every file always carries the same one, and a visitor can never run an old copy of one file with a new copy of another.
+
+If the publish run ever fails at the stamping step, it will say which file names a script that does not exist; fix that name and push again. Nothing is published until it passes.
 
 ## What's new (the changelog)
 
@@ -90,13 +131,15 @@ A section can be taken off the site without deleting it: add `"hidden": true` to
 
 ## Loading speed
 
-The first lines of `dist/index.html` ask for `guide.json` and each category file while the stylesheets and scripts are still downloading, and `app.js` picks the answers up from `window.guideData`. Nothing needs doing when data changes. If you ever rename the `data/` folder or change how files are fetched in `load()` in `app.js`, change that small script to match.
+The first lines of `dist/index.html` ask for `guide.json` and each category file while the stylesheets and scripts are still downloading, and `load()` in `app.js` picks the answers up from `window.guideData`. Nothing needs doing when data changes. If you ever rename the `data/` folder or change how files are fetched in `load()`, change that small script to match.
 
-When rewriting the address in `app.js`, always pass `history.state` to `history.replaceState` rather than `null`: the state names the visitor's stop in the tab's history, which is how Back, Forward and refresh return to the same spot on the page.
+The same lines of `index.html` name every script the guide needs straight away (`<link rel="modulepreload">`), so the browser downloads them side by side instead of discovering them one after another. See [How the code is laid out](#how-the-code-is-laid-out) for when to add one.
+
+When rewriting the address (`app/router.js`, `app/citymap.js`), always pass `history.state` to `history.replaceState` rather than `null`: the state names the visitor's stop in the tab's history, which is how Back, Forward and refresh return to the same spot on the page.
 
 ## Offline copy
 
-`dist/sw.js` saves the guide on a visitor's device after their first visit, so it opens with no connection. It needs no upkeep: it reads the list of files to save from `index.html` and `guide.json`, always fetches the page and the data fresh when there is a connection, and treats any file named with a `?v=` number as unchanging (one more reason to raise that number when a CSS or JS file changes). If saved copies ever need to be thrown away for everyone, change the `CACHE` name at the top of the file.
+`dist/sw.js` saves the guide on a visitor's device after their first visit, so it opens with no connection. It needs no upkeep: it reads the list of files to save from `index.html` and `guide.json`, always fetches the page and the data fresh when there is a connection, and treats any file named with a `?v=` stamp as unchanging, which is safe because publishing gives a changed file a new stamp. If saved copies ever need to be thrown away for everyone, change the `CACHE` name at the top of the file.
 
 ## Materials page
 

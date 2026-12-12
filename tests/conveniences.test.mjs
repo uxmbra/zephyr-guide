@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {searchGuide,typoDistance} from '../dist/core.js';
+import {appSource} from './app-source.mjs';
 const dist=new URL('../dist/',import.meta.url);
 const text=file=>fs.readFileSync(new URL(file,dist),'utf8');
 const read=name=>JSON.parse(text('data/'+name));
@@ -58,7 +59,7 @@ test('search forgives a typo only when nothing matches properly',()=>{
 });
 
 // The page asks for the data before its scripts have arrived. This runs that exact piece of the page against a fake network.
-const html=text('index.html'),app=text('app.js');
+const html=text('index.html'),app=appSource();
 const headStart=html.match(/<script>\/\* Asks for the guide's data[^]*?\*\/([^]*?)<\/script>/)?.[1];
 async function early(files){
  const asked=[];
