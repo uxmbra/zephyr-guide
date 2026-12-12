@@ -68,9 +68,15 @@ def outline_shape(shot, colour, faint=False):
     diff = np.minimum(abs(hsv[..., 0] - hue), 180 - abs(hsv[..., 0] - hue))
     line = ((diff <= (12 if faint else 7)) & (hsv[..., 1] > (30 if faint else 140)) & (hsv[..., 2] > 120)).astype(np.uint8)
     # A tint is broken up by the roads and labels under it, so its gaps are closed more firmly than a line's.
-    size = 21 if faint else 5
+    # A thin line can have a one-pixel gap where it is drawn over something, so gaps are closed first; then everything the
+    # line encloses is filled in, so the turf is the ground inside the line and not the line itself.
+    size = 21 if faint else 9
     ring = cv2.morphologyEx(line, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
-    contours, _ = cv2.findContours(ring, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    padded = cv2.copyMakeBorder(ring, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    outside = padded.copy()
+    cv2.floodFill(outside, None, (0, 0), 1)
+    filled = (ring | (1 - outside[1:-1, 1:-1])).astype(np.uint8)
+    contours, _ = cv2.findContours(filled, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     if not contours:
         sys.exit('No line of that colour was found. Check the --outline colour.')
     # The turf is the shape that encloses the most ground; the name tag inside it is smaller.
