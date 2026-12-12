@@ -117,7 +117,8 @@ test('a gang needs a name and a #rrggbb colour, and an area must name a listed g
  const ok={id:'a',name:'A',color:'#123456'},area={id:'a-1',gang:'a',points:[[1,2],[3,4],[5,6]]};
  const check=(gangs,gangTurf)=>validateData({...guide,gangs,gangTurf},[],{links:false});
  assert.equal(check([ok],[area]),true);
- for(const gang of [{...ok,color:'red'},{...ok,color:'#12345'},{...ok,name:''},{...ok,id:'A B'},{...ok,note:3}])assert.throws(()=>check([gang],[]),/gang/i,JSON.stringify(gang));
+ assert.equal(check([{...ok,outline:'#000000'}],[area]),true);
+ for(const gang of [{...ok,color:'red'},{...ok,color:'#12345'},{...ok,name:''},{...ok,id:'A B'},{...ok,note:3},{...ok,outline:'black'},{...ok,outline:3}])assert.throws(()=>check([gang],[]),/gang/i,JSON.stringify(gang));
  assert.throws(()=>check([ok,ok],[]),/gang/i);
  for(const bad of [{...area,gang:'b'},{...area,points:[[1,2],[3,4]]},{...area,points:[[1,2],[3,4],[5,MAP_SIZE+1]]}])assert.throws(()=>check([ok],[bad]),/gang area/i,JSON.stringify(bad));
  assert.throws(()=>check([ok],[area,area]),/gang area/i);

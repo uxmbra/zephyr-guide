@@ -104,10 +104,10 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   // Gang turf, each in its gang's colour with the gang's name on it. Names hide when the map is zoomed far out.
   const turfLayer=L.layerGroup().addTo(map),turfShapes=new Map();
   for(const area of turf){
-    const {gang}=area,ink=inkFor(gang.color);
-    const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:gang.color,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
+    const {gang}=area,ink=inkFor(gang.color),edge=/^#[0-9a-f]{6}$/i.test(gang.outline||'')?gang.outline:gang.color;
+    const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:edge,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
     const spot=ll(labelSpot(area.points));shape.labelSpot=spot;
-    L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-gang-label',html:`<span style="background:${gang.color};color:${ink}">${esc(gang.name)}</span>`,iconSize:null})}).addTo(turfLayer);
+    L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-gang-label',html:`<span style="background:${gang.color};color:${ink}${edge!==gang.color?';border-color:'+edge:''}">${esc(gang.name)}</span>`,iconSize:null})}).addTo(turfLayer);
     if(!onPick&&!preview)shape.bindPopup(`<p class="eyebrow">Gang turf</p><strong class="map-popup-title">${esc(gang.name)}</strong>${gang.note?`<p class="map-popup-detail">${esc(gang.note)}</p>`:''}<p class="map-popup-detail">This area belongs to ${esc(gang.name)}.</p>`,{className:'map-popup',maxWidth:280});
     if(!turfShapes.has(gang.id))turfShapes.set(gang.id,[]);
     turfShapes.get(gang.id).push(shape);
