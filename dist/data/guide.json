@@ -1208,7 +1208,9 @@
       "requirements": "",
       "locations": "",
       "steps": "",
-      "tips": ""
+      "tips": "",
+      "status": "Disabled for now",
+      "notice": "Meth is disabled in the city for now.\nThe new Meth system has not been added yet, and the old system no longer works because its tables have been removed."
     },
     "cocaine": {
       "overview": "Gather the requirements, head to one of the coke islands, pick coca leaves, then process them into Fresh Cocaine Bricks and take them to the lab.",
@@ -1311,7 +1313,9 @@
       "requirements": "",
       "locations": "",
       "steps": "",
-      "tips": ""
+      "tips": "",
+      "status": "Syndicated Org drug",
+      "notice": "LSD is a Syndicated Org drug.\nWhat needs to be given to the Syndicates will be added here once it has been confirmed."
     }
   },
   "heistGuides": [],
