@@ -102,14 +102,15 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
       if(!preview&&zone.detail)shape.bindPopup(`<p class="eyebrow">Warning</p><strong class="map-popup-title">⚠ ${esc(zone.title)}</strong><p class="map-popup-detail">${esc(zone.detail)}</p>`,{className:'map-popup',maxWidth:280});}
   }
   // Gang turf, each in its gang's colour with the gang's name on it. Names hide when the map is zoomed far out.
-  const turfLayer=L.layerGroup().addTo(map),turfShapes=new Map();
+  // Racing crews are not hostile, so their areas have a dashed edge and sit on their own layer, which turns on and off apart from gang turf.
+  const turfLayers={gang:L.layerGroup().addTo(map),racing:L.layerGroup().addTo(map)},turfShapes=new Map(),kindOf=gang=>gang.kind==='racing'?'racing':'gang';
   for(const area of turf){
-    const {gang}=area,ink=inkFor(gang.color),edge=/^#[0-9a-f]{6}$/i.test(gang.outline||'')?gang.outline:gang.color;
-    const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:edge,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
+    const {gang}=area,racing=kindOf(gang)==='racing',turfLayer=turfLayers[kindOf(gang)],ink=inkFor(gang.color),edge=/^#[0-9a-f]{6}$/i.test(gang.outline||'')?gang.outline:gang.color;
+    const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:edge,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,dashArray:racing?'9 6':null,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
     const spot=ll(labelSpot(area.points));shape.labelSpot=spot;
     L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-gang-label',html:`<span style="background:${gang.color};color:${ink}${edge!==gang.color?';border-color:'+edge:''}">${esc(gang.name)}</span>`,iconSize:null})}).addTo(turfLayer);
-    if(!onPick&&!preview)shape.bindPopup(`<p class="eyebrow">Gang turf</p><strong class="map-popup-title">${esc(gang.name)}</strong>${gang.note?`<p class="map-popup-detail">${esc(gang.note)}</p>`:''}<p class="map-popup-detail">This area belongs to ${esc(gang.name)}.</p>`,{className:'map-popup',maxWidth:280});
-    if(!turfShapes.has(gang.id))turfShapes.set(gang.id,[]);
+    if(!onPick&&!preview)shape.bindPopup(`<p class="eyebrow">${racing?'Racing crew':'Gang turf'}</p><strong class="map-popup-title">${esc(gang.name)}</strong>${gang.note?`<p class="map-popup-detail">${esc(gang.note)}</p>`:''}<p class="map-popup-detail">${racing?`This area belongs to ${esc(gang.name)}, a racing crew. They are not hostile.`:`This area belongs to ${esc(gang.name)}.`}</p>`,{className:'map-popup',maxWidth:280});
+    if(!turfShapes.has(gang.id))turfShapes.set(gang.id,Object.assign([],{kind:kindOf(gang)}));
     turfShapes.get(gang.id).push(shape);
   }
   const far=()=>el.classList.toggle('map-far',map.getZoom()<2.5);
@@ -158,10 +159,10 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     showPostal(code,at){ring?.remove();ring=L.layerGroup([L.circle(ll(at),{radius:54,className:'map-postal-ring',interactive:false}),L.tooltip({permanent:true,direction:'top',className:'map-label map-postal-label',offset:[0,-40]}).setLatLng(ll(at)).setContent('Postal '+esc(code))]).addTo(map);map.flyTo(ll(at),Math.max(map.getZoom(),4.5),{animate:!reduceMotion(),duration:.8});},
     // Shows only the places that pass the test.
     filter(show){for(const place of places){const marker=markers.get(place.id);if(show(place))marker.addTo(map);else marker.remove();}},
-    // Shows or hides every gang area.
-    showTurf(show){if(show)turfLayer.addTo(map);else turfLayer.remove();},
+    // Shows or hides every gang area, or with kind 'racing' every racing crew area.
+    showTurf(show,kind='gang'){const layer=turfLayers[kind];if(!layer)return;if(show)layer.addTo(map);else layer.remove();},
     // Fits a gang's areas on screen and opens the details of the first.
-    focusGang(id){const shapes=turfShapes.get(id);if(!shapes)return false;turfLayer.addTo(map);const area=shapes.reduce((b,s)=>b.extend(s.getBounds()),L.latLngBounds(shapes[0].getBounds()));map.flyToBounds(area,{padding:[40,40],maxZoom:4.5,animate:!reduceMotion(),duration:.8});if(shapes[0].getPopup())setTimeout(()=>shapes[0].openPopup(shapes[0].labelSpot),reduceMotion()?0:820);return true;},
+    focusGang(id){const shapes=turfShapes.get(id);if(!shapes)return false;turfLayers[shapes.kind].addTo(map);const area=shapes.reduce((b,s)=>b.extend(s.getBounds()),L.latLngBounds(shapes[0].getBounds()));map.flyToBounds(area,{padding:[40,40],maxZoom:4.5,animate:!reduceMotion(),duration:.8});if(shapes[0].getPopup())setTimeout(()=>shapes[0].openPopup(shapes[0].labelSpot),reduceMotion()?0:820);return true;},
     resize(){map.invalidateSize();}};
 }
 
