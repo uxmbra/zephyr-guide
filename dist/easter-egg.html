@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#120d1f"><meta name="color-scheme" content="dark light">
   <!-- The same theme as the guide: the visitor's pick, read the same way index.html reads it. -->
-  <script>try{var t=localStorage.getItem('zephyr-theme');if(t==='system')t=matchMedia('(prefers-color-scheme:light)').matches?'light':'zephyr';if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script>try{var d=document.documentElement,t=localStorage.getItem('zephyr-theme');if(t==='system')t=matchMedia('(prefers-color-scheme:light)').matches?'light':'zephyr';if(t)d.dataset.theme=t;if(t==='custom'){var c=JSON.parse(localStorage.getItem('zephyr-custom-theme'));for(var k in c.tokens)d.style.setProperty('--'+k,c.tokens[k]);d.style.colorScheme=c.scheme;}}catch(e){}</script>
   <title>You found it — Zephyr RP</title>
   <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="theme.css">

@@ -10,21 +10,77 @@ const RECIPE_PRICE_CATEGORY={weapons:'guns',ammo:'ammo',substances:'drugs'};
 // Chapters of every written guide (substances, gathering and heists), in display order.
 export const GUIDE_SECTIONS={overview:'Overview',requirements:'Before you start',locations:'Locations',steps:'Step-by-step guide',tips:'Tips & notes'};
 export const GUIDE_TEXT_FIELDS=Object.keys(GUIDE_SECTIONS);
-// Looks a visitor can pick. Each has a block of colours in theme.css; `color` is its sidebar colour, which the browser paints around the page.
+// Looks a visitor can pick, in the order the picker shows them, under the headings in THEME_GROUPS. Each has a block of colours
+// in theme.css; `color` is its sidebar colour, which the browser paints around the page.
+export const THEME_GROUPS={guide:'Guide looks',palettes:'Popular palettes',fun:'Just for fun'};
 export const THEMES=[
- {id:'zephyr',name:'Zephyr',note:'The city’s own colours: deep purple and violet.',scheme:'dark',color:'#120d1f'},
- {id:'slate',name:'Slate',note:'The guide’s earlier look: deep slate and teal.',scheme:'dark',color:'#0f1519'},
- {id:'light',name:'Light',note:'Clean and bright for daytime.',scheme:'light',color:'#ffffff'},
- {id:'midnight',name:'Midnight',note:'Pure black for OLED screens.',scheme:'dark',color:'#060809'},
- {id:'nord',name:'Nord',note:'Cool arctic blues.',scheme:'dark',color:'#292e39'},
- {id:'dracula',name:'Dracula',note:'Purple on charcoal.',scheme:'dark',color:'#21222c'},
- {id:'solarized-dark',name:'Solarized Dark',note:'Low-glare teal on deep blue.',scheme:'dark',color:'#00232d'},
- {id:'solarized-light',name:'Solarized Light',note:'Warm paper tones.',scheme:'light',color:'#f4ecd7'},
- {id:'contrast',name:'High contrast',note:'Black, white and bold colours.',scheme:'dark',color:'#000000'},
+ {id:'zephyr',group:'guide',name:'Zephyr',note:'The city’s own colours: deep purple and violet.',scheme:'dark',color:'#120d1f'},
+ {id:'slate',group:'guide',name:'Slate',note:'The guide’s earlier look: deep slate and teal.',scheme:'dark',color:'#0f1519'},
+ {id:'light',group:'guide',name:'Light',note:'Clean and bright for daytime.',scheme:'light',color:'#ffffff'},
+ {id:'midnight',group:'guide',name:'Midnight',note:'Pure black for OLED screens.',scheme:'dark',color:'#060809'},
+ {id:'sepia',group:'guide',name:'Sepia',note:'Soft brown on paper, easy on tired eyes.',scheme:'light',color:'#eadcc0'},
+ {id:'contrast',group:'guide',name:'High contrast',note:'Black, white and bold colours.',scheme:'dark',color:'#000000'},
+ {id:'nord',group:'palettes',name:'Nord',note:'Cool arctic blues.',scheme:'dark',color:'#292e39'},
+ {id:'dracula',group:'palettes',name:'Dracula',note:'Purple on charcoal.',scheme:'dark',color:'#21222c'},
+ {id:'catppuccin',group:'palettes',name:'Catppuccin',note:'Soft pastels on a dark base.',scheme:'dark',color:'#181825'},
+ {id:'catppuccin-latte',group:'palettes',name:'Catppuccin Latte',note:'The same pastels, light and milky.',scheme:'light',color:'#e6e9ef'},
+ {id:'tokyo-night',group:'palettes',name:'Tokyo Night',note:'City-light blues after dark.',scheme:'dark',color:'#16161e'},
+ {id:'one-dark',group:'palettes',name:'One Dark',note:'The classic code editor look.',scheme:'dark',color:'#21252b'},
+ {id:'gruvbox',group:'palettes',name:'Gruvbox',note:'Warm retro browns and yellows.',scheme:'dark',color:'#1d2021'},
+ {id:'monokai',group:'palettes',name:'Monokai',note:'Lime and orange on olive black.',scheme:'dark',color:'#1e1f1c'},
+ {id:'rose-pine',group:'palettes',name:'Rosé Pine',note:'Muted rose and gold.',scheme:'dark',color:'#16141f'},
+ {id:'solarized-dark',group:'palettes',name:'Solarized Dark',note:'Low-glare teal on deep blue.',scheme:'dark',color:'#00232d'},
+ {id:'solarized-light',group:'palettes',name:'Solarized Light',note:'Warm paper tones.',scheme:'light',color:'#f4ecd7'},
+ {id:'night-drive',group:'fun',name:'Night Drive',note:'Neon pink and cyan. Sunglasses at night recommended.',scheme:'dark',color:'#150826'},
+ {id:'mainframe',group:'fun',name:'Mainframe',note:'Green on black, in a terminal font. You’re in.',scheme:'dark',color:'#010702'},
+ {id:'dirty-money',group:'fun',name:'Dirty Money',note:'Greenbacks and gold. Fresh from the wash.',scheme:'dark',color:'#08140c'},
+ {id:'bubblegum',group:'fun',name:'Bubblegum',note:'Pink. Extremely pink.',scheme:'light',color:'#ffd6ea'},
+ {id:'crayon',group:'fun',name:'Crayon',note:'Comic Sans and crayons, for very serious crafting.',scheme:'light',color:'#fff3c4'},
+ {id:'candy-cane',group:'fun',name:'Candy Cane',note:'Red, white and holly green. Festive.',scheme:'light',color:'#ffffff'},
 ];
 export const SYSTEM_THEME='system';
+// The visitor's own theme, made in the picker from five colours and saved on their device only.
+export const CUSTOM_THEME='custom';
 // Turns a saved choice into a theme id: `system` follows the device, and anything unknown is the default look.
-export function resolveTheme(choice,prefersLight=false){if(choice===SYSTEM_THEME)return prefersLight?'light':'zephyr';return THEMES.some(t=>t.id===choice)?choice:THEMES[0].id;}
+export function resolveTheme(choice,prefersLight=false){if(choice===SYSTEM_THEME)return prefersLight?'light':'zephyr';if(choice===CUSTOM_THEME)return CUSTOM_THEME;return THEMES.some(t=>t.id===choice)?choice:THEMES[0].id;}
+// The colours a visitor picks for their own theme, starting from the Zephyr look. Every other colour is worked out from these.
+export const CUSTOM_PICKS=[{id:'bg',name:'Background'},{id:'panel',name:'Cards'},{id:'text',name:'Text'},{id:'accent',name:'Accent'},{id:'gold',name:'Highlight'}];
+export const CUSTOM_DEFAULTS={bg:'#0e0a17',panel:'#181228',text:'#eee9f8',accent:'#a78bfa',gold:'#f4b860'};
+export const isHexColour=value=>/^#[0-9a-f]{6}$/i.test(value);
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+const toHex=channels=>'#'+channels.map(v=>Math.round(Math.min(255,Math.max(0,v))).toString(16).padStart(2,'0')).join('');
+// A colour part of the way (0 to 1) from `a` to `b`.
+export const mixColour=(a,b,amount)=>{const x=rgb(a),y=rgb(b);return toHex(x.map((v,i)=>v+(y[i]-v)*amount));};
+const luminance=hex=>{const [r,g,b]=rgb(hex).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
+// The WCAG contrast ratio of two colours: 1 (the same) to 21 (black on white). Body text needs 4.5 or more to be easy to read.
+export const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+// How different two colours look (CIE76 delta E): under about 30, two map pins are easy to mix up.
+const lab=hex=>{const [r,g,b]=rgb(hex).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4);const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const x=f((r*.4124+g*.3576+b*.1805)/.95047),y=f(r*.2126+g*.7152+b*.0722),z=f((r*.0193+g*.1192+b*.9505)/1.08883);return [116*y-16,500*(x-y),200*(y-z)];};
+export const colourDifference=(a,b)=>{const x=lab(a),y=lab(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
+// Moves `colour` toward `target` a little at a time until it has `ratio` against every one of `backgrounds`.
+function readable(colour,backgrounds,ratio,target){for(let step=0;step<=50;step++){const c=mixColour(colour,target,step/50);if(backgrounds.every(b=>contrast(c,b)>=ratio))return c;}return target;}
+// Builds a whole theme from the visitor's picks. Whatever they choose, text stays readable: a background too close to mid-grey is
+// darkened or lightened, and text, links and highlights are nudged until they stand out. `adjusted` names the picks that moved.
+export function buildCustomTheme(picks={}){
+ const p={...CUSTOM_DEFAULTS};
+ for(const {id} of CUSTOM_PICKS)if(isHexColour(picks?.[id]))p[id]=picks[id].toLowerCase();
+ const dark=luminance(p.bg)<.18,far=dark?'#ffffff':'#000000',near=dark?'#000000':'#ffffff';
+ const bg=readable(p.bg,[far],9,near),panel=readable(p.panel,[far],9,near);
+ const sidebar=mixColour(bg,panel,.4),panel2=mixColour(panel,far,.025);
+ const raised=dark?mixColour(panel,far,.08):mixColour(panel,near,.6),raised2=mixColour(panel,far,.05);
+ const field=dark?mixColour(bg,near,.35):mixColour(panel,near,.7),media=dark?mixColour(bg,near,.5):mixColour(bg,far,.07);
+ const surfaces=[bg,panel,panel2,raised,raised2,sidebar,field],main=[bg,panel,panel2,sidebar];
+ const text=readable(p.text,surfaces,7,far);
+ const muted=readable(mixColour(text,panel,.3),main,4.5,text),faint=readable(mixColour(text,panel,.5),main,3.2,text);
+ const accent=readable(p.accent,[bg,panel,panel2],4.5,far),accentStrong=readable(mixColour(accent,far,.3),[bg,panel],4.5,far);
+ const ink=readable(mixColour(accent,near,.85),[accent,accentStrong],7,near);
+ const gold=readable(p.gold,[bg,panel,panel2],4.5,far);
+ // Warnings and the substance pins on the map use `danger`: red, unless the accent or highlight is already red, then orange or pink.
+ const apart=c=>Math.min(colourDifference(c,accent),colourDifference(c,gold)),dangers=(dark?['#ff9b8f','#ffb057','#ff8fd8']:['#b3261e','#a34a00','#a3177a']).map(c=>readable(c,[bg,panel],4.5,far));
+ const danger=apart(dangers[0])>=30?dangers[0]:dangers.reduce((best,c)=>apart(c)>apart(best)?c:best);
+ const tokens={bg,'bg-glow':mixColour(bg,accent,.22),sidebar,panel,'panel-2':panel2,raised,'raised-2':raised2,field,media,line:mixColour(panel,text,.12),'line-strong':mixColour(panel,text,.22),text,muted,faint,accent,'accent-strong':accentStrong,ink,gold,danger,shade:dark?'#000000':mixColour(text,bg,.2)};
+ return {picks:p,scheme:dark?'dark':'light',tokens,adjusted:CUSTOM_PICKS.filter(({id})=>tokens[id]!==p[id]).map(({id})=>id)};
+}
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt=n=>n.toLocaleString('en-AU');
 // Pages that are built from the data rather than listed as a category in guide.json.
