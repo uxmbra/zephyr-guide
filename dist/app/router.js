@@ -90,6 +90,7 @@ function renderPage(){
   if(navigationFocused)$('#navigation [aria-current="page"]')?.focus({preventScroll:true});
   const c=guide.categories.find(c=>c.id===S.category);
   for(const draw of choosers)draw();
+  $('#main').dataset.page=S.category;
   $('#page-title').textContent=S.category==='home'?'Everything you need to craft in Zephyr':c?c.name:EXTRA_PAGES[S.category];
   $('#breadcrumb').textContent=c?'CRAFTING':S.category.toUpperCase();
   $('#page-description').textContent=S.category==='home'?'Pick what you want to make and the guide tells you what you need, how long it takes and where to craft it, with a map and a photo of the bench.':S.category==='gathering'?'Know where to find raw materials, what to bring and what you’ll get.':S.category==='smelting'?'Start with the ore you have. See your yield, fuel requirements and leftovers.':S.category==='materials'?'Look up any material: how to get it and every recipe that uses it.':S.category==='prices'?'What players pay each other for materials, guns, ammo, BP’s and drugs, in clean or dirty money.':S.category==='plan'?'Everything you have queued up, combined into one materials list.':S.category==='map'?'Every spot in the guide on the postal map. Tap a pin for details, or find any postal.':c?'Choose a recipe, prepare your materials, find your bench.':'Know where to go. Find the bench when you get there.';
