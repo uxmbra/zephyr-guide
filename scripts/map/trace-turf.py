@@ -9,6 +9,7 @@ The gang tablet uses the same map as the guide, so the screenshot is matched aga
 
   --postal    a postal inside or near the turf, so the match only searches that part of the map (from dist/map/postals.json)
   --outline   the colour of the turf's outline line in the screenshot. Pick it with any colour picker.
+  --faint     for turf with a pale, see-through edge: traces the tinted area instead of the line.
 
 It prints the "points" list to paste into a gangTurf entry, and writes <screenshot>-traced.png beside the screenshot with the
 traced shape drawn in magenta. Check that picture before using the points.
@@ -58,20 +59,22 @@ def locate(shot, area, origin):
     return best[1]
 
 
-def outline_shape(shot, colour):
-    """The outer edge of the largest line drawn in the outline colour, as a list of screenshot pixels."""
+def outline_shape(shot, colour, faint=False):
+    """The outer edge of the largest shape drawn in the outline colour, as a list of screenshot pixels. With faint, pale
+    tints of that colour count too, for turf drawn with a see-through fill and a pale edge."""
     rgb = np.uint8([[[int(colour[i:i + 2], 16) for i in (5, 3, 1)]]])
     hue = int(cv2.cvtColor(rgb, cv2.COLOR_BGR2HSV)[0, 0, 0])
     hsv = cv2.cvtColor(shot, cv2.COLOR_BGR2HSV).astype(int)
     diff = np.minimum(abs(hsv[..., 0] - hue), 180 - abs(hsv[..., 0] - hue))
-    line = ((diff <= 7) & (hsv[..., 1] > 140) & (hsv[..., 2] > 120)).astype(np.uint8)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(line)
-    if count < 2:
-        sys.exit('No line of that colour was found. Check the --outline colour.')
-    biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    ring = cv2.morphologyEx((labels == biggest).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    line = ((diff <= (12 if faint else 7)) & (hsv[..., 1] > (30 if faint else 140)) & (hsv[..., 2] > 120)).astype(np.uint8)
+    # A tint is broken up by the roads and labels under it, so its gaps are closed more firmly than a line's.
+    size = 21 if faint else 5
+    ring = cv2.morphologyEx(line, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
     contours, _ = cv2.findContours(ring, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    return cv2.approxPolyDP(max(contours, key=cv2.contourArea), 1.5, True)[:, 0, :].astype(float)
+    if not contours:
+        sys.exit('No line of that colour was found. Check the --outline colour.')
+    # The turf is the shape that encloses the most ground; the name tag inside it is smaller.
+    return cv2.approxPolyDP(max(contours, key=cv2.contourArea), 3 if faint else 1.5, True)[:, 0, :].astype(float)
 
 
 def main():
@@ -79,6 +82,7 @@ def main():
     parser.add_argument('screenshot')
     parser.add_argument('--postal', required=True)
     parser.add_argument('--outline', required=True, help='for example "#e07f1b"')
+    parser.add_argument('--faint', action='store_true', help='the turf has a pale edge: trace its tinted area instead')
     args = parser.parse_args()
     postals = json.load(open(os.path.join(DIST, 'map', 'postals.json')))
     if args.postal not in postals:
@@ -88,7 +92,7 @@ def main():
         sys.exit('Could not open the screenshot.')
     area, origin = map_window(*postals[args.postal])
     M = locate(shot, area, origin)
-    shape = outline_shape(shot, args.outline.lower())
+    shape = outline_shape(shot, args.outline.lower(), args.faint)
     points = [[int(round(x)), int(round(y))] for x, y in np.c_[shape, np.ones(len(shape))] @ M.T]
     check = shot.copy()
     cv2.polylines(check, [shape.astype(np.int32)], True, (255, 0, 255), 2)
