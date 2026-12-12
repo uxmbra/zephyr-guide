@@ -4,7 +4,9 @@ import {esc,fmt,EXTRA_PAGES,pinDetails,SECTION_NOTES,homeSections,shownCategorie
 import {$,guide,recipes,S} from './state.js';
 import {categoryLabels,guideCategories,categoryCount,categoryDetail,sectionIcon} from './menu.js';
 import {renderHomeNews,openChangelog} from './changelog.js';
-// The part of the city map that map/island.webp shows, in map pixels (left, top, right, bottom). The picture is the postal map
+import {clearRecent} from './pins.js';
+import {render} from './router.js';
+// The part of the city map that city-outline.webp shows, in map pixels (left, top, right, bottom). The picture is the postal map
 // cut down to the coastline and roads; if it is ever remade, keep this in step so the pins land in the right places.
 const ISLAND=[2400,400,9100,10100];
 // Search suggestions under the search box. Only those that find something are shown, so a renamed recipe drops out by itself.
@@ -28,21 +30,26 @@ export function renderHome(){
   const tries=TRY.filter(q=>searchGuide(q,guide,recipes).length);
   // The map picture carries a dot for every place the City map shows.
   const [left,top,right,bottom]=ISLAND,places=mapPlaces(guide);
-  const dots=places.filter(p=>p.pin[0]>=left&&p.pin[0]<=right&&p.pin[1]>=top&&p.pin[1]<=bottom).map(p=>`<i class="${p.group==='crafting'?'':'other'}" style="left:${((p.pin[0]-left)/(right-left)*100).toFixed(2)}%;top:${((p.pin[1]-top)/(bottom-top)*100).toFixed(2)}%"></i>`).join('');
+  // Each dot names its place on hover and opens it on the City map. They are left out of the tab order: the City map
+  // link beside them reaches the same places for keyboards and screen readers, without 26 stops on the way down the page.
+  const dots=places.filter(p=>p.pin[0]>=left&&p.pin[0]<=right&&p.pin[1]>=top&&p.pin[1]<=bottom).map(p=>`<a class="${p.group==='crafting'?'':'other'}" href="#map/${esc(p.id)}" tabindex="-1" data-name="${esc(p.title)}" style="left:${((p.pin[0]-left)/(right-left)*100).toFixed(2)}%;top:${((p.pin[1]-top)/(bottom-top)*100).toFixed(2)}%"></a>`).join('');
+  const link=page=>`<li><a class="item-link" href="${esc(page.hash)}">${esc(page.label)} <small>${esc(page.detail)}</small></a></li>`;
   const pinned=S.pins.map(hash=>pinDetails(hash,guide,recipes)).filter(Boolean);
-  const resume=pinned.length||S.plan.length?`<section class="home-resume" aria-labelledby="home-resume-title"><h2 class="eyebrow" id="home-resume-title">PICK UP WHERE YOU LEFT OFF</h2><ul class="item-links">${S.plan.length?`<li><a class="item-link" href="#plan">Your plan <small>${S.plan.length} ${S.plan.length===1?'recipe':'recipes'}</small></a></li>`:''}${pinned.map(pin=>`<li><a class="item-link" href="${esc(pin.hash)}">${esc(pin.label)} <small>${esc(pin.detail)}</small></a></li>`).join('')}</ul></section>`:'';
+  const recent=S.recent.filter(hash=>!S.pins.includes(hash)).map(hash=>pinDetails(hash,guide,recipes)).filter(Boolean).slice(0,4);
+  const kept=S.plan.length||pinned.length?`<ul class="item-links">${S.plan.length?`<li><a class="item-link" href="#plan">Your plan <small>${S.plan.length} ${S.plan.length===1?'recipe':'recipes'}</small></a></li>`:''}${pinned.map(link).join('')}</ul>`:'';
+  const resume=kept||recent.length?`<section class="home-resume" aria-labelledby="home-resume-title"><h2 class="eyebrow" id="home-resume-title">PICK UP WHERE YOU LEFT OFF</h2>${kept}${recent.length?`<div class="home-recent"><h3 id="home-recent-title">Recently viewed</h3><ul class="item-links" aria-labelledby="home-recent-title">${recent.map(link).join('')}</ul><button type="button" class="quiet" data-home="clear-recent">Clear</button></div>`:''}</section>`:'';
   const planNote=S.plan.length?`${S.plan.length} ${S.plan.length===1?'recipe':'recipes'} queued`:'Combine several recipes';
   $('#content').innerHTML=`<div class="home">
 <section class="home-hero" aria-labelledby="home-title">
  <div class="home-hero-text">
   <p class="eyebrow">YOUR CITY COMPANION</p>
   <h1 id="home-title">Everything you need to craft in Zephyr</h1>
-  <p class="home-lead">Pick what you want to make and the guide tells you what you need, how long it takes and where to craft it, with a map and a photo of the bench.</p>
+  <p class="home-lead"><span class="home-lead-long">Pick what you want to make and the guide tells you what you need, how long it takes and where to craft it, with a map and a photo of the bench.</span><span class="home-lead-short">What you need, how long it takes and where to craft it.</span></p>
   <button type="button" class="home-search" data-home="search">${SEARCH_ICON}<span>Search recipes, materials, guides or a postcode</span><kbd aria-hidden="true">/</kbd></button>
   ${tries.length?`<div class="home-try"><span>Try</span>${tries.map(q=>`<button type="button" data-try="${esc(q)}" aria-label="Search for ${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
   <ul class="home-stats">${stats.map(([n,name])=>`<li><strong>${fmt(n)}</strong><span>${name}</span></li>`).join('')}</ul>
  </div>
- <a class="home-art" href="#map" aria-label="Open the city map, ${places.length} places"><span class="home-island" aria-hidden="true"></span><span class="home-dots" aria-hidden="true">${dots}</span><span class="home-art-label">${icon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14')}<span>City map <small>${places.length} places</small></span></span></a>
+ <div class="home-art"><span class="home-island" aria-hidden="true"></span><span class="home-dots" aria-hidden="true">${dots}</span><a class="home-art-label" href="#map">${icon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14')}<span>City map <small>${places.length} places</small></span></a></div>
 </section>
 ${resume}
 <section class="home-sections" aria-labelledby="home-sections-title"><div class="home-heading"><p class="eyebrow">EXPLORE THE GUIDE</p><h2 id="home-sections-title">Where do you want to go?</h2></div>
@@ -63,7 +70,7 @@ ${groups.length?group(groups[0]):''}${groups.length>1?`<div class="home-split">$
 </div>
 </div>`;
   const search=$('#search-input');
-  const actions={search:()=>{search.scrollIntoView({block:'center'});search.focus();},news:openChangelog,theme:()=>$('#theme-dialog').showModal(),feedback:()=>$('#feedback-dialog').showModal()};
+  const actions={search:()=>{search.scrollIntoView({block:'center'});search.focus();},news:openChangelog,theme:()=>$('#theme-dialog').showModal(),feedback:()=>$('#feedback-dialog').showModal(),'clear-recent':()=>{clearRecent();render();($('.home-resume a')||$('.home-search'))?.focus({preventScroll:true});}};
   $('#content').onclick=e=>{
     if(S.category!=='home')return;
     const button=e.target.closest('[data-home]');if(button)return actions[button.dataset.home]();

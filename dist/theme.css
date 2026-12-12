@@ -617,6 +617,7 @@ main[data-page=home] .page-heading{display:none}
 .home-hero>*{position:relative}
 .home-hero h1{margin:0 0 14px;max-width:16ch;font-size:clamp(2.1rem,3.6vw,3.2rem)}
 .home .home-lead{max-width:56ch;font-size:1.02rem}
+.home-lead-short{display:none}
 .home-search{justify-content:flex-start;width:100%;max-width:560px;min-height:56px;margin-top:26px;padding:0 14px 0 18px;border-color:var(--line-strong);border-radius:14px;background:var(--field);color:var(--faint);font-size:.98rem;font-weight:500;text-align:left;box-shadow:0 1px 0 var(--gloss) inset,0 14px 34px -18px var(--accent-glow)}
 .home-search:hover{border-color:var(--accent-line);background:var(--field);color:var(--muted)}
 .home-search svg{flex:0 0 20px;width:20px;height:20px;color:var(--accent)}
@@ -631,30 +632,48 @@ main[data-page=home] .page-heading{display:none}
 .home-stats li:first-child{padding-left:0;border-left:0}
 .home-stats strong{display:block;font-size:1.65rem;font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .home-stats span{display:block;margin-top:2px;color:var(--muted);font-size:.8rem}
-.home-art{display:block;justify-self:end;width:100%;max-width:330px;color:var(--text);text-decoration:none;border-radius:var(--radius)}
-.home-island{position:relative;display:block;aspect-ratio:560/811;background:linear-gradient(160deg,var(--accent-strong),var(--accent) 60%,var(--accent-deep));-webkit-mask:url(map/island.webp) center/contain no-repeat;mask:url(map/island.webp) center/contain no-repeat;transition:filter .2s}
+.home-art{display:block;justify-self:end;width:100%;max-width:330px}
+.home-island{position:relative;display:block;aspect-ratio:560/811;background:linear-gradient(160deg,var(--accent-strong),var(--accent) 60%,var(--accent-deep));-webkit-mask:url(city-outline.webp) center/contain no-repeat;mask:url(city-outline.webp) center/contain no-repeat;transition:filter .2s}
 /* The dots sit in their own box over the island, so the mask does not fade them with the land. */
 .home-art{position:relative}
 .home-dots{position:absolute;inset:0}
-.home-dots i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--gold-pulse)}
-.home-dots i.other{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--accent-bright);box-shadow:none}
-.home-art-label{position:absolute;left:0;bottom:6%;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);font-size:.85rem;font-weight:700;box-shadow:var(--shadow)}
+.home-dots a{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--gold-pulse);transition:transform .15s}
+.home-dots a.other{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--accent-bright);box-shadow:none}
+/* A larger invisible target than the dot, and the place's name in a bubble above it on hover. */
+.home-dots a::before{content:'';position:absolute;inset:-8px;border-radius:50%}
+.home-dots a::after{content:attr(data-name);position:absolute;bottom:calc(100% + 10px);left:50%;z-index:2;padding:5px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--text);font-size:.75rem;font-weight:600;white-space:nowrap;box-shadow:var(--shadow);transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .15s}
+.home-dots a:hover{z-index:2;box-shadow:0 0 0 6px var(--gold-pulse)}
+.home-dots a.other:hover{box-shadow:0 0 0 5px var(--accent-glow)}
+.home-dots a:hover::after{opacity:1}
+.home-art-label{position:absolute;left:0;bottom:6%;display:flex;color:var(--text);text-decoration:none;align-items:center;gap:10px;padding:9px 14px 9px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);font-size:.85rem;font-weight:700;box-shadow:var(--shadow)}
 .home-art-label svg{width:18px;height:18px;color:var(--accent)}
 .home-art-label small{margin-left:4px;color:var(--muted);font-weight:500}
 .home-art-label::after{content:'→';color:var(--accent)}
-.home-art:hover .home-island{filter:brightness(1.15)}
-.home-art:hover .home-art-label{border-color:var(--accent-line)}
+.home-art-label:hover{border-color:var(--accent-line)}
 
 .home-resume{margin-top:-14px}
 .home-resume .eyebrow{margin:0 0 12px;font-size:.68rem;letter-spacing:.16em}
+.home-recent{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.home-resume .item-links+.home-recent{margin-top:14px}
+.home .home-recent h3{flex:0 0 auto;color:var(--muted);font-size:.82rem;font-weight:600}
+.home-recent .item-links{flex:0 1 auto}
+.home-recent .item-link{background:transparent;border-style:dashed}
+.home-recent .quiet{min-height:32px;padding:5px 10px;font-size:.8rem}
 
 /* Sections: crafting across the full width, then guides and reference side by side. */
 .home-group h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:12px;font-size:.95rem}
 .home-group h3 small{color:var(--muted);font-size:.8rem;font-weight:500}
-.home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.home-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+/* Each grid has a set number of columns for the screen size, so a short last row can be filled: its last tile stretches
+   over the empty slots. The same three rules are repeated below for three and two columns. */
+.home-tiles>:last-child:nth-child(4n+3){grid-column:span 2}
+.home-tiles>:last-child:nth-child(4n+2){grid-column:span 3}
+.home-tiles>:last-child:nth-child(4n+1){grid-column:span 4}
 .home-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 28px;margin-top:28px}
 .home-split .home-tiles{grid-template-columns:1fr}
+.home-split .home-tiles>:last-child:nth-child(n){grid-column:auto}
 .home-split .home-group-reference .home-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-split .home-group-reference .home-tiles>:last-child:nth-child(2n+1){grid-column:span 2}
 .home-tile{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:14px;min-width:0;height:100%;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
 .home-tile .nav-icon{grid-row:1/span 2;flex:none;width:38px;height:38px;border-radius:10px;background:var(--accent-tint);border-color:var(--accent-border);color:var(--accent-strong)}
 .home-tile .nav-icon svg{width:20px;height:20px}
@@ -714,9 +733,16 @@ main[data-page=home] .page-heading{display:none}
   .home-stats li,.home-stats li:first-child{padding:0 0 0 12px;border-left:2px solid var(--accent-border)}
   .home-stats strong{font-size:1.4rem}
   .home-split{grid-template-columns:1fr}
-  .home-split .home-tiles,.home-split .home-group-reference .home-tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .home-tiles,.home-split .home-tiles,.home-split .home-group-reference .home-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home .home-tiles>.home-tile:last-child:nth-child(n){grid-column:auto}
+  .home .home-tiles>.home-tile:last-child:nth-child(3n+2){grid-column:span 2}
+  .home .home-tiles>.home-tile:last-child:nth-child(3n+1){grid-column:span 3}
 }
 @media(max-width:1000px){
+  /* The search box sits at the top of every page here, just above the hero, so the hero's own would be a second copy.
+     The suggestions stay and fill in that box. */
+  .home-search{display:none}
+  .home-try{margin-top:20px}
   .home-features,.home-extras{grid-template-columns:1fr}
   .home-bottom{grid-template-columns:1fr}
 }
@@ -727,19 +753,25 @@ main[data-page=home] .page-heading{display:none}
   .home-hero{display:block;padding:26px 20px 22px;border-radius:18px}
   .home-hero h1{max-width:none;font-size:2rem;padding-right:24px}
   .home .home-lead{font-size:.95rem}
+  .home-lead-long{display:none}
+  .home-lead-short{display:inline}
   .home-art{position:absolute;top:-10px;right:-70px;width:220px;opacity:.28;pointer-events:none}
   .home-art-label{display:none}
   [data-theme=contrast] .home-art{display:none}
-  .home-search{margin-top:20px;min-height:52px;font-size:.92rem}
-  .home-search kbd{display:none}
   .home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
   .home-resume{margin-top:-10px}
   /* Tiles become a compact two-column grid: icon, name and count. */
-  .home-tiles,.home-split .home-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .home-tiles,.home-split .home-tiles,.home-split .home-group-reference .home-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .home .home-tiles>.home-tile:last-child:nth-child(n){grid-column:auto}
+  .home .home-tiles>.home-tile:last-child:nth-child(2n+1){grid-column:span 2}
   .home-tile{grid-template-columns:1fr;grid-template-rows:auto;padding:13px}
   .home-tile .nav-icon{grid-row:auto;width:34px;height:34px;margin-bottom:10px}
   .home-tile-text span{display:none}
   .home-tile small{grid-column:1;margin-top:2px;font-weight:600}
+  /* A tile stretched across the row lies on its side: icon on the left, name and count beside it. */
+  .home .home-tiles>.home-tile:last-child:nth-child(2n+1){grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .home .home-tiles>.home-tile:last-child:nth-child(2n+1) .nav-icon{grid-row:1/span 2;margin:0}
+  .home .home-tiles>.home-tile:last-child:nth-child(2n+1) small{grid-column:2}
   .home-group h3 small{flex-basis:100%}
   .home-how{display:block}
   .home-steps{grid-template-columns:1fr;gap:0}

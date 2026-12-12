@@ -31,11 +31,19 @@ test('the home page map shows the island its dots are placed on',()=>{
  const box=home.match(/const ISLAND=\[([\d,\s]+)\]/)?.[1].replace(/\s/g,''),made=script.match(/^BOX = \(([\d,\s]+)\)/m)?.[1].replace(/\s/g,'');
  assert.ok(box&&made);
  assert.equal(box,made,'ISLAND in dist/app/home.js and BOX in scripts/map/make-island.py must name the same part of the map');
- assert.ok(fs.statSync(new URL('../dist/map/island.webp',import.meta.url)).size<80000,'dist/map/island.webp is missing or too large; run python3 scripts/map/make-island.py');
- assert.match(fs.readFileSync(new URL('../dist/theme.css',import.meta.url),'utf8'),/url\(map\/island\.webp\)/);
+ assert.ok(fs.statSync(new URL('../dist/city-outline.webp',import.meta.url)).size<80000,'dist/city-outline.webp is missing or too large; run python3 scripts/map/make-island.py');
+ assert.match(fs.readFileSync(new URL('../dist/theme.css',import.meta.url),'utf8'),/url\(city-outline\.webp\)/);
 });
 test('the home page hides the usual page heading because its hero has the title',()=>{
  assert.match(fs.readFileSync(new URL('../dist/app/router.js',import.meta.url),'utf8'),/\$\('#main'\)\.dataset\.page=S\.category/);
  assert.match(fs.readFileSync(new URL('../dist/theme.css',import.meta.url),'utf8'),/main\[data-page=home\] \.page-heading\{display:none\}/);
  assert.match(fs.readFileSync(new URL('../dist/app/home.js',import.meta.url),'utf8'),/<h1 id="home-title">/);
+});
+test('recently viewed pages are remembered on the device, newest first, without repeats',()=>{
+ const pins=fs.readFileSync(new URL('../dist/app/pins.js',import.meta.url),'utf8'),app=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ assert.match(pins,/export function noteVisit\(\)/);
+ assert.match(app,/afterRender\.push\([^)]*noteVisit/,'every page drawn is noted');
+ // Only pages a pin could hold are remembered: recipes, written guides and materials.
+ for(const hash of ['#ammo/ammo-9mm','#substances/cocaine','#materials/steel'])assert.ok(pinDetails(hash,guide,recipes),hash);
+ for(const hash of ['#home','#map','#locations','#plan'])assert.equal(pinDetails(hash,guide,recipes),null,hash);
 });

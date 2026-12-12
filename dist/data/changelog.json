@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-12-recently-viewed-and-a-tidier-home-page",
+    "date": "2026-12-12",
+    "title": "Recently viewed and a tidier home page",
+    "notes": [
+      "The home page now lists the last few recipes, guides and materials you opened under Pick up where you left off, so you can jump back in. Clear removes them; they are only kept on your device.",
+      "Hover a dot on the city outline to see what it is, and click it to open that place on the City map.",
+      "On a phone the home page skips the second search box and gets to the sections sooner. Tap a suggestion to fill in the search bar at the top.",
+      "The city outline is saved for offline use on your first visit, and a short last row of section tiles now stretches to fill the gap."
+    ]
+  },
+  {
     "id": "2026-12-12-gang-turf-on-the-map",
     "date": "2026-12-12",
     "title": "Gang turf on the map",

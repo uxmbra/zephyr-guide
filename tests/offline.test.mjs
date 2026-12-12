@@ -52,6 +52,7 @@ test('the first visit saves everything the guide needs to open with no connectio
  for(const file of [...appFiles().filter(f=>f!=='app/editor.js'),'core.js','business.js','theme.css','business.css'])assert.ok(saved.includes(file+'?v=stamp1'),file);
  for(const file of ['guide.json','changelog.json',...guide.categories.map(c=>c.file)])assert.ok(saved.includes('data/'+file),'data/'+file);
  for(const src of referenced)assert.ok(saved.includes(thumbFor(src)),thumbFor(src));
+ assert.ok(saved.includes('city-outline.webp'),'the city outline on the home page');
  // Full-size photos are only saved once they have been looked at.
  assert.equal(saved.some(file=>/^images\/(?!thumbs\/)/.test(file)),false);
  // Nothing it tried to save was missing, so no address in the page or the data is stale.

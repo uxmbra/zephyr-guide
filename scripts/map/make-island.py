@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes dist/map/island.webp, the outline of the city that the home page shows, from the map's own tiles.
+"""Makes dist/city-outline.webp, the outline of the city that the home page shows, from the map's own tiles.
 
 Run it after rebuilding the map (make-map.py), so the home page picture matches:
 
@@ -45,7 +45,7 @@ def main():
     shape = Image.fromarray((alpha * 255).astype('uint8')).resize((WIDTH, height), Image.LANCZOS)
     out = Image.new('RGBA', (WIDTH, height), (255, 255, 255, 255))
     out.putalpha(shape)
-    target = os.path.join(DIST, 'map', 'island.webp')
+    target = os.path.join(DIST, 'city-outline.webp')
     out.save(target, quality=70, alpha_quality=70, method=6)
     print(f'Wrote {os.path.relpath(target)} ({WIDTH} x {height}, {os.path.getsize(target) // 1024} KB)')
 

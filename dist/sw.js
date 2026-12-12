@@ -1,6 +1,6 @@
 // Keeps a copy of the guide on the device so it opens with no connection.
 //
-// What is saved: the page, its styles and scripts, the font and icons, every data file and the small copy of every photo
+// What is saved: the page, its styles and scripts, the font and icons, the home page's city outline, every data file and the small copy of every photo
 // are saved when the guide is first opened. Full-size photos and pieces of the city map are saved as they are viewed.
 //
 // What a visitor gets, by kind of file:
@@ -34,7 +34,8 @@ async function save(){
   if(!page.ok)throw new Error('The guide could not be saved for offline use.');
   const html=await page.clone().text();
   await cache.put(pageKey,page);
-  const files=new Set([...pageFiles(html),'data/changelog.json']);
+  // The city outline is only named in theme.css, which the list from index.html does not look inside.
+  const files=new Set([...pageFiles(html),'data/changelog.json','city-outline.webp']);
   try{
     const response=await fetch('data/guide.json',{cache:'no-cache'});
     if(response.ok){
