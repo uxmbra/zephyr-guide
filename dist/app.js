@@ -15,6 +15,7 @@ import {renderLocations} from './app/locations.js';
 import {renderMaterials} from './app/materials.js';
 import {renderPrices} from './app/prices.js';
 import {renderCityMap} from './app/citymap.js';
+import {renderCallouts} from './app/callouts.js';
 import {renderHome} from './app/home.js';
 import {renderPins,noteVisit} from './app/pins.js';
 import './app/search.js';
@@ -53,7 +54,7 @@ $('#manage').onclick=()=>{if(guide)import('./app/editor.js').then(editor=>{edito
 if(document.modelContext?.registerTool){try{Promise.resolve(document.modelContext.registerTool({name:'configure_crafting_calculator',description:'Select a guide recipe and set its desired output quantity in the visible calculator. Does not add it to a plan or save guide data.',inputSchema:{type:'object',properties:{recipeId:{type:'string'},quantity:{type:'integer',minimum:1,maximum:MAX_QUANTITY}},required:['recipeId','quantity'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input){if(!input||typeof input.recipeId!=='string')throw new Error('Recipe ID is required.');const r=recipes.find(r=>r.id===input.recipeId);if(!r)throw new Error('Recipe not found.');const result=calculate(r,input.quantity);S.selectedId=r.id;S.quantity=input.quantity;S.category=r.categoryId;if(S.category==='business')configureBusiness(r.id,input.quantity);if(S.category==='weapons')S.weaponTier=r.tier;if(S.category==='ammo')S.ammoMethod=r.method;if(S.category==='substances')S.substanceSection=r.substance;S.smeltMode='target';history.replaceState(history.state,'','#'+S.category);render();return {recipe:r.name,...result};}})).catch(()=>{});}catch{}}
 // The page each section opens. A section that is not named here is a list of recipes and opens the crafting page.
 // To add a page: write its file in app/, import its render function above and name it here.
-Object.assign(pages,{home:renderHome,locations:renderLocations,map:renderCityMap,materials:renderMaterials,prices:renderPrices,plan:renderPlanPage,business:renderBusinessPage,substances:renderSubstanceGuide,'heist-guides':renderHeistGuide,gathering:renderGathering,crafting:renderCrafting});
+Object.assign(pages,{home:renderHome,locations:renderLocations,map:renderCityMap,callouts:renderCallouts,materials:renderMaterials,prices:renderPrices,plan:renderPlanPage,business:renderBusinessPage,substances:renderSubstanceGuide,'heist-guides':renderHeistGuide,gathering:renderGathering,crafting:renderCrafting});
 // Drawn above every page, each showing itself only in its own section; then what is refreshed after every redraw.
 choosers.push(renderWeaponTiers,renderAmmoMethods,renderSubstanceSections,renderGatheringMethods);
 afterRender.push(updatePlanCount,renderPins,noteVisit);

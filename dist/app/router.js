@@ -41,6 +41,7 @@ export function route(scroll=false){
   S.category=r.category;
   if(S.category==='materials')S.materialId=r.material;
   if(S.category==='prices'){S.priceKey=r.price;if(r.money)S.priceMoney=r.money;}
+  if(S.category==='callouts')S.calloutSub=r.postal?'postal-'+r.postal:r.callout||'';
   if(S.category==='map')S.mapSub=r.postal?'postal-'+r.postal:r.gang?'gang-'+r.gang:r.place||'';
   if(r.tier)S.weaponTier=r.tier;if(r.method)S.ammoMethod=r.method;if(r.substance)S.substanceSection=r.substance;if(r.gathering)S.gatheringMethod=r.gathering;if(r.heistGuide)S.heistGuideId=r.heistGuide;
   if(r.recipeId&&r.recipeId!==S.selectedId){S.selectedId=r.recipeId;S.quantity=recipe().outputQuantity;S.availableAmount=null;}
@@ -66,7 +67,7 @@ function revealRecipe(id){
 }
 // Go to an address, re-rendering if the page is already there.
 export function navigate(hash){if(location.hash===hash)route(true);else{noteLeaving();location.hash=hash;}}
-export function currentHash(){const r=recipe(),sub=S.category==='substances'?S.substanceSection:S.category==='gathering'?S.gatheringMethod:S.category==='heist-guides'?S.heistGuideId:S.category==='materials'?S.materialId:S.category==='prices'?S.priceMoney+(S.priceKey?'/'+S.priceKey:''):S.category==='plan'?(S.sharedPlan?encodePlan(S.sharedPlan):''):S.category==='map'?S.mapSub:r?.categoryId===S.category&&S.category!=='business'?r.id:'';return '#'+S.category+(sub?'/'+sub:'');}
+export function currentHash(){const r=recipe(),sub=S.category==='substances'?S.substanceSection:S.category==='gathering'?S.gatheringMethod:S.category==='heist-guides'?S.heistGuideId:S.category==='materials'?S.materialId:S.category==='prices'?S.priceMoney+(S.priceKey?'/'+S.priceKey:''):S.category==='plan'?(S.sharedPlan?encodePlan(S.sharedPlan):''):S.category==='map'?S.mapSub:S.category==='callouts'?S.calloutSub:r?.categoryId===S.category&&S.category!=='business'?r.id:'';return '#'+S.category+(sub?'/'+sub:'');}
 // The pages of the guide by section id, filled in by app.js. A section with no page of its own is a list of recipes and gets the crafting page.
 export const pages={};
 // Also filled in by app.js: the choosers drawn above a page (tier, method, guide), and what is refreshed after any redraw (the plan count, the pins).
@@ -78,11 +79,11 @@ export function render(){
   for(const draw of afterRender)draw();
   // Keep the address in step with what is on screen so any page can be bookmarked or shared.
   // The home page keeps the plain address it was opened with.
-  if(S.category!=='locations'&&S.category!=='map'&&!(S.category==='home'&&!location.hash)&&location.hash!==currentHash())history.replaceState(history.state,'',currentHash());
+  if(S.category!=='locations'&&S.category!=='map'&&S.category!=='callouts'&&!(S.category==='home'&&!location.hash)&&location.hash!==currentHash())history.replaceState(history.state,'',currentHash());
 }
 function renderPage(){
   const navigationFocused=$('#navigation').contains(document.activeElement);
-  $('#navigation').innerHTML=categoryLink('home',EXTRA_PAGES.home,1)+shownCategories(guide).map(c=>categoryLink(c.id,c.name,categoryCount(c.id))).join('')+['locations','map','materials','prices'].map(id=>categoryLink(id,EXTRA_PAGES[id],categoryCount(id))).join('');
+  $('#navigation').innerHTML=categoryLink('home',EXTRA_PAGES.home,1)+shownCategories(guide).map(c=>categoryLink(c.id,c.name,categoryCount(c.id))).join('')+['locations','map','callouts','materials','prices'].map(id=>categoryLink(id,EXTRA_PAGES[id],categoryCount(id))).join('');
   // Choosing the section you are already on takes you back to the top of it.
   $('#navigation').querySelectorAll('a').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();navigate(a.getAttribute('href'));});
   // On narrow screens the menu scrolls sideways, so keep the current page in view.
@@ -93,6 +94,6 @@ function renderPage(){
   $('#main').dataset.page=S.category;
   $('#page-title').textContent=S.category==='home'?'Everything you need to craft in Zephyr':c?c.name:EXTRA_PAGES[S.category];
   $('#breadcrumb').textContent=c?'CRAFTING':S.category.toUpperCase();
-  $('#page-description').textContent=S.category==='home'?'Pick what you want to make and the guide tells you what you need, how long it takes and where to craft it, with a map and a photo of the bench.':S.category==='gathering'?'Know where to find raw materials, what to bring and what you’ll get.':S.category==='smelting'?'Start with the ore you have. See your yield, fuel requirements and leftovers.':S.category==='materials'?'Look up any material: how to get it and every recipe that uses it.':S.category==='prices'?'What players pay each other for materials, guns, ammo, BP’s and drugs, in clean or dirty money.':S.category==='plan'?'Everything you have queued up, combined into one materials list.':S.category==='map'?'Every spot in the guide on the postal map. Tap a pin for details, or find any postal.':c?'Choose a recipe, prepare your materials, find your bench.':'Know where to go. Find the bench when you get there.';
+  $('#page-description').textContent=S.category==='home'?'Pick what you want to make and the guide tells you what you need, how long it takes and where to craft it, with a map and a photo of the bench.':S.category==='gathering'?'Know where to find raw materials, what to bring and what you’ll get.':S.category==='smelting'?'Start with the ore you have. See your yield, fuel requirements and leftovers.':S.category==='materials'?'Look up any material: how to get it and every recipe that uses it.':S.category==='prices'?'What players pay each other for materials, guns, ammo, BP’s and drugs, in clean or dirty money.':S.category==='plan'?'Everything you have queued up, combined into one materials list.':S.category==='map'?'Every spot in the guide on the postal map. Tap a pin for details, or find any postal.':S.category==='callouts'?'The names everyone uses on comms for each part of the map. Tap an area to see its name, or type a postal to find the callout it is in.':c?'Choose a recipe, prepare your materials, find your bench.':'Know where to go. Find the bench when you get there.';
   (Object.hasOwn(pages,S.category)?pages[S.category]:pages.crafting)();
 }

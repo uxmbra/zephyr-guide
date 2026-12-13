@@ -30,6 +30,8 @@ export const S={
   priceKey:undefined,priceMoney:'clean',
   // What the City map is showing: a place's id, postal-<number>, or nothing for the whole city.
   mapSub:'',
+  // What the Callouts map is showing: a callout's id, postal-<number>, or nothing for every callout.
+  calloutSub:'',
   // The address of a materials-list link just followed, see revealRecipe in router.js.
   revealHash:null,
   // Pages kept at the top of the menu.

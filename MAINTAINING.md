@@ -41,7 +41,7 @@ Inside `dist/app/`:
 | `media.js` | Photos, the enlarged photo, and the small live maps inside pages. |
 | `menu.js` | Section labels, icons and counts, as the menu and home page show them. |
 | `router.js` | Reads the address, picks the page, draws the menu, and remembers scroll places for Back, Forward and refresh. |
-| `home.js`, `crafting.js`, `guides.js`, `locations.js`, `materials.js`, `prices.js`, `citymap.js`, `plan.js` | One page each. `crafting.js` is every recipe section, with the tier and method choosers, the calculator and the smelter's "What I have". `guides.js` is the substance, gathering and heist guides. |
+| `home.js`, `crafting.js`, `guides.js`, `locations.js`, `materials.js`, `prices.js`, `citymap.js`, `callouts.js`, `plan.js` | One page each. `crafting.js` is every recipe section, with the tier and method choosers, the calculator and the smelter's "What I have". `guides.js` is the substance, gathering and heist guides. |
 | `search.js`, `pins.js`, `themes.js`, `changelog.js`, `offline.js` | The search box, pins, the theme picker, What's new, and the "saved on this device" note. |
 | `editor.js` | **Manage guide data**. Loaded only when that button is pressed, so visitors never download it. |
 
@@ -90,6 +90,25 @@ The easiest way to add an area is a screenshot of it from the gang tablet, which
 
 **Rebuilding the map.** Only needed if the map itself changes, such as a newer version of the postal map: unpack `Corey-PostalMap.rar` and run `python3 scripts/map/make-map.py "path/to/Corey-PostalMap"`. It remakes the tiles and `dist/map/postals.json`, and prints a line to paste into `dist/map.js` (see the top of the script). Pins stay where they are. Then run `python3 scripts/map/make-island.py` to remake `dist/city-outline.webp`, the outline of the city on the home page (its dots are worked out from the pins, so they need nothing). Visitors' devices keep map tiles they have seen for good, so also change the `CACHE` name in `dist/sw.js` to have them fetch the new ones. The map comes from Corey's postal map: Virus City's atlas map edited to use OCRP postals, with Cayo Perico postals from LUX CAD. The coke islands are not on the in-game map, so they are added from `scripts/map/islands/`.
 
+## Callouts
+
+The **Callouts** page lists the names players use on comms for parts of the map, such as Big Docks or Coke Fields on Cayo. They have a map of their own: callouts are never drawn on the City map or the small maps in other pages, and the Callouts map shows no pins, gang turf or rob zones. Typing a postal there says which callout it is in (or the nearest one, if it is just outside every area).
+
+Callouts are listed in `callouts` in guide.json:
+
+    {"id": "big-docks", "name": "Big Docks", "region": "Cayo Perico", "points": [[8460, 9105], [8521, 9089], …]}
+
+- `id`: lowercase letters, numbers and dashes, used in the address (`#callouts/big-docks`).
+- `name`: the callout as players say it. Two callouts can share a name (Cayo has two helipads), but then each needs a `note` saying which one it is.
+- `region` (optional): the heading it is listed under, such as `Cayo Perico`. Regions appear in the order guide.json first names them.
+- `aliases` (optional): other names for it, as a list. Search finds a callout by any of them.
+- `note` (optional): one line shown under its name.
+- `points`: the corners of the area in order around its edge, as pins (see [The city map](#the-city-map)). Areas should not overlap; the tests check.
+
+To redraw one, open the guide with `?edit#callouts` and click around the new edge: each click shows the pin to copy into `points`.
+
+The Cayo callouts came from a screenshot with the names written over the island but no outlines. The screenshot was lined up with the map by the island's coastline, and each area is the land closer to its name than to any other name (a name written along something long, like Runway, counts from several spots along it). So the edges between neighbours are rough straight lines; adjust any that players draw differently.
+
 ## Images
 
 Save screenshots as WebP, around 1600 px wide and under 1.5 MB. The tests refuse anything larger, and flag an image that no location, bench or guide points at. Reference images from the JSON as `images/<name>.webp`.
@@ -116,6 +135,7 @@ Every page has its own address, so links can point straight at a recipe, tier, g
 - `#substances/cocaine`, `#gathering/scrap-yard`, `#heist-guides/<guide-id>` — a written guide
 - `#locations/smelter-174` — one entry on the Locations page
 - `#map`, `#map/smelter-174` or `#map/postal-216` — the City map, on a place or ringing a postal
+- `#callouts`, `#callouts/big-docks` or `#callouts/postal-1355` — the Callouts map, on a callout or ringing a postal
 - `#materials/steel` — one material on the Materials page (the item ID)
 - `#plan` — the visitor's own crafting plan
 - `#plan/ammo-9mm.600_weapon-vector.1` — a shared plan: each recipe ID, a dot and the amount, joined by underscores. **Copy plan link** writes these.

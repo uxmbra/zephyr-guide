@@ -84,7 +84,7 @@ export function buildCustomTheme(picks={}){
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const fmt=n=>n.toLocaleString('en-AU');
 // Pages that are built from the data rather than listed as a category in guide.json.
-export const EXTRA_PAGES={home:'Home',locations:'Locations & benches',map:'City map',materials:'Materials',prices:'Player prices',plan:'Crafting plan'};
+export const EXTRA_PAGES={home:'Home',locations:'Locations & benches',map:'City map',callouts:'Callouts',materials:'Materials',prices:'Player prices',plan:'Crafting plan'};
 // One line about each section, shown on its card on the home page. Every category in guide.json needs a line here (the tests check).
 export const SECTION_NOTES={
  ammo:'Every calibre from 9mm to 12 Gauge, for the Mainland and Cayo benches.',
@@ -100,6 +100,7 @@ export const SECTION_NOTES={
  'heist-guides':'Plan the job: what to bring, where to go and which items to craft.',
  locations:'Postcodes, maps and bench photos for every crafting spot.',
  map:'Every spot in the guide on the postal map, and a finder for any postal.',
+ callouts:'The names everyone uses for each part of the map, so a call on comms means the same spot to all.',
  materials:'Look up any material: how to get it and every recipe that uses it.',
  prices:'What players pay each other, in clean or dirty money.',
 };
@@ -110,7 +111,7 @@ export const isShown=(guide,id)=>guide.categories.some(c=>c.id===id&&!c.hidden);
 const HOME_GROUPS=[
  {title:'Crafting',note:'Recipes with a calculator, a bench and a postcode.',ids:['ammo','weapons','attachments','melee','heist','generic','smelting','business']},
  {title:'Guides',note:'Written walkthroughs for activities in the city.',ids:['substances','gathering','heist-guides']},
- {title:'Reference',note:'Look things up fast.',ids:['locations','map','materials','prices']},
+ {title:'Reference',note:'Look things up fast.',ids:['locations','map','callouts','materials','prices']},
 ];
 // The sections on the home page, in groups. A category the groups do not name yet joins Crafting, so nothing is ever left off.
 export function homeSections(guide){
@@ -135,6 +136,8 @@ export function resolveRoute(hash,guide,recipes){
   else if(category==='map'&&/^postal-\d{1,4}$/.test(sub))route.postal=String(Number(sub.slice(7)));
   else if(category==='map'&&mapPlaces(guide).some(p=>p.id===sub))route.place=sub;
   else if(category==='map'&&sub.startsWith('gang-')&&mappedGangs(guide).some(g=>g.id===sub.slice(5)))route.gang=sub.slice(5);
+  else if(category==='callouts'&&/^postal-\d{1,4}$/.test(sub))route.postal=String(Number(sub.slice(7)));
+  else if(category==='callouts'&&calloutAreas(guide).some(c=>c.id===sub))route.callout=sub;
   else if(category==='materials'&&guide.items.some(i=>i.id===sub))route.material=sub;
   else if(category==='prices'){
     // #prices/clean, #prices/dirty/<item>, or #prices/<item> for whichever money it has a price in (clean first).
@@ -197,6 +200,24 @@ export function gangTurf(guide){
 }
 // The gangs that have at least one area on the map, in the order guide.json lists them.
 export function mappedGangs(guide){const ids=new Set(gangTurf(guide).map(t=>t.gang.id));return (guide.gangs||[]).filter(g=>ids.has(g.id));}
+// Callouts: the names players use on comms for parts of the map, each an area with its name on it ({id, name, region, aliases,
+// note, points}). They have a map of their own on the Callouts page and are kept off every other map.
+export function calloutAreas(guide){return (guide.callouts||[]).filter(c=>c&&typeof c.name==='string'&&Array.isArray(c.points)&&c.points.length>=3&&c.points.every(validPin));}
+// The regions callouts are listed under, in the order guide.json first names them. A callout with no region is under "Other".
+export function calloutRegions(guide){const regions=new Map();for(const c of calloutAreas(guide)){const name=c.region||'Other';if(!regions.has(name))regions.set(name,[]);regions.get(name).push(c);}return [...regions].map(([name,callouts])=>({name,callouts}));}
+// Whether a spot on the map is inside an area (points around its edge, in order).
+export function insideArea(points,[x,y]){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [xi,yi]=points[i],[xj,yj]=points[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit;}return hit;}
+// The callout a spot is in (the first one listed, if areas overlap), or the nearest one within `reach` map pixels, or null.
+export function calloutAt(guide,spot,reach=0){
+  const areas=calloutAreas(guide),inside=areas.find(c=>insideArea(c.points,spot));
+  if(inside)return {callout:inside,inside:true};
+  let best=null,far=Infinity;
+  for(const c of areas)for(let i=0,j=c.points.length-1;i<c.points.length;j=i++){
+    const [x0,y0]=c.points[j],[x1,y1]=c.points[i],dx=x1-x0,dy=y1-y0,t=dx||dy?Math.max(0,Math.min(1,((spot[0]-x0)*dx+(spot[1]-y0)*dy)/(dx*dx+dy*dy))):0,d=Math.hypot(spot[0]-x0-t*dx,spot[1]-y0-t*dy);
+    if(d<far){far=d;best=c;}
+  }
+  return best&&far<=reach?{callout:best,inside:false}:null;
+}
 // Local photos have a small copy in images/thumbs/ (always WebP) for the page; the full picture loads when it is enlarged.
 export function thumbFor(src){const match=/^images\/(?!thumbs\/)(.+)\.(?:png|jpe?g|webp|gif)$/i.exec(src||'');return match?'images/thumbs/'+match[1]+'.webp':src;}
 // The changelog is a list of entries, newest first, that the What's new button shows.
@@ -287,7 +308,7 @@ export function typoDistance(a,b,max=2){
   return previous[b.length];
 }
 // Other words people type for the pages that are not sections.
-const PAGE_WORDS={locations:['locations','benches'],map:['map','postal map','postals'],materials:[],prices:['prices','price list'],plan:['plan','shopping list']};
+const PAGE_WORDS={locations:['locations','benches'],map:['map','postal map','postals'],callouts:['callouts','callout','comms','call out'],materials:[],prices:['prices','price list'],plan:['plan','shopping list']};
 // Finds recipes, guides, locations and materials by name or postcode. Results are ranked: an exact name, then a name that starts
 // with the search, then one that contains it, then several words found across a name and its detail line (so "cayo 9mm" finds
 // the Cayo recipe), then a written guide that mentions it. Only when nothing at all matches are near misses offered, so a typo
@@ -302,6 +323,7 @@ export function searchGuide(query,guide,recipes,limit=8){
   for(const c of shownCategories(guide))entries.push({label:c.name,detail:'Section',hash:'#'+c.id,keys:[c.name,c.id.replace(/-/g,' ')]});
   for(const [id,keys] of Object.entries(PAGE_WORDS))entries.push({label:EXTRA_PAGES[id],detail:'Page',hash:'#'+id,keys:[EXTRA_PAGES[id],...keys]});
   for(const g of mappedGangs(guide))entries.push({label:g.name+' turf',detail:g.kind==='racing'?'Racing crew area on the city map':'Gang area on the city map',hash:'#map/gang-'+g.id,keys:[g.name,g.name+' turf',...(g.kind==='racing'?['racing','crew','racing crew']:['gang']),'turf']});
+  for(const c of calloutAreas(guide))entries.push({label:c.name,detail:'Callout'+(c.region?' · '+c.region:''),hash:'#callouts/'+c.id,keys:[c.name,...(c.aliases||[])],text:String(c.note||'').toLowerCase()});
   for(const zone of guide.mapZones||[])if(zone?.title)entries.push({label:zone.title,detail:'Warning area, shaded red',hash:'#map',keys:[zone.title,'rob zone'],text:String(zone.detail||'').toLowerCase()});
   for(const r of recipes)if(isShown(guide,r.categoryId))entries.push({label:r.name,detail:[categoryName(r.categoryId),r.tier?'Tier '+r.tier:'',r.method?AMMO_METHODS[r.method]:''].filter(Boolean).join(' · '),hash:'#'+r.categoryId+'/'+r.id,keys:[r.name,r.outputName]});
   for(const [id,name] of Object.entries(SUBSTANCE_SECTIONS))entries.push({label:name,detail:'Substance guide',hash:'#substances/'+id,keys:[name],text:guideText(guide.substanceGuides?.[id])});
@@ -446,6 +468,7 @@ export function validateData(guide,recipes,{links=true}={}){
   for(const l of guide.locations){if(typeof l.postcode!=='string')fail('Location postcode must be text.');if((l.warning!==undefined&&typeof l.warning!=='string')||(l.warningTitle!==undefined&&typeof l.warningTitle!=='string'))fail('Location warning must be text.');if(l.mapImage!==undefined&&!safeImage(l.mapImage))fail('Use an HTTPS URL or images/ path for map photos.');if(l.pin!==undefined&&!validPin(l.pin))fail('Location '+l.id+' has a map pin that is not two numbers on the map (0 to '+MAP_SIZE+').');}
   if(guide.gangs!==undefined){if(!Array.isArray(guide.gangs))fail('gangs must be a list.');const gangIds=new Set();for(const g of guide.gangs){if(!g||typeof g.id!=='string'||!/^[a-z0-9-]+$/.test(g.id)||gangIds.has(g.id))fail('Each gang needs its own id of lowercase letters, numbers and dashes.');gangIds.add(g.id);if(typeof g.name!=='string'||!g.name.trim())fail('Gang '+g.id+' needs a name.');if(typeof g.color!=='string'||!/^#[0-9a-f]{6}$/i.test(g.color))fail('Gang '+g.id+' needs a colour written like #3498db.');if(g.note!==undefined&&typeof g.note!=='string')fail('Gang '+g.id+' has a note that is not text.');if(g.kind!==undefined&&g.kind!=='racing')fail('Gang '+g.id+' has a kind that is not "racing".');if(g.outline!==undefined&&(typeof g.outline!=='string'||!/^#[0-9a-f]{6}$/i.test(g.outline)))fail('Gang '+g.id+' has an outline colour that is not written like #000000.');}}
   if(guide.gangTurf!==undefined){if(!Array.isArray(guide.gangTurf))fail('gangTurf must be a list.');const turfIds=new Set(),gangIds=new Set((guide.gangs||[]).map(g=>g.id));for(const t of guide.gangTurf){if(!t||typeof t.id!=='string'||!/^[a-z0-9-]+$/.test(t.id)||turfIds.has(t.id))fail('Each gang area needs its own id of lowercase letters, numbers and dashes.');turfIds.add(t.id);if(!gangIds.has(t.gang))fail('Gang area '+t.id+' names a gang that is not in the gangs list.');if(!Array.isArray(t.points)||t.points.length<3||!t.points.every(validPin))fail('Gang area '+t.id+' needs at least three points, each two numbers on the map (0 to '+MAP_SIZE+').');}}
+  if(guide.callouts!==undefined){if(!Array.isArray(guide.callouts))fail('callouts must be a list.');const calloutIds=new Set();for(const c of guide.callouts){if(!c||typeof c.id!=='string'||!/^[a-z0-9-]+$/.test(c.id)||calloutIds.has(c.id))fail('Each callout needs its own id of lowercase letters, numbers and dashes.');calloutIds.add(c.id);if(typeof c.name!=='string'||!c.name.trim())fail('Callout '+c.id+' needs a name.');for(const field of ['region','note'])if(c[field]!==undefined&&(typeof c[field]!=='string'||!c[field].trim()))fail('Callout '+c.id+' has an empty or non-text '+field+'.');if(c.aliases!==undefined&&(!Array.isArray(c.aliases)||!c.aliases.every(a=>typeof a==='string'&&a.trim())))fail('Callout '+c.id+' needs its aliases as a list of names.');if(!Array.isArray(c.points)||c.points.length<3||!c.points.every(validPin))fail('Callout '+c.id+' needs at least three points, each two numbers on the map (0 to '+MAP_SIZE+').');for(const field of Object.keys(c))if(!['id','name','region','aliases','note','points'].includes(field))fail('Callout '+c.id+' has an unknown field: '+field+'.');}}
   if(guide.mapZones!==undefined){if(!Array.isArray(guide.mapZones))fail('mapZones must be a list.');const zoneIds=new Set();for(const z of guide.mapZones){if(!z||typeof z.id!=='string'||!/^[a-z0-9-]+$/.test(z.id)||zoneIds.has(z.id))fail('Each map zone needs its own id of lowercase letters, numbers and dashes.');zoneIds.add(z.id);if(typeof z.title!=='string'||!z.title.trim()||(z.detail!==undefined&&typeof z.detail!=='string'))fail('Map zone '+z.id+' needs a title, and its detail must be text.');if(!Array.isArray(z.points)||z.points.length<3||!z.points.every(validPin))fail('Map zone '+z.id+' needs at least three points, each two numbers on the map (0 to '+MAP_SIZE+').');}}
   for(const b of guide.benches){if(!ids.locations.has(b.locationId))fail('Bench references an unknown location.');if(!safeImage(b.image))fail('Use an HTTPS URL or images/ path for bench photos.');}
   if(!Array.isArray(recipes))fail('Recipes must be an array.');const seen=new Set();
