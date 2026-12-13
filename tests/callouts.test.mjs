@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateData,resolveRoute,searchGuide,calloutAreas,calloutRegions,calloutAt,insideArea,EXTRA_PAGES,mapPlaces} from '../dist/core.js';
+import {validateData,resolveRoute,searchGuide,calloutAreas,calloutRegions,calloutAt,insideArea,EXTRA_PAGES,mapPlaces,homeSections,pageShown} from '../dist/core.js';
 const dist=new URL('../dist/',import.meta.url);
-const guide=JSON.parse(fs.readFileSync(new URL('data/guide.json',dist)));
+const published=JSON.parse(fs.readFileSync(new URL('data/guide.json',dist)));
+// The page can be hidden in guide.json (hiddenPages) while outlines are being made; these tests check it as if it were shown.
+const guide={...published,hiddenPages:(published.hiddenPages||[]).filter(id=>id!=='callouts')};
 const postals=JSON.parse(fs.readFileSync(new URL('map/postals.json',dist)));
 const read=file=>fs.readFileSync(new URL(file,dist),'utf8');
 const area=points=>Math.abs(points.reduce((sum,[x0,y0],i)=>{const [x1,y1]=points[(i+1)%points.length];return sum+x0*y1-x1*y0;},0))/2;
@@ -74,4 +76,16 @@ test('callouts in guide.json are checked',()=>{
  assert.throws(()=>check([{...ok,aliases:'Bee'}]),/aliases/);
  assert.throws(()=>check([{...ok,colour:'#ffffff'}]),/unknown field: colour/);
  assert.throws(()=>check({}),/must be a list/);
+});
+test('the Callouts page can be hidden without losing its data',()=>{
+ const hidden={...guide,hiddenPages:['callouts']};
+ assert.equal(pageShown(hidden,'callouts'),false);
+ assert.deepEqual(resolveRoute('#callouts/big-docks',hidden,[]),{category:'home'});
+ assert.ok(!homeSections(hidden).some(g=>g.ids.includes('callouts')));
+ assert.ok(!searchGuide('big docks',hidden,[]).some(r=>r.hash.startsWith('#callouts')));
+ assert.ok(!searchGuide('callouts',hidden,[]).some(r=>r.hash.startsWith('#callouts')));
+ assert.match(fs.readFileSync(new URL('app/router.js',dist),'utf8'),/\.filter\(id=>pageShown\(guide,id\)\)/,'the menu leaves hidden pages out');
+ assert.doesNotThrow(()=>validateData(hidden,[],{links:false}));
+ assert.throws(()=>validateData({...guide,hiddenPages:['home']},[],{links:false}),/hiddenPages/);
+ assert.throws(()=>validateData({...guide,hiddenPages:'callouts'},[],{links:false}),/hiddenPages/);
 });

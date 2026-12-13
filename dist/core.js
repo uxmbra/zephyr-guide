@@ -108,6 +108,8 @@ export const SECTION_NOTES={
 // (an address for it goes to the home page). Remove the line, or set it to false, to bring the section back.
 export const shownCategories=guide=>guide.categories.filter(c=>!c.hidden);
 export const isShown=(guide,id)=>guide.categories.some(c=>c.id===id&&!c.hidden);
+// A page that is not a category (such as callouts) is hidden the same way by naming it in guide.json's "hiddenPages" list.
+export const pageShown=(guide,id)=>Object.hasOwn(EXTRA_PAGES,id)&&!(guide.hiddenPages||[]).includes(id);
 const HOME_GROUPS=[
  {title:'Crafting',note:'Recipes with a calculator, a bench and a postcode.',ids:['ammo','weapons','attachments','melee','heist','generic','smelting','business']},
  {title:'Guides',note:'Written walkthroughs for activities in the city.',ids:['substances','gathering','heist-guides']},
@@ -115,14 +117,14 @@ const HOME_GROUPS=[
 ];
 // The sections on the home page, in groups. A category the groups do not name yet joins Crafting, so nothing is ever left off.
 export function homeSections(guide){
-  const exists=id=>id!=='home'&&id!=='plan'&&(Object.hasOwn(EXTRA_PAGES,id)||isShown(guide,id)),placed=new Set(HOME_GROUPS.flatMap(g=>g.ids));
+  const exists=id=>id!=='home'&&id!=='plan'&&(pageShown(guide,id)||isShown(guide,id)),placed=new Set(HOME_GROUPS.flatMap(g=>g.ids));
   return HOME_GROUPS.map((group,index)=>({title:group.title,note:group.note,ids:[...group.ids.filter(exists),...(index?[]:shownCategories(guide).map(c=>c.id).filter(id=>!placed.has(id)))]})).filter(group=>group.ids.length);
 }
 // Every page has an address: #category, or #category/selection for a recipe, tier, method, guide section, heist guide, location or material.
 // No address, or one the guide does not know, is the home page.
 export function resolveRoute(hash,guide,recipes){
   const [id,sub='',extra='']=String(hash||'').replace(/^#/,'').split('/');
-  const category=Object.hasOwn(EXTRA_PAGES,id)||isShown(guide,id)?id:'home';
+  const category=pageShown(guide,id)||isShown(guide,id)?id:'home';
   const route={category};
   if(!sub)return route;
   const recipe=recipes.find(r=>r.id===sub&&r.categoryId===category);
@@ -321,9 +323,9 @@ export function searchGuide(query,guide,recipes,limit=8){
   const entries=[];
   // The pages themselves, so "prices", "map" or "smelting" lead somewhere too.
   for(const c of shownCategories(guide))entries.push({label:c.name,detail:'Section',hash:'#'+c.id,keys:[c.name,c.id.replace(/-/g,' ')]});
-  for(const [id,keys] of Object.entries(PAGE_WORDS))entries.push({label:EXTRA_PAGES[id],detail:'Page',hash:'#'+id,keys:[EXTRA_PAGES[id],...keys]});
+  for(const [id,keys] of Object.entries(PAGE_WORDS))if(pageShown(guide,id))entries.push({label:EXTRA_PAGES[id],detail:'Page',hash:'#'+id,keys:[EXTRA_PAGES[id],...keys]});
   for(const g of mappedGangs(guide))entries.push({label:g.name+' turf',detail:g.kind==='racing'?'Racing crew area on the city map':'Gang area on the city map',hash:'#map/gang-'+g.id,keys:[g.name,g.name+' turf',...(g.kind==='racing'?['racing','crew','racing crew']:['gang']),'turf']});
-  for(const c of calloutAreas(guide))entries.push({label:c.name,detail:'Callout'+(c.region?' · '+c.region:''),hash:'#callouts/'+c.id,keys:[c.name,...(c.aliases||[])],text:String(c.note||'').toLowerCase()});
+  if(pageShown(guide,'callouts'))for(const c of calloutAreas(guide))entries.push({label:c.name,detail:'Callout'+(c.region?' · '+c.region:''),hash:'#callouts/'+c.id,keys:[c.name,...(c.aliases||[])],text:String(c.note||'').toLowerCase()});
   for(const zone of guide.mapZones||[])if(zone?.title)entries.push({label:zone.title,detail:'Warning area, shaded red',hash:'#map',keys:[zone.title,'rob zone'],text:String(zone.detail||'').toLowerCase()});
   for(const r of recipes)if(isShown(guide,r.categoryId))entries.push({label:r.name,detail:[categoryName(r.categoryId),r.tier?'Tier '+r.tier:'',r.method?AMMO_METHODS[r.method]:''].filter(Boolean).join(' · '),hash:'#'+r.categoryId+'/'+r.id,keys:[r.name,r.outputName]});
   for(const [id,name] of Object.entries(SUBSTANCE_SECTIONS))entries.push({label:name,detail:'Substance guide',hash:'#substances/'+id,keys:[name],text:guideText(guide.substanceGuides?.[id])});
@@ -441,6 +443,7 @@ export function validateData(guide,recipes,{links=true}={}){
   if(guide.pendingCraftTimeRecipeIds!==undefined&&(!Array.isArray(guide.pendingCraftTimeRecipeIds)||guide.pendingCraftTimeRecipeIds.some(id=>typeof id!=='string')))fail('Pending craft-time exceptions must be a list of recipe IDs.');
   const ids={};
   for(const c of guide.categories)if(c?.hidden!==undefined&&typeof c.hidden!=='boolean')fail('A category\'s "hidden" must be true or false.');
+  if(guide.hiddenPages!==undefined&&(!Array.isArray(guide.hiddenPages)||!guide.hiddenPages.every(id=>Object.hasOwn(EXTRA_PAGES,id)&&id!=='home')))fail('hiddenPages must list pages by name: '+Object.keys(EXTRA_PAGES).filter(id=>id!=='home').join(', ')+'.');
   for(const key of ['categories','items','locations','benches']){ids[key]=new Set();for(const row of guide[key]){if(!row||typeof row.id!=='string'||!/^[a-z0-9-]+$/.test(row.id)||!row.name||typeof row.name!=='string'||ids[key].has(row.id))fail('Invalid or duplicate ID/name in '+key+'.');ids[key].add(row.id);}}
   for(const item of guide.items)if(item.sellPrice!==undefined&&(!Number.isSafeInteger(item.sellPrice)||item.sellPrice<0))fail(item.name+' needs a sell price in whole dollars.');
   for(const item of guide.items)if(item.gathering!==undefined&&(!Array.isArray(item.gathering)||item.gathering.some(id=>!Object.hasOwn(GATHERING_METHODS,id))||new Set(item.gathering).size!==item.gathering.length))fail(item.name+' has a gathering list that names an unknown Gathering guide. Use: '+Object.keys(GATHERING_METHODS).join(', ')+'.');

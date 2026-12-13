@@ -3,7 +3,7 @@
 //
 // Pages are not imported here: app.js fills in `pages`, `choosers` and `afterRender`. That keeps every page free to call
 // render() and navigate() without the files importing each other in a circle.
-import {resolveRoute,EXTRA_PAGES,encodePlan,shownCategories} from '../core.js';
+import {resolveRoute,EXTRA_PAGES,encodePlan,shownCategories,pageShown} from '../core.js';
 import {$,guide,recipes,S,recipe,itemName,savePlan} from './state.js';
 import {toast} from './ui.js';
 import {categoryCount,categoryLink} from './menu.js';
@@ -83,7 +83,7 @@ export function render(){
 }
 function renderPage(){
   const navigationFocused=$('#navigation').contains(document.activeElement);
-  $('#navigation').innerHTML=categoryLink('home',EXTRA_PAGES.home,1)+shownCategories(guide).map(c=>categoryLink(c.id,c.name,categoryCount(c.id))).join('')+['locations','map','callouts','materials','prices'].map(id=>categoryLink(id,EXTRA_PAGES[id],categoryCount(id))).join('');
+  $('#navigation').innerHTML=categoryLink('home',EXTRA_PAGES.home,1)+shownCategories(guide).map(c=>categoryLink(c.id,c.name,categoryCount(c.id))).join('')+['locations','map','callouts','materials','prices'].filter(id=>pageShown(guide,id)).map(id=>categoryLink(id,EXTRA_PAGES[id],categoryCount(id))).join('');
   // Choosing the section you are already on takes you back to the top of it.
   $('#navigation').querySelectorAll('a').forEach(a=>a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();navigate(a.getAttribute('href'));});
   // On narrow screens the menu scrolls sideways, so keep the current page in view.

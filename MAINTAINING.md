@@ -92,6 +92,8 @@ The easiest way to add an area is a screenshot of it from the gang tablet, which
 
 ## Callouts
 
+**Hidden for now:** Callouts is in `hiddenPages` while better outlines are made. Remove it from that list (and add a What's new entry) to show the page.
+
 The **Callouts** page lists the names players use on comms for parts of the map, such as Big Docks or Coke Fields on Cayo. They have a map of their own: callouts are never drawn on the City map or the small maps in other pages, and the Callouts map shows no pins, gang turf or rob zones. Typing a postal there says which callout it is in (or the nearest one, if it is just outside every area).
 
 Callouts are listed in `callouts` in guide.json:
@@ -151,6 +153,8 @@ The home page is built from the data, so its figures, section cards and latest c
 ## Hiding a section
 
 A section can be taken off the site without deleting it: add `"hidden": true` to its entry in `categories` in `dist/data/guide.json`. It disappears from the menu, the home page, search and the recipe editor, and an address for it (such as `#generic`) opens the home page instead. Its data file stays where it is and still loads, so nothing is lost.
+
+The pages that are not categories (Locations, City map, Callouts, Materials, Prices and the Plan) are hidden by naming them in the `hiddenPages` list at the top of guide.json instead, for example `"hiddenPages": ["callouts"]`. The page leaves the menu, the home page and search, its address opens the home page, and its data stays in guide.json. Remove its name from the list to bring it back.
 
 **Generic items** and **Heist guides** are hidden this way for now. To bring one back, delete its `"hidden": true` line (and add a What's new entry). Hiding Heist guides also hides the "Used in heist guides" box on heist item pages and the Heist guides tab in **Manage guide data**; the Heist items recipes are a separate section and stay visible.
 
