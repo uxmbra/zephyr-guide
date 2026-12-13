@@ -5,7 +5,7 @@
 // way to find one is the editor's Pick on map button, or the city map opened with ?edit, which shows the spot you click.
 //
 // Nothing here loads until a map scrolls into view, and only the tiles on screen are downloaded.
-import {esc,MAP_SIZE,validPin} from './core.js';
+import {esc,MAP_SIZE,validPin,insideArea} from './core.js';
 const MAX_NATIVE=5,LEAFLET='map/leaflet-1.9.4',SEA_TILE='map/sea.webp',SEA='#71a0c1';
 // Which tiles exist at each zoom, one bit per tile, row by row. Tiles that would be open sea are left out and the sea tile
 // is shown instead. Remade with the tiles; see MAINTAINING.md.
@@ -123,23 +123,29 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     const shape=L.polygon(c.points.map(ll),{className:'map-callout',interactive:!onPick,bubblingMouseEvents:true}).addTo(calloutLayer);
     const spot=ll(labelSpot(c.points));shape.labelSpot=spot;
     const label=L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-callout-label',html:`<span>${esc(c.name)}</span>`,iconSize:null})}).addTo(calloutLayer);
-    calloutLabels.push({id:c.id,label,size:Math.abs(c.points.reduce((sum,[x0,y0],i)=>{const [x1,y1]=c.points[(i+1)%c.points.length];return sum+x0*y1-x1*y0;},0))});
+    calloutLabels.push({id:c.id,label,points:c.points,size:Math.abs(c.points.reduce((sum,[x0,y0],i)=>{const [x1,y1]=c.points[(i+1)%c.points.length];return sum+x0*y1-x1*y0;},0))});
     shape.on('mouseover',()=>label.getElement()?.classList.add('is-hover'));shape.on('mouseout',()=>label.getElement()?.classList.remove('is-hover'));
     if(!onPick&&!preview){shape.bindPopup(`<p class="eyebrow">Callout${c.region?' · '+esc(c.region):''}</p><strong class="map-popup-title">${esc(c.name)}</strong>${c.aliases?.length?`<p class="map-popup-detail">Also called ${c.aliases.map(esc).join(', ')}.</p>`:''}${c.note?`<p class="map-popup-detail">${esc(c.note)}</p>`:''}`,{className:'map-popup',maxWidth:280});
       shape.on('popupopen',()=>{shape.getElement()?.classList.add('is-focus');chosenCallout=c.id;onCallout?.(c);});shape.on('popupclose',()=>shape.getElement()?.classList.remove('is-focus'));}
     calloutShapes.set(c.id,shape);
   }
-  // Where callout names would overlap, the smaller area's name is hidden until the area is hovered or the map is zoomed in.
-  // The callout last opened, then the biggest areas, keep theirs.
+  // Where callout names would overlap, a name is moved a little within its own area to make room. Only when there is no room
+  // anywhere nearby is it hidden until the area is hovered or the map is zoomed in. The callout last opened, then the
+  // smallest areas (which have the fewest places to go), are placed first.
   const declutter=()=>{
-    const kept=[];
-    for(const {id,label} of [...calloutLabels].sort((a,b)=>(b.id===chosenCallout)-(a.id===chosenCallout)||b.size-a.size)){
-      const box=label.getElement();if(!box)continue;box.classList.remove('is-crowded');
-      const r=box.firstElementChild?.getBoundingClientRect();if(!r||!r.width)continue;
-      if(kept.some(k=>r.left<k.right+3&&r.right>k.left-3&&r.top<k.bottom+2&&r.bottom>k.top-2))box.classList.add('is-crowded');else kept.push(r);
+    const kept=[],frame=el.getBoundingClientRect(),clash=r=>kept.some(k=>r.left<k.right+2&&r.right>k.left-2&&r.top<k.bottom+1&&r.bottom>k.top-1);
+    const inArea=(points,x,y)=>{const at=map.containerPointToLatLng([x-frame.left,y-frame.top]);return insideArea(points,[at.lng,at.lat]);};
+    for(const {id,label,points} of [...calloutLabels].sort((a,b)=>(b.id===chosenCallout)-(a.id===chosenCallout)||a.size-b.size)){
+      const box=label.getElement(),name=box?.firstElementChild;if(!name)continue;box.classList.remove('is-crowded');name.style.transform='';
+      const r=name.getBoundingClientRect();if(!r.width)continue;
+      const {width:w,height:h}=r,steps=[[0,0],[0,-h*.6],[0,h*.6],[-w*.35,0],[w*.35,0],[0,-h*1.2],[0,h*1.2],[-w*.35,-h*.6],[w*.35,-h*.6],[-w*.35,h*.6],[w*.35,h*.6],[0,-h*1.8],[0,h*1.8],[-w*.7,0],[w*.7,0]];
+      const fit=steps.find(([dx,dy])=>{const m={left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy};return !clash(m)&&(!dx&&!dy||inArea(points,(m.left+m.right)/2,(m.top+m.bottom)/2));});
+      if(!fit){box.classList.add('is-crowded');continue;}
+      const [dx,dy]=fit;if(dx||dy)name.style.transform=`translate(${Math.round(dx)}px,${Math.round(dy)}px)`;
+      kept.push({left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy});
     }
   };
-  const far=()=>{const z=map.getZoom();el.classList.toggle('map-far',z<2.5);el.classList.toggle('map-mid',z<4);if(calloutLabels.length)requestAnimationFrame(declutter);};
+  const far=()=>{const z=map.getZoom();el.classList.toggle('map-far',z<2.5);el.classList.toggle('map-mid',z<4.5);if(calloutLabels.length)requestAnimationFrame(declutter);};
   map.on('zoomend',far);
   L.control.zoom({position:'topleft',zoomInTitle:'Zoom in',zoomOutTitle:'Zoom out'}).addTo(map);
   // A small map only zooms with the mouse wheel after it has been clicked, so scrolling the page never gets caught on it.

@@ -928,7 +928,7 @@ main[data-page=home] .page-heading{display:none}
 .map-callout.is-focus{fill-opacity:.26;stroke-width:3}
 .leaflet-marker-icon.map-callout-label{display:flex;justify-content:center;align-items:center;width:0!important;height:0!important;margin:0!important;border:0;background:none;pointer-events:none}
 .map-callout-label span{flex:none;padding:2px 7px;border:1px solid var(--line-strong);border-radius:6px;background:var(--glass-strong);color:var(--text);font-size:.7rem;font-weight:800;line-height:1.25;letter-spacing:.02em;text-transform:uppercase;text-align:center;width:max-content;max-width:9em;box-shadow:0 3px 10px -6px var(--shade-mid)}
-.map-mid .map-callout-label span{padding:1px 5px;font-size:.6rem}
+.map-mid .map-callout-label span{padding:1px 4px;border-radius:4px;font-size:.56rem;letter-spacing:0}
 .map-callout-label.is-crowded span{visibility:hidden}
 .map-callout-label.is-crowded.is-hover span{visibility:visible}
 .leaflet-marker-icon.map-callout-label.is-hover{z-index:1000!important}
