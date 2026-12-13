@@ -77,7 +77,10 @@ const RESET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 //   popup    place => HTML shown when a pin is opened (full mode)
 //   onPick   (x, y) => …  makes a click on the map choose a spot
 //   onFocus  place => …  called when a pin is opened
-export async function createMap(el,{places=[],focus=null,mode='preview',popup=null,onPick=null,onFocus=null,zoom=null}={}){
+//   callouts [{id, name, region, aliases, note, points}]  makes this the Callouts map: those areas with their names on them,
+//            and no rob zones or gang turf, so the callouts stay apart from every other map
+//   onCallout callout => …  called when a callout's details are opened
+export async function createMap(el,{places=[],focus=null,mode='preview',popup=null,onPick=null,onFocus=null,zoom=null,callouts=null,onCallout=null}={}){
   let L;
   try{L=await loadLeaflet();}
   catch{el.classList.add('map-failed');el.dataset.message=navigator.onLine===false?'The map needs a connection the first time it opens.':'The map could not load. Refresh to try again.';return null;}
@@ -96,7 +99,7 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   const Tiles=L.TileLayer.extend({getTileUrl(c){return tileUrl(this._getZoomForUrl(),c.x,c.y);},_initTile(tile){L.TileLayer.prototype._initTile.call(this,tile);const size=this.getTileSize();tile.style.width=size.x+1+'px';tile.style.height=size.y+1+'px';}});
   new Tiles('',{tileSize:retina?128:256,zoomOffset:retina?1:0,maxNativeZoom:retina?MAX_NATIVE-1:MAX_NATIVE,minNativeZoom:0,minZoom:-.5,maxZoom:7,bounds,keepBuffer:preview?1:3,updateWhenIdle:touch,className:'map-tiles'}).addTo(map);
   // Rob zones and other areas, shaded red under the pins. Hover shows what the area is; in a full map a click explains it.
-  for(const zone of zones){
+  for(const zone of callouts?[]:zones){
     const shape=L.polygon(zone.points.map(ll),{className:'map-zone',interactive:!onPick,bubblingMouseEvents:true}).addTo(map);
     if(!onPick){shape.bindTooltip('⚠ '+esc(zone.title),{sticky:true,direction:'top',className:'map-label map-zone-label'});
       if(!preview&&zone.detail)shape.bindPopup(`<p class="eyebrow">Warning</p><strong class="map-popup-title">⚠ ${esc(zone.title)}</strong><p class="map-popup-detail">${esc(zone.detail)}</p>`,{className:'map-popup',maxWidth:280});}
@@ -104,7 +107,7 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   // Gang turf, each in its gang's colour with the gang's name on it. Names hide when the map is zoomed far out.
   // Racing crews are not hostile, so their areas have a dashed edge and sit on their own layer, which turns on and off apart from gang turf.
   const turfLayers={gang:L.layerGroup().addTo(map),racing:L.layerGroup().addTo(map)},turfShapes=new Map(),kindOf=gang=>gang.kind==='racing'?'racing':'gang';
-  for(const area of turf){
+  for(const area of callouts?[]:turf){
     const {gang}=area,racing=kindOf(gang)==='racing',turfLayer=turfLayers[kindOf(gang)],ink=inkFor(gang.color),edge=/^#[0-9a-f]{6}$/i.test(gang.outline||'')?gang.outline:gang.color;
     const shape=L.polygon(area.points.map(ll),{className:'map-turf',color:edge,fillColor:gang.color,fillOpacity:.3,weight:2.5,opacity:.95,dashArray:racing?'9 6':null,interactive:!onPick,bubblingMouseEvents:true}).addTo(turfLayer);
     const spot=ll(labelSpot(area.points));shape.labelSpot=spot;
@@ -113,7 +116,30 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     if(!turfShapes.has(gang.id))turfShapes.set(gang.id,Object.assign([],{kind:kindOf(gang)}));
     turfShapes.get(gang.id).push(shape);
   }
-  const far=()=>el.classList.toggle('map-far',map.getZoom()<2.5);
+  // Callouts, each outlined with its name in the middle. Clicking one says what it is called, and any other name for it.
+  const calloutShapes=new Map(),calloutLayer=L.layerGroup().addTo(map),calloutLabels=[];let chosenCallout=null;
+  for(const c of callouts||[]){
+    if(!Array.isArray(c.points)||c.points.length<3||!c.points.every(validPin))continue;
+    const shape=L.polygon(c.points.map(ll),{className:'map-callout',interactive:!onPick,bubblingMouseEvents:true}).addTo(calloutLayer);
+    const spot=ll(labelSpot(c.points));shape.labelSpot=spot;
+    const label=L.marker(spot,{interactive:false,keyboard:false,icon:L.divIcon({className:'map-callout-label',html:`<span>${esc(c.name)}</span>`,iconSize:null})}).addTo(calloutLayer);
+    calloutLabels.push({id:c.id,label,size:Math.abs(c.points.reduce((sum,[x0,y0],i)=>{const [x1,y1]=c.points[(i+1)%c.points.length];return sum+x0*y1-x1*y0;},0))});
+    shape.on('mouseover',()=>label.getElement()?.classList.add('is-hover'));shape.on('mouseout',()=>label.getElement()?.classList.remove('is-hover'));
+    if(!onPick&&!preview){shape.bindPopup(`<p class="eyebrow">Callout${c.region?' · '+esc(c.region):''}</p><strong class="map-popup-title">${esc(c.name)}</strong>${c.aliases?.length?`<p class="map-popup-detail">Also called ${c.aliases.map(esc).join(', ')}.</p>`:''}${c.note?`<p class="map-popup-detail">${esc(c.note)}</p>`:''}`,{className:'map-popup',maxWidth:280});
+      shape.on('popupopen',()=>{shape.getElement()?.classList.add('is-focus');chosenCallout=c.id;onCallout?.(c);});shape.on('popupclose',()=>shape.getElement()?.classList.remove('is-focus'));}
+    calloutShapes.set(c.id,shape);
+  }
+  // Where callout names would overlap, the smaller area's name is hidden until the area is hovered or the map is zoomed in.
+  // The callout last opened, then the biggest areas, keep theirs.
+  const declutter=()=>{
+    const kept=[];
+    for(const {id,label} of [...calloutLabels].sort((a,b)=>(b.id===chosenCallout)-(a.id===chosenCallout)||b.size-a.size)){
+      const box=label.getElement();if(!box)continue;box.classList.remove('is-crowded');
+      const r=box.firstElementChild?.getBoundingClientRect();if(!r||!r.width)continue;
+      if(kept.some(k=>r.left<k.right+3&&r.right>k.left-3&&r.top<k.bottom+2&&r.bottom>k.top-2))box.classList.add('is-crowded');else kept.push(r);
+    }
+  };
+  const far=()=>{const z=map.getZoom();el.classList.toggle('map-far',z<2.5);el.classList.toggle('map-mid',z<4);if(calloutLabels.length)requestAnimationFrame(declutter);};
   map.on('zoomend',far);
   L.control.zoom({position:'topleft',zoomInTitle:'Zoom in',zoomOutTitle:'Zoom out'}).addTo(map);
   // A small map only zooms with the mouse wheel after it has been clicked, so scrolling the page never gets caught on it.
@@ -130,12 +156,13 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
   }
   const focusPlace=focus&&places.find(p=>p.id===focus);
   if(focusPlace)map.setView(ll(focusPlace.pin),zoom??(preview?4:4.5),{animate:false});
+  else if(calloutShapes.size){map.fitBounds([...calloutShapes.values()].reduce((b,s)=>b.extend(s.getBounds()),L.latLngBounds([...calloutShapes.values()][0].getBounds())),{padding:[16,16],animate:false});}
   else if(places.length&&!preview){map.fitBounds(L.latLngBounds(places.map(p=>ll(p.pin))).extend(L.latLngBounds(LAND)),{padding:[16,16],animate:false});}
   else map.fitBounds(LAND,{animate:false});
   const home={center:map.getCenter(),zoom:map.getZoom()};
   far();
   // Back to where this map started.
-  const Reset=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control');b.type='button';b.title=b.ariaLabel=focusPlace?'Back to the pin':'Show the whole city';b.innerHTML=RESET;L.DomEvent.disableClickPropagation(b);b.onclick=()=>map.flyTo(home.center,home.zoom,{animate:!reduceMotion(),duration:.6});return b;}});
+  const Reset=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control');b.type='button';b.title=b.ariaLabel=focusPlace?'Back to the pin':calloutShapes.size?'Show every callout':'Show the whole city';b.innerHTML=RESET;L.DomEvent.disableClickPropagation(b);b.onclick=()=>map.flyTo(home.center,home.zoom,{animate:!reduceMotion(),duration:.6});return b;}});
   new Reset({position:'topleft'}).addTo(map);
   if(preview){
     const Expand=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','map-control map-expand');b.type='button';b.title=b.ariaLabel='Open a bigger map';b.innerHTML=EXPAND+'<span>Expand</span>';L.DomEvent.disableClickPropagation(b);b.onclick=()=>openMapDialog({places,focus,title:focusPlace?.title||'City map',popup});return b;}});
@@ -163,6 +190,8 @@ export async function createMap(el,{places=[],focus=null,mode='preview',popup=nu
     showTurf(show,kind='gang'){const layer=turfLayers[kind];if(!layer)return;if(show)layer.addTo(map);else layer.remove();},
     // Fits a gang's areas on screen and opens the details of the first.
     focusGang(id){const shapes=turfShapes.get(id);if(!shapes)return false;turfLayers[shapes.kind].addTo(map);const area=shapes.reduce((b,s)=>b.extend(s.getBounds()),L.latLngBounds(shapes[0].getBounds()));map.flyToBounds(area,{padding:[40,40],maxZoom:4.5,animate:!reduceMotion(),duration:.8});if(shapes[0].getPopup())setTimeout(()=>shapes[0].openPopup(shapes[0].labelSpot),reduceMotion()?0:820);return true;},
+    // Fits a callout on screen and opens its details.
+    focusCallout(id){const shape=calloutShapes.get(id);if(!shape)return false;map.flyToBounds(shape.getBounds(),{padding:[60,60],maxZoom:4.75,animate:!reduceMotion(),duration:.8});chosenCallout=id;if(shape.getPopup())setTimeout(()=>shape.openPopup(shape.labelSpot),reduceMotion()?0:820);return true;},
     resize(){map.invalidateSize();}};
 }
 
