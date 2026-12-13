@@ -92,7 +92,7 @@ The easiest way to add an area is a screenshot of it from the gang tablet, which
 
 ## Callouts
 
-The **Callouts** page lists the names players use on comms for parts of the map, such as Big Docks or Titty Hill on Cayo. They have a map of their own: callouts are never drawn on the City map or the small maps in other pages, and the Callouts map shows no pins, gang turf or rob zones. Typing a postal there says which callout it is in (or the nearest one, if it is just outside every area).
+The **Callouts** page lists the names players use on comms for parts of the map, such as Big Docks or Coke Fields on Cayo. They have a map of their own: callouts are never drawn on the City map or the small maps in other pages, and the Callouts map shows no pins, gang turf or rob zones. Typing a postal there says which callout it is in (or the nearest one, if it is just outside every area).
 
 Callouts are listed in `callouts` in guide.json:
 
