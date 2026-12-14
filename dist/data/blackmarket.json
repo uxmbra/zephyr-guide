@@ -1,0 +1,206 @@
+[
+  {
+    "id": "blackmarket-st84-skullnsword",
+    "name": "ST84 Skullnsword",
+    "categoryId": "blackmarket",
+    "benchId": "blackmarket-2001",
+    "outputQuantity": 1,
+    "craftTimeSeconds": null,
+    "ingredients": [
+      {
+        "itemId": "skull-n-sword-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 420
+      },
+      {
+        "itemId": "steel",
+        "quantity": 350
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 60
+      },
+      {
+        "itemId": "plastic",
+        "quantity": 85
+      },
+      {
+        "itemId": "silver-ingot",
+        "quantity": 40
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 2
+      }
+    ],
+    "notes": "",
+    "source": "Supplied by guide maintainer"
+  },
+  {
+    "id": "blackmarket-m4a1-arctic-white",
+    "name": "M4A1 Arctic White",
+    "categoryId": "blackmarket",
+    "benchId": "blackmarket-2001",
+    "outputQuantity": 1,
+    "craftTimeSeconds": null,
+    "ingredients": [
+      {
+        "itemId": "m4a1-arctic-white-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 420
+      },
+      {
+        "itemId": "steel",
+        "quantity": 350
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 200
+      },
+      {
+        "itemId": "brass",
+        "quantity": 135
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 4
+      },
+      {
+        "itemId": "gold-ingot",
+        "quantity": 50
+      }
+    ],
+    "notes": "",
+    "source": "Supplied by guide maintainer"
+  },
+  {
+    "id": "blackmarket-bas-p-red",
+    "name": "BAS-P Red",
+    "categoryId": "blackmarket",
+    "benchId": "blackmarket-2001",
+    "outputQuantity": 1,
+    "craftTimeSeconds": null,
+    "ingredients": [
+      {
+        "itemId": "bas-p-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 420
+      },
+      {
+        "itemId": "steel",
+        "quantity": 350
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 60
+      },
+      {
+        "itemId": "plastic",
+        "quantity": 85
+      },
+      {
+        "itemId": "silver-ingot",
+        "quantity": 40
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 2
+      }
+    ],
+    "notes": "",
+    "source": "Supplied by guide maintainer"
+  },
+  {
+    "id": "blackmarket-vx84-whity",
+    "name": "VX84 Whity",
+    "categoryId": "blackmarket",
+    "benchId": "blackmarket-2001",
+    "outputQuantity": 1,
+    "craftTimeSeconds": null,
+    "ingredients": [
+      {
+        "itemId": "vx84-machine-pistol-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 420
+      },
+      {
+        "itemId": "steel",
+        "quantity": 350
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 60
+      },
+      {
+        "itemId": "plastic",
+        "quantity": 85
+      },
+      {
+        "itemId": "silver-ingot",
+        "quantity": 40
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 2
+      },
+      {
+        "itemId": "gold-ingot",
+        "quantity": 20
+      }
+    ],
+    "notes": "",
+    "source": "Supplied by guide maintainer"
+  },
+  {
+    "id": "blackmarket-revolver-whity",
+    "name": "Revolver Whity",
+    "categoryId": "blackmarket",
+    "benchId": "blackmarket-2001",
+    "outputQuantity": 1,
+    "craftTimeSeconds": null,
+    "ingredients": [
+      {
+        "itemId": "white-revolver-blueprint",
+        "quantity": 1
+      },
+      {
+        "itemId": "iron",
+        "quantity": 420
+      },
+      {
+        "itemId": "steel",
+        "quantity": 350
+      },
+      {
+        "itemId": "rubber",
+        "quantity": 60
+      },
+      {
+        "itemId": "plastic",
+        "quantity": 85
+      },
+      {
+        "itemId": "silver-ingot",
+        "quantity": 40
+      },
+      {
+        "itemId": "zephyr-lubricant-spray",
+        "quantity": 2
+      }
+    ],
+    "notes": "",
+    "source": "Supplied by guide maintainer"
+  }
+]
