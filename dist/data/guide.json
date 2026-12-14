@@ -24,6 +24,11 @@
       "file": "attachments.json"
     },
     {
+      "id": "blackmarket",
+      "name": "Blackmarket Crafting",
+      "file": "blackmarket.json"
+    },
+    {
       "id": "heist-guides",
       "name": "Heist Guides",
       "file": "heist-guides.json",
@@ -390,6 +395,26 @@
     {
       "id": "fnx45-blueprint",
       "name": "FNX45 BP"
+    },
+    {
+      "id": "skull-n-sword-blueprint",
+      "name": "Skull n Sword Blueprint"
+    },
+    {
+      "id": "m4a1-arctic-white-blueprint",
+      "name": "M4A1 Arctic White Gun Blueprint"
+    },
+    {
+      "id": "bas-p-blueprint",
+      "name": "Bas-P Blueprint"
+    },
+    {
+      "id": "vx84-machine-pistol-blueprint",
+      "name": "VX84 Machine Pistol Blueprint"
+    },
+    {
+      "id": "white-revolver-blueprint",
+      "name": "White Revolver Blueprint"
     }
   ],
   "locations": [
@@ -469,6 +494,15 @@
       "mapAlt": "Map showing the Cayo ammo crafting bench on Cayo Perico",
       "notes": "On the east side of the walled compound in the south of the island, next to postal 1355.",
       "warning": "This bench is inside the Cayo rob zone, shaded red on the map. Anything you carry to or from it can be taken, so you could lose everything. Only go if you are willing to take that risk."
+    },
+    {
+      "id": "blackmarket-2001",
+      "name": "Blackmarket Bench",
+      "postcode": "2001",
+      "postcodeType": "closest",
+      "pin": [3542, 3046],
+      "mapAlt": "Map showing the blackmarket bench on Great Ocean Highway at North Chumash, near closest postal 2001",
+      "notes": "In the tunnel under Great Ocean Highway at North Chumash. 2001 is the closest postal."
     }
   ],
   "benches": [
@@ -543,6 +577,14 @@
       "image": "images/cayo-ammo-bench.webp",
       "imageAlt": "Cayo ammo crafting bench and its surroundings",
       "notes": ""
+    },
+    {
+      "id": "blackmarket-2001",
+      "name": "Blackmarket Bench",
+      "locationId": "blackmarket-2001",
+      "image": "images/blackmarket-2001-bench.webp",
+      "imageAlt": "The blackmarket bench on the brick wall at the mouth of the tunnel under Great Ocean Highway",
+      "notes": "On the brick wall just inside the tunnel entrance."
     }
   ],
   "pendingCraftTimeRecipeIds": [
@@ -557,7 +599,12 @@
     "smelting-plastic",
     "smelting-brass",
     "smelting-silver-fragments",
-    "smelting-gold-flakes"
+    "smelting-gold-flakes",
+    "blackmarket-st84-skullnsword",
+    "blackmarket-m4a1-arctic-white",
+    "blackmarket-bas-p-red",
+    "blackmarket-vx84-whity",
+    "blackmarket-revolver-whity"
   ],
   "playerPrices": [
     {

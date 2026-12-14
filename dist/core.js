@@ -90,6 +90,7 @@ export const SECTION_NOTES={
  ammo:'Every calibre from 9mm to 12 Gauge, for the Mainland and Cayo benches.',
  weapons:'Pistols, SMGs, shotguns and rifles, sorted by bench tier.',
  attachments:'Suppressors, extended clips and more.',
+ blackmarket:'Special-finish guns like the M4A1 Arctic White, from a hidden tunnel bench.',
  melee:'From a baseball bat to a katana.',
  heist:'Bolt cutters, thermite and electronic kits for the job.',
  generic:'Everyday items for life in the city.',
@@ -111,7 +112,7 @@ export const isShown=(guide,id)=>guide.categories.some(c=>c.id===id&&!c.hidden);
 // A page that is not a category (such as callouts) is hidden the same way by naming it in guide.json's "hiddenPages" list.
 export const pageShown=(guide,id)=>Object.hasOwn(EXTRA_PAGES,id)&&!(guide.hiddenPages||[]).includes(id);
 const HOME_GROUPS=[
- {title:'Crafting',note:'Recipes with a calculator, a bench and a postcode.',ids:['ammo','weapons','attachments','melee','heist','generic','smelting','business']},
+ {title:'Crafting',note:'Recipes with a calculator, a bench and a postcode.',ids:['ammo','weapons','blackmarket','attachments','melee','heist','generic','smelting','business']},
  {title:'Guides',note:'Written walkthroughs for activities in the city.',ids:['substances','gathering','heist-guides']},
  {title:'Reference',note:'Look things up fast.',ids:['locations','map','callouts','materials','prices']},
 ];
