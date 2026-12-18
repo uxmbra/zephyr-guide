@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-18-ammo-crafting-is-now-leadership-only",
+    "date": "2026-12-18",
+    "title": "Ammo crafting is now leadership only",
+    "notes": [
+      "Ammo crafting on Cayo is now locked too. Both the Mainland and Cayo tabs say so.",
+      "Only the leadership of the gangs that hold the ammo vendors can craft ammo. Senior members no longer can.",
+      "Ammo vendors no longer have doors. Each has an ammo bench instead, locked to that gang's leadership."
+    ]
+  },
+  {
     "id": "2026-12-14-new-blackmarket-section",
     "date": "2026-12-14",
     "title": "New Blackmarket section",

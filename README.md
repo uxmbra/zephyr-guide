@@ -28,7 +28,7 @@ The home page gets you going fast. Search from the top of it, tap the city outli
 
 | | Section | What you'll find |
 |:-:|---|---|
-| 🎯 | **Ammo** | Every calibre from 9mm to 12 Gauge, with recipes for both Cayo and the Mainland (Mainland crafting is for the crews who hold the ammo vendors) |
+| 🎯 | **Ammo** | Every calibre from 9mm to 12 Gauge, with recipes for both Cayo and the Mainland (both are locked to the leadership of the gangs who hold the ammo vendors) |
 | 🔫 | **Weapons** | Pistols, SMGs, shotguns and rifles, sorted by bench tier |
 | 🧪 | **Substances** | Step-by-step Weed and Cocaine guides: what to buy, where to go and every stop on the map |
 | 🔧 | **Attachments** | Suppressors and extended clips for pistols, SMGs and rifles |
