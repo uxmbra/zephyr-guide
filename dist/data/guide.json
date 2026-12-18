@@ -457,8 +457,12 @@
       "pin": [5844, 4289],
       "mapAlt": "Map showing the mainland ammo crafting location at postcode 938",
       "notes": "Postcode 938 — Redwood Lights Track.",
-      "warningTitle": "Crews only",
-      "warning": "Mainland ammo crafting is disabled for everyone except the crew(s) who hold the ammo vendors. If you are not in one of those crews, you cannot craft here."
+      "warnings": [
+        {
+          "title": "Leadership only",
+          "text": "Mainland ammo crafting is locked to the leadership of the gangs that hold the ammo vendors. If you are not in a vendor gang's leadership, you cannot craft here."
+        }
+      ]
     },
     {
       "id": "attachments-1007",
@@ -493,7 +497,16 @@
       "pin": [8592, 9792],
       "mapAlt": "Map showing the Cayo ammo crafting bench on Cayo Perico",
       "notes": "On the east side of the walled compound in the south of the island, next to postal 1355.",
-      "warning": "This bench is inside the Cayo rob zone, shaded red on the map. Anything you carry to or from it can be taken, so you could lose everything. Only go if you are willing to take that risk."
+      "warnings": [
+        {
+          "title": "Leadership only",
+          "text": "Cayo ammo crafting is locked to the leadership of the gangs that hold the ammo vendors. If you are not in a vendor gang's leadership, you cannot craft here."
+        },
+        {
+          "title": "Rob zone",
+          "text": "This bench is inside the Cayo rob zone, shaded red on the map. Anything you carry to or from it can be taken, so you could lose everything. Only go if you are willing to take that risk."
+        }
+      ]
     },
     {
       "id": "blackmarket-2001",

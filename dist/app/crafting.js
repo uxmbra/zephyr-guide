@@ -10,7 +10,7 @@ import {usedInGuides} from './guides.js';
 export function renderAmmoMethods(){
   const host=$('#ammo-methods');host.hidden=S.category!=='ammo';
   if(host.hidden){host.innerHTML='';return;}
-  host.innerHTML=`<p class="eyebrow">CRAFTING METHOD</p><div class="tier-options method-options" role="group" aria-label="Ammo crafting method">${Object.entries(AMMO_METHODS).map(([id,name])=>{const count=recipes.filter(r=>r.categoryId==='ammo'&&r.method===id).length;return `<button data-method="${id}" aria-pressed="${S.ammoMethod===id}"><span>${name}</span><small>${count?count+' recipes':'Recipes coming soon'}${id==='mainland'?' · Crews only':''}</small></button>`;}).join('')}</div>`;
+  host.innerHTML=`<p class="eyebrow">CRAFTING METHOD</p><div class="tier-options method-options" role="group" aria-label="Ammo crafting method">${Object.entries(AMMO_METHODS).map(([id,name])=>{const count=recipes.filter(r=>r.categoryId==='ammo'&&r.method===id).length;return `<button data-method="${id}" aria-pressed="${S.ammoMethod===id}"><span>${name}</span><small>${count?count+' recipes':'Recipes coming soon'} · Leadership only</small></button>`;}).join('')}</div>`;
   host.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{S.ammoMethod=b.dataset.method;S.selectedId=undefined;render();host.querySelector(`[data-method="${S.ammoMethod}"]`).focus();});
 }
 export function renderWeaponTiers(){

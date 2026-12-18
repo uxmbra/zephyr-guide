@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateData,AMMO_METHODS} from '../dist/core.js';
+import {validateData,AMMO_METHODS,locationWarnings,warningTitles} from '../dist/core.js';
 const read=name=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+name,import.meta.url)));
 const guide=read('guide.json'),ammo=read('ammo.json');
 test('ammo recipes are split into Mainland and Cayo crafting methods',()=>{
@@ -19,12 +19,20 @@ test('ammo recipes are split into Mainland and Cayo crafting methods',()=>{
  assert.ok(ammo.filter(r=>r.method==='cayo').every(r=>r.benchId==='cayo-ammo'));
  const bench=guide.benches.find(b=>b.id==='cayo-ammo'),loc=guide.locations.find(l=>l.id===bench.locationId);
  assert.equal(loc.postcode,'1355');assert.equal(loc.postcodeType,'closest');
- assert.match(loc.warning,/rob zone/i);
  const mainland=guide.locations.find(l=>l.id==='mainland-938');
- assert.equal(mainland.warningTitle,'Crews only');
- assert.match(mainland.warning,/ammo vendors/);
- assert.throws(()=>validateData({...guide,locations:guide.locations.map(l=>l.id===mainland.id?{...l,warningTitle:1}:l)},ammo));
- assert.throws(()=>validateData({...guide,locations:guide.locations.map(l=>l.id===loc.id?{...l,warning:1}:l)},ammo));
+ // Both ammo benches are locked to the leadership of the gangs holding the ammo vendors; Cayo is in the rob zone as well.
+ assert.deepEqual(locationWarnings(mainland).map(w=>w.title),['Leadership only']);
+ assert.deepEqual(locationWarnings(loc).map(w=>w.title),['Leadership only','Rob zone']);
+ for(const l of [mainland,loc])assert.match(l.warnings[0].text,/leadership of the gangs that hold the ammo vendors/);
+ assert.match(loc.warnings[1].text,/rob zone/i);
+ assert.equal(warningTitles(loc),'Leadership only · Rob zone');
+ assert.equal(warningTitles({}),'');
+ const withLoc=change=>({...guide,locations:guide.locations.map(l=>l.id===loc.id?{...l,...change}:l)});
+ for(const warnings of ['Rob zone',[{title:'Rob zone'}],[{title:'',text:'x'}],[{title:'x',text:' '}],[{title:1,text:'x'}],[null]])assert.throws(()=>validateData(withLoc({warnings}),ammo),JSON.stringify(warnings));
+ // The old single warning fields would be ignored by the pages, so they are refused rather than silently dropped.
+ assert.throws(()=>validateData(withLoc({warning:'Old style'}),ammo),/warnings list/);
+ assert.throws(()=>validateData(withLoc({warningTitle:'Old style'}),ammo),/warnings list/);
+ assert.equal(validateData(withLoc({warnings:[]}),ammo),true);
  for(const method of [undefined,null,'','island','Mainland'])assert.throws(()=>validateData(guide,[{...ammo[0],method}]));
  for(const method of Object.keys(AMMO_METHODS))assert.equal(validateData(guide,[{...ammo[0],method}]),true);
 });

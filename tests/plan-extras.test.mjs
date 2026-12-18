@@ -12,7 +12,7 @@ const app=appSource(),html=text('index.html');
 const small={
  ...guide,
  items:[{id:'ore',name:'Ore'},{id:'bar',name:'Bar'},{id:'cap',name:'Cap'},{id:'plan',name:'Plan'}],
- locations:[{id:'forge',name:'Forge',postcode:'12',pin:[100,100]},{id:'shed',name:'Shed',postcode:'34',postcodeType:'closest',warning:'Often robbed.',warningTitle:'Rob zone'}],
+ locations:[{id:'forge',name:'Forge',postcode:'12',pin:[100,100]},{id:'shed',name:'Shed',postcode:'34',postcodeType:'closest',warnings:[{title:'Leadership only',text:'Locked.'},{title:'Rob zone',text:'Often robbed.'}]}],
  benches:[{id:'forge-bench',name:'Forge',locationId:'forge'},{id:'shed-bench',name:'Gun bench',locationId:'shed'}],
  playerPrices:[{itemId:'ore',clean:10},{itemId:'bar',clean:[40,60],dirty:25},{itemId:'cap',clean:{buy:[1,2],sell:5}},{id:'gun',name:'Gun',category:'guns',clean:9000}]
 };
@@ -56,7 +56,7 @@ test('the plan lists each bench once, smelting first, with what is made there',(
  const stops=planStops(small,smallRecipes,plan,view.steps);
  assert.deepEqual(stops.map(s=>s.name),['Forge','Gun bench']);
  assert.deepEqual(stops[0],{benchId:'forge-bench',name:'Forge',locationId:'forge',postcode:'12',postcodeType:'',warning:'',onMap:true,recipes:['Bar']});
- assert.deepEqual(stops[1],{benchId:'shed-bench',name:'Gun bench',locationId:'shed',postcode:'34',postcodeType:'closest',warning:'Rob zone',onMap:false,recipes:['Gun','Knife']});
+ assert.deepEqual(stops[1],{benchId:'shed-bench',name:'Gun bench',locationId:'shed',postcode:'34',postcodeType:'closest',warning:'Leadership only · Rob zone',onMap:false,recipes:['Gun','Knife']});
 });
 test('smelting that is not needed, or not broken down, adds no stop',()=>{
  const plan=[{recipeId:'knife',quantity:1}];

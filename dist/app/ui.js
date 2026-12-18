@@ -1,5 +1,5 @@
 // Small pieces every page uses: the toast, copying, postcode tags, and how names, times and money are written.
-import {formatDuration,esc,fmt} from '../core.js';
+import {formatDuration,esc,fmt,locationWarnings} from '../core.js';
 import {$,itemName} from './state.js';
 export const status=(message,error=false)=>{$('#status').textContent=message;$('#status').classList.toggle('error',error);};
 export const duration=seconds=>formatDuration(seconds);
@@ -7,7 +7,7 @@ export const postalLabel=location=>location.postcode===''?'No postal':location.p
 // A postcode tag copies its number, ready to paste into the in-game GPS. Locations without a number stay plain labels.
 const COPY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 export const postalTag=location=>{const text=postalLabel(location).toUpperCase()+' '+esc(location.postcode);return /\d/.test(location.postcode)?`<button type="button" class="tag" data-copy-postal="${esc(location.postcode)}" title="Copy postcode" aria-label="${esc(postalLabel(location))} ${esc(location.postcode)}, copy">${text}${COPY_ICON}</button>`:`<span class="tag">${text}</span>`;};
-export const warningBanner=location=>location.warning?`<div class="warning-banner" role="note"><strong>⚠ ${esc(location.warningTitle||'Rob zone')}</strong><span>${esc(location.warning)}</span></div>`:'';
+export const warningBanner=location=>locationWarnings(location).map(w=>`<div class="warning-banner" role="note"><strong>⚠ ${esc(w.title)}</strong><span>${esc(w.text)}</span></div>`).join('');
 // Material names link to their page: how to get it and what else uses it.
 export const materialLink=id=>`<a class="material-link" href="#materials/${esc(id)}">${esc(itemName(id))}</a>`;
 // A short confirmation near the bottom of the screen, where it is visible however far down the page you are.
