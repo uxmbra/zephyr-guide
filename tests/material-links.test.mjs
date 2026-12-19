@@ -53,7 +53,7 @@ test('an item can point to the Gathering guides that say where to find it',()=>{
 test('materials lists link with recipeHash and reveal the recipe they open',()=>{
  // The Materials page, the plan list and "Where it goes" all mark their links so the page scrolls to the recipe and highlights it.
  assert.match(app,/const link=\(r,text,note\)=>`<li><a class="item-link" href="\$\{esc\(recipeHash\(r\)\)\}" data-reveal>/);
- assert.match(app,/<a href="\$\{esc\(recipeHash\(r\)\)\}" data-reveal>\$\{esc\(r\.name\)\}<\/a>/);
+ assert.match(app,/<a href="\$\{esc\(recipeHash\(r\)\)\}" data-reveal>\$\{recipeIconTag\(r\)\}\$\{esc\(r\.name\)\}<\/a>/);
  assert.match(app,/function gotoRecipe\(id\)\{const r=recipes\.find\(r=>r\.id===id\);S\.revealHash=recipeHash\(r\);navigate\(S\.revealHash\);\}/);
  assert.match(app,/\|\|reveal&&revealRecipe\(r\.recipeId\)/);
  assert.doesNotMatch(app,/href="#\$\{esc\(r\.categoryId\)\}\/\$\{esc\(r\.id\)\}"/,'build recipe links with recipeHash');

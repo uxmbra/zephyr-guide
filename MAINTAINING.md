@@ -123,6 +123,20 @@ Every photo also needs a small copy in `dist/images/thumbs/`, which is what page
 
 It adds the thumbnails that are missing and removes ones whose photo is gone (it needs Pillow: `python3 -m pip install Pillow`). Add `--all` to remake every thumbnail, which is only needed after replacing a photo under the same filename. The tests fail, and name this command, if a thumbnail is missing. The JSON still points at the full photo; the guide works out the thumbnail's address itself.
 
+## Item icons
+
+Materials, recipes and substance guides can show their picture from the in-game inventory: on the Materials page, beside every ingredient, in the recipe picker and calculator, in the plan and in search. Anything without an icon yet simply shows none, so they can be added a few at a time.
+
+To add one, save the inventory picture (a PNG with a clear background, any size) and run:
+
+    python3 scripts/add-icon.py "Gold Ingot.png" gold-ingot
+    python3 scripts/add-icon.py 5.56.png ammo-556x45 ammo-cayo-556x45
+    python3 scripts/add-icon.py "Coke Bag.png" cocaine
+
+The ID is the one in the guide's address (`#materials/gold-ingot`, `#ammo/ammo-556x45`) or a substance (`meth`, `cocaine`, `weed`, `lsd`). The script trims the picture to the item, saves a 96 px square WebP in `dist/icons/items/`, and adds `"icon": "icons/items/<id>.webp"` to that entry in the data. Name several IDs to share one picture. Running it again replaces the picture.
+
+A recipe rarely needs an icon of its own: it borrows the icon of the material it makes (smelting) or, failing that, of the blueprint it uses, which pictures the gun. Ammo, and melee, heist and business items made without a blueprint, need their own. The tests check that every icon named exists and that no file in `dist/icons/items/` is left unused. The offline copy saves every icon on the first visit.
+
 ## Guide steps
 
 In a guide's `steps` text, each line is one numbered step. A line that ends in a colon, such as `Growing the weed:`, becomes a small heading instead, and the numbering starts again under it. Use this to split a long guide into stages.

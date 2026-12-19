@@ -88,6 +88,7 @@
   },
   {
     "id": "ammo-556x45",
+    "icon": "icons/items/ammo-556x45.webp",
     "name": "5.56x45",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -291,6 +292,7 @@
   },
   {
     "id": "ammo-cayo-556x45",
+    "icon": "icons/items/ammo-556x45.webp",
     "name": "5.56x45",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",

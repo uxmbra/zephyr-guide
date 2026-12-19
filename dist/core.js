@@ -422,6 +422,19 @@ export function expandPlan(recipes,plan,inventory={},methods={}){
 }
 // A guide picture is a photo (src) or a spot on the city map (pin), never both.
 const validGuideImages=value=>Array.isArray(value)&&!value.some(image=>!image||typeof image!=='object'||(image.pin!==undefined?image.src!==undefined||!validPin(image.pin):typeof image.src!=='string'||!image.src||!safeImage(image.src))||typeof (image.title??'')!=='string'||typeof (image.alt??'')!=='string'||typeof (image.detail??'')!=='string');
+// In-game inventory icons: a material, recipe or substance guide can name one as "icon": "icons/items/<name>.webp".
+// scripts/add-icon.py makes the picture and sets the field.
+export const safeIcon=value=>typeof value==='string'&&/^icons\/items\/[a-z0-9-]+\.webp$/.test(value);
+export const itemIcon=(guide,itemId)=>guide.items.find(i=>i.id===itemId)?.icon||'';
+// A recipe shows its own icon, else the icon of the material it makes (smelting), else of the blueprint it uses, which pictures the gun.
+export function recipeIcon(guide,r){
+  if(!r)return '';
+  if(r.icon)return r.icon;
+  const made=r.outputItemId?itemIcon(guide,r.outputItemId):'';
+  if(made)return made;
+  for(const i of r.ingredients||[])if(i.itemId.endsWith('-blueprint')&&itemIcon(guide,i.itemId))return itemIcon(guide,i.itemId);
+  return '';
+}
 export function safeImage(value){return typeof value==='string'&&(value===''||/^https:\/\//i.test(value)||/^images\/[a-z0-9_./-]+\.(png|jpe?g|webp|gif)$/i.test(value)&&!value.includes('..'));}
 // Pass {links:false} to check guide.json on its own, before the recipe files are loaded.
 export function validateData(guide,recipes,{links=true}={}){
@@ -432,7 +445,7 @@ export function validateData(guide,recipes,{links=true}={}){
     if(!guide[field]||typeof guide[field]!=='object'||Array.isArray(guide[field]))fail('The '+label+' guides must be an object.');
     for(const [id,entry] of Object.entries(guide[field])){
       if(!Object.hasOwn(sections,id)||!entry||typeof entry!=='object'||Array.isArray(entry))fail('Invalid '+label+' guide.');
-      for(const [key,value] of Object.entries(entry)){if(key==='images'){if(!validGuideImages(value))fail('Guide images need an HTTPS URL or images/ path.');continue;}if(key==='status'||key==='notice'){if(typeof value!=='string'||(key==='status'&&value.length>40))fail('A guide status must be short plain text and a notice plain text.');continue;}if(!GUIDE_TEXT_FIELDS.includes(key)||typeof value!=='string')fail('Guide sections must contain plain text.');}
+      for(const [key,value] of Object.entries(entry)){if(key==='images'){if(!validGuideImages(value))fail('Guide images need an HTTPS URL or images/ path.');continue;}if(key==='icon'){if(!safeIcon(value))fail('An icon must be written icons/items/<name>.webp.');continue;}if(key==='status'||key==='notice'){if(typeof value!=='string'||(key==='status'&&value.length>40))fail('A guide status must be short plain text and a notice plain text.');continue;}if(!GUIDE_TEXT_FIELDS.includes(key)||typeof value!=='string')fail('Guide sections must contain plain text.');}
     }
   }
   if(guide.heistGuides!==undefined){
@@ -450,6 +463,7 @@ export function validateData(guide,recipes,{links=true}={}){
   for(const c of guide.categories)if(c?.hidden!==undefined&&typeof c.hidden!=='boolean')fail('A category\'s "hidden" must be true or false.');
   if(guide.hiddenPages!==undefined&&(!Array.isArray(guide.hiddenPages)||!guide.hiddenPages.every(id=>Object.hasOwn(EXTRA_PAGES,id)&&id!=='home')))fail('hiddenPages must list pages by name: '+Object.keys(EXTRA_PAGES).filter(id=>id!=='home').join(', ')+'.');
   for(const key of ['categories','items','locations','benches']){ids[key]=new Set();for(const row of guide[key]){if(!row||typeof row.id!=='string'||!/^[a-z0-9-]+$/.test(row.id)||!row.name||typeof row.name!=='string'||ids[key].has(row.id))fail('Invalid or duplicate ID/name in '+key+'.');ids[key].add(row.id);}}
+  for(const item of guide.items)if(item.icon!==undefined&&!safeIcon(item.icon))fail(item.name+' has an icon that is not written icons/items/<name>.webp.');
   for(const item of guide.items)if(item.sellPrice!==undefined&&(!Number.isSafeInteger(item.sellPrice)||item.sellPrice<0))fail(item.name+' needs a sell price in whole dollars.');
   for(const item of guide.items)if(item.gathering!==undefined&&(!Array.isArray(item.gathering)||item.gathering.some(id=>!Object.hasOwn(GATHERING_METHODS,id))||new Set(item.gathering).size!==item.gathering.length))fail(item.name+' has a gathering list that names an unknown Gathering guide. Use: '+Object.keys(GATHERING_METHODS).join(', ')+'.');
   if(guide.playerPrices!==undefined){
@@ -484,6 +498,7 @@ export function validateData(guide,recipes,{links=true}={}){
   for(const r of recipes)if(r?.categoryId==='ammo'&&!Object.hasOwn(AMMO_METHODS,r.method))fail('Ammo recipes require a crafting method: mainland or cayo.');
   for(const r of recipes)if(r?.categoryId==='substances'&&!Object.hasOwn(SUBSTANCE_SECTIONS,r.substance))fail('Substance recipes require a section: meth, cocaine, weed or lsd.');
   for(const r of recipes){if(!r||typeof r.id!=='string'||!/^[a-z0-9-]+$/.test(r.id)||seen.has(r.id)||typeof r.name!=='string'||!r.name.trim())fail('Recipes need unique IDs and names.');seen.add(r.id);if(r.craftTimeSeconds===null){if(!guide.pendingCraftTimeRecipeIds?.includes(r.id))fail('Craft time is required for '+r.name+'.');}else if(!Number.isSafeInteger(r.craftTimeSeconds)||r.craftTimeSeconds<1||r.craftTimeSeconds>86400)fail('Craft time must be a whole number of seconds from 1 to 86,400 for '+r.name+'.');if(!ids.categories.has(r.categoryId)||(r.benchId!==null&&!ids.benches.has(r.benchId)))fail('Recipe references an unknown category or bench.');if(!Number.isSafeInteger(r.outputQuantity)||r.outputQuantity<1||r.outputQuantity>MAX_QUANTITY)fail('Recipe output must be a positive whole number up to 1,000,000.');if(!Array.isArray(r.ingredients)||!r.ingredients.length)fail('Recipes need at least one ingredient.');const ing=new Set();for(const i of r.ingredients){if(!ids.items.has(i.itemId)||ing.has(i.itemId)||!Number.isSafeInteger(i.quantity)||i.quantity<1||i.quantity>MAX_QUANTITY)fail('Ingredient IDs must exist, appear once, and have positive whole quantities up to 1,000,000.');ing.add(i.itemId);}}
+  for(const r of recipes)if(r.icon!==undefined&&!safeIcon(r.icon))fail(r.name+' has an icon that is not written icons/items/<name>.webp.');
   for(const r of recipes)if(r.outputItemId!==undefined&&!ids.items.has(r.outputItemId))fail(r.name+' produces an unknown item.');
   if(links)for(const p of guide.playerPrices||[])if(p.recipeId!==undefined){if(!recipes.some(r=>r.id===p.recipeId))fail('Player price names an unknown recipe: '+p.recipeId+'.');if(!priceCategory(p,guide,recipes))fail('Player price '+p.recipeId+' needs a category of '+Object.keys(PRICE_CATEGORIES).join(', ')+'.');}
   if(links)for(const entry of guide.heistGuides||[])for(const id of entry.itemIds||[])if(!recipes.some(r=>r.id===id&&r.categoryId==='heist'))fail('Heist guide '+entry.name+' links to '+id+', which is not a heist item recipe.');
