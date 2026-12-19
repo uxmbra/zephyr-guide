@@ -1031,3 +1031,19 @@ main[data-page=home] .page-heading{display:none}
 @media print{.to-top,.steps-progress,.price-jump{display:none}}
 .guide-notice{margin:0 0 18px;padding:14px 18px;border:1px solid var(--gold-line);border-radius:var(--radius);background:var(--gold-soft);line-height:1.6}
 .guide-notice p{margin:0}.guide-notice p+p{margin-top:6px;color:var(--muted)}
+/* In-game inventory icons beside materials, recipes and substances (scripts/add-icon.py). Anything without one shows none. */
+.item-icon{flex:none;object-fit:contain;vertical-align:middle}
+.item-icon.small{width:1.7em;height:1.7em;margin:-.3em .3em -.25em 0}
+button>.item-icon.small,.item-link>.item-icon.small{margin:-6px 0}
+.item-icon.medium,.item-icon.large{padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.item-icon.medium{width:42px;height:42px}
+.item-icon.large{width:64px;height:64px;padding:5px;border-radius:14px}
+h2>.item-icon{margin:-6px 12px -4px 0}
+/* Icon on the left, the name and its detail stacked beside it and centred against the icon. */
+.material-chip:has(.item-icon),#search-results a:has(.item-icon){display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:10px;row-gap:0}
+.material-chip:has(.item-icon)>:not(.item-icon),#search-results a:has(.item-icon)>:not(.item-icon){grid-column:2}
+.material-chip:has(.item-icon)>span,#search-results a:has(.item-icon)>span{grid-row:2}
+.material-chip:has(.item-icon)>small,#search-results a:has(.item-icon)>small{grid-row:3}
+.material-chip>.item-icon,#search-results a>.item-icon{grid-row:1/-1;align-self:center}
+.material-chip>.item-icon{width:36px;height:36px;padding:2px}
+#search-results a>.item-icon{margin:0;width:30px;height:30px}

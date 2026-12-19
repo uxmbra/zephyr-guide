@@ -1,6 +1,7 @@
 // Keeps a copy of the guide on the device so it opens with no connection.
 //
-// What is saved: the page, its styles and scripts, the font and icons, the home page's city outline, every data file and the small copy of every photo
+// What is saved: the page, its styles and scripts, the font and icons, the home page's city outline, every data file, the in-game item icons
+// the data names and the small copy of every photo
 // are saved when the guide is first opened. Full-size photos and pieces of the city map are saved as they are viewed.
 //
 // What a visitor gets, by kind of file:
@@ -28,6 +29,8 @@ function thumbnails(text){
   for(const [,name] of text.matchAll(/"images\/(?!thumbs\/)([^"]+)\.(?:png|jpe?g|webp|gif)"/gi))files.add('images/thumbs/'+name+'.webp');
   return [...files];
 }
+// The in-game item icons a data file names. They are a few KB each, so every one is saved with the rest.
+function itemIcons(text){return [...text.matchAll(/"(icons\/items\/[a-z0-9-]+\.webp)"/g)].map(m=>m[1]);}
 async function save(){
   const cache=await caches.open(CACHE);
   const page=await fetch(pageKey,{cache:'no-cache'});
@@ -36,17 +39,22 @@ async function save(){
   await cache.put(pageKey,page);
   // The city outline is only named in theme.css, which the list from index.html does not look inside.
   const files=new Set([...pageFiles(html),'data/changelog.json','city-outline.webp']);
+  let guideText='';
   try{
     const response=await fetch('data/guide.json',{cache:'no-cache'});
     if(response.ok){
-      const text=await response.clone().text();
+      const text=guideText=await response.clone().text();
       await cache.put(new URL('data/guide.json',scope).href,response);
       for(const category of JSON.parse(text).categories||[])if(/^[a-z0-9-]+\.json$/.test(category.file))files.add('data/'+category.file);
       for(const thumb of thumbnails(text))files.add(thumb);
     }
   }catch{}
   // One missing file must not stop the rest being saved; anything missed is saved the next time it is used.
-  await Promise.all([...files].map(async file=>{try{const url=new URL(file,scope).href,response=await fetch(url,{cache:'no-cache'});if(response.ok)await cache.put(url,response);}catch{}}));
+  // The data files are read as they arrive for the item icons they name, which are saved after them.
+  const icons=new Set();
+  const saveAll=files=>Promise.all([...files].map(async file=>{try{const url=new URL(file,scope).href,response=await fetch(url,{cache:'no-cache'});if(!response.ok)return;if(file.startsWith('data/'))for(const icon of itemIcons(await response.clone().text()))icons.add(icon);await cache.put(url,response);}catch{}}));
+  for(const icon of itemIcons(guideText))icons.add(icon);
+  await saveAll(files);await saveAll(icons);
 }
 self.addEventListener('install',event=>event.waitUntil(save().then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

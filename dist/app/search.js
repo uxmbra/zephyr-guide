@@ -2,11 +2,20 @@
 import {esc,searchGuide} from '../core.js';
 import {$,guide,recipes} from './state.js';
 import {navigate} from './router.js';
+import {icon,itemIconTag,recipeIconTag} from './ui.js';
+// A result for a material, recipe or substance guide shows its in-game icon, when it has one.
+function resultIcon(hash){
+  const [section,id]=hash.slice(1).split('/');
+  if(!id)return '';
+  if(section==='materials')return itemIconTag(id);
+  if(section==='substances')return icon(guide.substanceGuides?.[id]?.icon);
+  return recipeIconTag(recipes.find(r=>r.id===id&&r.categoryId===section));
+}
 function renderSearch(){
   const input=$('#search-input'),results=$('#search-results'),query=input.value.trim();
   const matches=guide&&query?searchGuide(query,guide,recipes):[];
   results.hidden=!query;
-  results.innerHTML=matches.length?`<ul>${matches.map(m=>`<li><a href="${esc(m.hash)}"><span>${esc(m.label)}</span><small>${esc(m.detail)}</small></a></li>`).join('')}</ul>`:query?'<p class="muted">Nothing matches that. Try a recipe, material, guide, bench or postcode.</p>':'';
+  results.innerHTML=matches.length?`<ul>${matches.map(m=>`<li><a href="${esc(m.hash)}">${resultIcon(m.hash)}<span>${esc(m.label)}</span><small>${esc(m.detail)}</small></a></li>`).join('')}</ul>`:query?'<p class="muted">Nothing matches that. Try a recipe, material, guide, bench or postcode.</p>':'';
   input.setAttribute('aria-expanded',String(!results.hidden));
 }
 function closeSearch(){$('#search-input').value='';renderSearch();}

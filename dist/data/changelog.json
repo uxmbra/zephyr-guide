@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-19-in-game-icons-for-materials-guns-and-amm",
+    "date": "2026-12-19",
+    "title": "In-game icons for materials, guns and ammo",
+    "notes": [
+      "Materials, recipes, your plan and search now show the item's picture from the in-game inventory.",
+      "The first ones are in: Iron, Steel, Rubber, Carbon Fiber, Gold and Silver Ingots, the AP Pistol, 5.56x45 ammo, Cocaine and Weed. More are on the way."
+    ]
+  },
+  {
     "id": "2026-12-19-the-ammo-benches-may-move",
     "date": "2026-12-19",
     "title": "The ammo benches may move",

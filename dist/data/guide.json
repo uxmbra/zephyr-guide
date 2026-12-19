@@ -110,6 +110,7 @@
     },
     {
       "id": "iron",
+      "icon": "icons/items/iron.webp",
       "name": "Iron",
       "sellPrice": 210
     },
@@ -144,14 +145,17 @@
     },
     {
       "id": "steel",
+      "icon": "icons/items/steel.webp",
       "name": "Steel"
     },
     {
       "id": "rubber",
+      "icon": "icons/items/rubber.webp",
       "name": "Rubber"
     },
     {
       "id": "gold-ingot",
+      "icon": "icons/items/gold-ingot.webp",
       "name": "Gold Ingot",
       "sellPrice": 335
     },
@@ -189,6 +193,7 @@
     },
     {
       "id": "carbon-fiber",
+      "icon": "icons/items/carbon-fiber.webp",
       "name": "Carbon Fiber"
     },
     {
@@ -265,6 +270,7 @@
     },
     {
       "id": "silver-ingot",
+      "icon": "icons/items/silver-ingot.webp",
       "name": "Silver Ingot",
       "sellPrice": 225
     },
@@ -382,6 +388,7 @@
     },
     {
       "id": "ap-pistol-blueprint",
+      "icon": "icons/items/ap-pistol-blueprint.webp",
       "name": "AP Pistol Blueprint"
     },
     {
@@ -1274,6 +1281,7 @@
       "notice": "Meth is disabled in the city for now.\nThe new Meth system has not been added yet, and the old system no longer works because its tables have been removed."
     },
     "cocaine": {
+      "icon": "icons/items/cocaine.webp",
       "overview": "Gather the requirements, head to one of the coke islands, pick coca leaves, then process them into Fresh Cocaine Bricks and take them to the lab.",
       "requirements": "Coca Leaves (picked on the islands)\nCement (8 bags per 200 leaves)\nGasoline (1 per 10 Coca Blend)\nHydrochloric Acid (1 per 2 Coca Paste)\nEmpty bags (take them to the lab with the bricks)",
       "locations": "Island 1: Above Cayo Perico.\nIsland 2 (hidden): In line with the mining area, a few hundred metres out to sea.\nIsland 3: Top right of the map.\nIsland 4: Left side of the map, in line with Zancudo.\nCoke lab: Postal 720.",
@@ -1319,6 +1327,7 @@
       ]
     },
     "weed": {
+      "icon": "icons/items/weed.webp",
       "overview": "The full weed run: collect seeds, grow and look after 12 plants until harvest, then bag the buds at the weed lab. A grow takes about two hours from planting to harvest.",
       "requirements": "12 Plant Pots ($250 each)\n3 Water ($1,500 each)\n3 Fertilizer ($1,500 each)\n1 Shears ($150)\n1 Shovel ($275)\n12 Seeds (free at postal 3031; how many you can collect depends on your level, 1 to 10)\nEmpty Baggies for bagging, 2 per bud ($50 each)\nEverything except the seeds is sold at Smoke on the Water, postal 308.",
       "locations": "Seeds: Postal 3031, off the Senora Freeway on Mount Chiliad. Collect them underneath the white tarp.\nSmoke on the Water: Postal 308, Vespucci Beach, on the corner of Goma St and Melanoma St. Opening hours change, but daytime is your best bet.\nWeed lab: Postal 707, the big barn. The bagging and rolling benches are at the tables in the back.",
