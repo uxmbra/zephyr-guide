@@ -24,6 +24,8 @@ test('ammo recipes are split into Mainland and Cayo crafting methods',()=>{
  assert.deepEqual(locationWarnings(mainland).map(w=>w.title),['Leadership only']);
  assert.deepEqual(locationWarnings(loc).map(w=>w.title),['Leadership only','Rob zone']);
  for(const l of [mainland,loc])assert.match(l.warnings[0].text,/leadership of the gangs that hold the ammo vendors/);
+ // It is not yet known whether these benches stay or are replaced by new ones, and both say so.
+ for(const l of [mainland,loc])assert.match(l.warnings[0].text,/don't know yet if this bench will stay/);
  assert.match(loc.warnings[1].text,/rob zone/i);
  assert.equal(warningTitles(loc),'Leadership only · Rob zone');
  assert.equal(warningTitles({}),'');
