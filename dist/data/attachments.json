@@ -37,6 +37,7 @@
   },
   {
     "id": "attachment-extended-pistol-clip",
+    "icon": "icons/items/attachment-extended-pistol-clip.webp",
     "name": "Extended Pistol Clip (Pistols)",
     "categoryId": "attachments",
     "benchId": "attachments-1007",
@@ -73,6 +74,7 @@
   },
   {
     "id": "attachment-suppressor",
+    "icon": "icons/items/attachment-suppressor.webp",
     "name": "Suppressor (Pistol/SMG)",
     "categoryId": "attachments",
     "benchId": "attachments-1007",
@@ -109,6 +111,7 @@
   },
   {
     "id": "attachment-extended-smg-clip",
+    "icon": "icons/items/attachment-extended-pistol-clip.webp",
     "name": "Extended SMG Magazine",
     "categoryId": "attachments",
     "benchId": "attachments-1007",
@@ -145,6 +148,7 @@
   },
   {
     "id": "attachment-extended-rifle-clip",
+    "icon": "icons/items/attachment-extended-rifle-clip.webp",
     "name": "Extended Rifle Clip",
     "categoryId": "attachments",
     "benchId": "attachments-1007",

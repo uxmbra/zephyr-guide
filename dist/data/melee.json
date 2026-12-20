@@ -1,6 +1,7 @@
 [
   {
     "id": "melee-baseball-bat",
+    "icon": "icons/items/melee-baseball-bat.webp",
     "name": "Baseball Bat",
     "categoryId": "melee",
     "benchId": "melee-906",
@@ -49,6 +50,7 @@
   },
   {
     "id": "melee-knife",
+    "icon": "icons/items/melee-knife.webp",
     "name": "Knife",
     "categoryId": "melee",
     "benchId": "melee-906",
@@ -73,6 +75,7 @@
   },
   {
     "id": "melee-brass-knuckles",
+    "icon": "icons/items/melee-brass-knuckles.webp",
     "name": "Brass Knuckles",
     "outputName": "Knuckle Duster",
     "categoryId": "melee",

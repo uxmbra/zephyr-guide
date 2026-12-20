@@ -198,6 +198,7 @@
   },
   {
     "id": "weapon-assault-rifle",
+    "icon": "icons/items/weapon-assault-rifle.webp",
     "name": "Assault Rifle",
     "categoryId": "weapons",
     "tier": 3,
@@ -235,6 +236,7 @@
   },
   {
     "id": "weapon-special-carbine",
+    "icon": "icons/items/weapon-special-carbine.webp",
     "name": "Special Carbine",
     "categoryId": "weapons",
     "tier": 3,
@@ -317,6 +319,7 @@
   },
   {
     "id": "weapon-pump-shotgun",
+    "icon": "icons/items/weapon-pump-shotgun.webp",
     "name": "Pump Shotgun",
     "categoryId": "weapons",
     "tier": 2,
@@ -358,6 +361,7 @@
   },
   {
     "id": "weapon-double-barrel-shotgun",
+    "icon": "icons/items/weapon-double-barrel-shotgun.webp",
     "name": "Double Barrel Shotgun",
     "categoryId": "weapons",
     "tier": 2,
@@ -440,6 +444,7 @@
   },
   {
     "id": "weapon-assault-smg",
+    "icon": "icons/items/weapon-assault-smg.webp",
     "name": "Assault SMG",
     "categoryId": "weapons",
     "tier": 2,
@@ -522,6 +527,7 @@
   },
   {
     "id": "weapon-pump-shotgun-mk2",
+    "icon": "icons/items/weapon-pump-shotgun-mk2.webp",
     "name": "Pump Shotgun MK2",
     "categoryId": "weapons",
     "tier": 2,
@@ -563,6 +569,7 @@
   },
   {
     "id": "weapon-smg",
+    "icon": "icons/items/weapon-smg.webp",
     "name": "SMG",
     "categoryId": "weapons",
     "tier": 2,
@@ -645,6 +652,7 @@
   },
   {
     "id": "weapon-combat-pdw",
+    "icon": "icons/items/weapon-combat-pdw.webp",
     "name": "Combat PDW",
     "categoryId": "weapons",
     "tier": 2,
@@ -686,6 +694,7 @@
   },
   {
     "id": "weapon-sawn-off-shotgun",
+    "icon": "icons/items/weapon-sawn-off-shotgun.webp",
     "name": "Sawn Off Shotgun",
     "categoryId": "weapons",
     "tier": 2,
@@ -850,6 +859,7 @@
   },
   {
     "id": "weapon-machine-pistol",
+    "icon": "icons/items/weapon-machine-pistol.webp",
     "name": "Machine Pistol",
     "categoryId": "weapons",
     "tier": 2,
@@ -891,6 +901,7 @@
   },
   {
     "id": "weapon-tommygun-chrome",
+    "icon": "icons/items/weapon-tommygun-chrome.webp",
     "name": "Tommy Gun",
     "categoryId": "weapons",
     "tier": 2,
@@ -932,6 +943,7 @@
   },
   {
     "id": "weapon-sweeper-shotgun",
+    "icon": "icons/items/weapon-sweeper-shotgun.webp",
     "name": "Sweeper Shotgun",
     "categoryId": "weapons",
     "tier": 2,
@@ -973,6 +985,7 @@
   },
   {
     "id": "weapon-mini-smg",
+    "icon": "icons/items/weapon-mini-smg.webp",
     "name": "Mini SMG",
     "categoryId": "weapons",
     "tier": 2,
@@ -1051,6 +1064,7 @@
   },
   {
     "id": "weapon-musket",
+    "icon": "icons/items/weapon-musket.webp",
     "name": "Musket",
     "categoryId": "weapons",
     "tier": 1,
@@ -1088,6 +1102,7 @@
   },
   {
     "id": "weapon-marksmen-pistol",
+    "icon": "icons/items/weapon-marksmen-pistol.webp",
     "name": "Marksmen Pistol",
     "categoryId": "weapons",
     "tier": 1,
@@ -1162,6 +1177,7 @@
   },
   {
     "id": "weapon-pistol-50",
+    "icon": "icons/items/weapon-pistol-50.webp",
     "name": "Pistol .50",
     "categoryId": "weapons",
     "tier": 1,
@@ -1199,6 +1215,7 @@
   },
   {
     "id": "weapon-revolver",
+    "icon": "icons/items/weapon-revolver.webp",
     "name": "Revolver",
     "categoryId": "weapons",
     "tier": 1,
@@ -1347,6 +1364,7 @@
   },
   {
     "id": "weapon-double-action-revolver",
+    "icon": "icons/items/weapon-double-action-revolver.webp",
     "name": "Double Action Revolver",
     "categoryId": "weapons",
     "tier": 1,
@@ -1384,6 +1402,7 @@
   },
   {
     "id": "weapon-ap-pistol",
+    "icon": "icons/items/weapon-ap-pistol.webp",
     "name": "AP Pistol",
     "categoryId": "weapons",
     "tier": 1,
@@ -1421,6 +1440,7 @@
   },
   {
     "id": "weapon-combat-pistol",
+    "icon": "icons/items/weapon-combat-pistol.webp",
     "name": "Combat Pistol",
     "categoryId": "weapons",
     "tier": 1,
@@ -1458,6 +1478,7 @@
   },
   {
     "id": "weapon-revolver-mk2",
+    "icon": "icons/items/weapon-revolver-mk2.webp",
     "name": "Revolver MK2",
     "categoryId": "weapons",
     "tier": 1,
