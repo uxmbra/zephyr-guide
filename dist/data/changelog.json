@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-20-more-item-icons-ores-ammo-and-guns",
+    "date": "2026-12-20",
+    "title": "More item icons: ores, ammo and guns",
+    "notes": [
+      "Every ore, Copper and Metal Scrap now have icons, along with all seven ammo types.",
+      "21 guns, the Suppressor and Extended Clip attachments, and the Baseball Bat, Knife and Brass Knuckles now show a picture of the item."
+    ]
+  },
+  {
     "id": "2026-12-19-in-game-icons-for-materials-guns-and-amm",
     "date": "2026-12-19",
     "title": "In-game icons for materials, guns and ammo",

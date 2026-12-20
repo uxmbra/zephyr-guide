@@ -1,6 +1,7 @@
 [
   {
     "id": "ammo-9mm",
+    "icon": "icons/items/ammo-9mm.webp",
     "name": "9mm",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -30,6 +31,7 @@
   },
   {
     "id": "ammo-38-lc",
+    "icon": "icons/items/ammo-38-lc.webp",
     "name": ".38 LC",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -59,6 +61,7 @@
   },
   {
     "id": "ammo-44-magnum",
+    "icon": "icons/items/ammo-44-magnum.webp",
     "name": ".44 Magnum",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -118,6 +121,7 @@
   },
   {
     "id": "ammo-45-acp",
+    "icon": "icons/items/ammo-45-acp.webp",
     "name": ".45 ACP",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -147,6 +151,7 @@
   },
   {
     "id": "ammo-50-ae",
+    "icon": "icons/items/ammo-50-ae.webp",
     "name": ".50 AE",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -176,6 +181,7 @@
   },
   {
     "id": "ammo-12-gauge",
+    "icon": "icons/items/ammo-12-gauge.webp",
     "name": "12 Gauge",
     "categoryId": "ammo",
     "benchId": "mainland-ammo",
@@ -205,6 +211,7 @@
   },
   {
     "id": "ammo-cayo-9mm",
+    "icon": "icons/items/ammo-9mm.webp",
     "name": "9mm",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",
@@ -234,6 +241,7 @@
   },
   {
     "id": "ammo-cayo-38-lc",
+    "icon": "icons/items/ammo-38-lc.webp",
     "name": ".38 LC",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",
@@ -263,6 +271,7 @@
   },
   {
     "id": "ammo-cayo-44-magnum",
+    "icon": "icons/items/ammo-44-magnum.webp",
     "name": ".44 Magnum",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",
@@ -322,6 +331,7 @@
   },
   {
     "id": "ammo-cayo-45-acp",
+    "icon": "icons/items/ammo-45-acp.webp",
     "name": ".45 ACP",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",
@@ -351,6 +361,7 @@
   },
   {
     "id": "ammo-cayo-50-ae",
+    "icon": "icons/items/ammo-50-ae.webp",
     "name": ".50 AE",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",
@@ -380,6 +391,7 @@
   },
   {
     "id": "ammo-cayo-12-gauge",
+    "icon": "icons/items/ammo-12-gauge.webp",
     "name": "12 Gauge",
     "categoryId": "ammo",
     "benchId": "cayo-ammo",

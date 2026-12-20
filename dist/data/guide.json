@@ -81,21 +81,25 @@
     },
     {
       "id": "copper",
+      "icon": "icons/items/copper.webp",
       "name": "Copper",
       "sellPrice": 180
     },
     {
       "id": "coal-ore",
+      "icon": "icons/items/coal-ore.webp",
       "name": "Coal Ore",
       "sellPrice": 20
     },
     {
       "id": "copper-ore",
+      "icon": "icons/items/copper-ore.webp",
       "name": "Copper Ore",
       "sellPrice": 25
     },
     {
       "id": "iron-ore",
+      "icon": "icons/items/iron-ore.webp",
       "name": "Iron Ore",
       "sellPrice": 30
     },
@@ -105,6 +109,7 @@
     },
     {
       "id": "gold-ore",
+      "icon": "icons/items/gold-ore.webp",
       "name": "Gold Ore",
       "sellPrice": 50
     },
@@ -132,6 +137,7 @@
     },
     {
       "id": "silver-ore",
+      "icon": "icons/items/silver-ore.webp",
       "name": "Silver Ore",
       "sellPrice": 40
     },
@@ -218,6 +224,7 @@
     },
     {
       "id": "metal-scrap",
+      "icon": "icons/items/metal-scrap.webp",
       "name": "Metal Scrap"
     },
     {

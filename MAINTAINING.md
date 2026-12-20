@@ -135,6 +135,8 @@ To add one, save the inventory picture (a PNG with a clear background, any size)
 
 The ID is the one in the guide's address (`#materials/gold-ingot`, `#ammo/ammo-556x45`) or a substance (`meth`, `cocaine`, `weed`, `lsd`). The script trims the picture to the item, saves a 96 px square WebP in `dist/icons/items/`, and adds `"icon": "icons/items/<id>.webp"` to that entry in the data. Name several IDs to share one picture. Running it again replaces the picture.
 
+Some icons come from the open-source ox_inventory and lation_mining scripts rather than from in-game screenshots. `dist/icons/items/CREDITS.md` says which, and their licence (`GPL-3.0.txt`) sits beside it; both must stay with the icons. When a real in-game picture replaces one of them, take its name off the list in CREDITS.md.
+
 A recipe rarely needs an icon of its own: it borrows the icon of the material it makes (smelting) or, failing that, of the blueprint it uses, which pictures the gun. Ammo, and melee, heist and business items made without a blueprint, need their own. The tests check that every icon named exists and that no file in `dist/icons/items/` is left unused. The offline copy saves every icon on the first visit.
 
 ## Guide steps

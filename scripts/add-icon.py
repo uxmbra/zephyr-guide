@@ -59,8 +59,8 @@ def set_icon(text, pattern, icon):
     if existing:
         body = body[:existing.start()] + '"icon": ' + json.dumps(icon) + body[existing.end():]
         return text[:match.end()] + body + text[end:]
-    indent = match.group("indent")
-    return text[:match.end()] + "\n" + indent + '"icon": ' + json.dumps(icon) + "," + body + text[end:]
+    indent, eol = match.group("indent"), "\r\n" if "\r\n" in text else "\n"
+    return text[:match.end()] + eol + indent + '"icon": ' + json.dumps(icon) + "," + body + text[end:]
 
 
 def main(args):
@@ -74,12 +74,14 @@ def main(args):
         sys.exit("IDs are lowercase letters, numbers and dashes: " + ", ".join(bad))
     icon = "icons/items/" + ids[0] + ".webp"
     files = [data / "guide.json"] + [data / c["file"] for c in json.loads((data / "guide.json").read_text(encoding="utf-8"))["categories"]]
-    texts = {f: f.read_text(encoding="utf-8") for f in files}
+    # newline="" keeps each file's own line endings (some are CRLF).
+    read = lambda f: f.open(encoding="utf-8", newline="").read()
+    texts = {f: read(f) for f in files}
     for item_id in ids:
         done = False
         for f, text in texts.items():
             # A material or recipe: {"id": "steel", ...}. A substance guide: "cocaine": { inside substanceGuides.
-            patterns = [r'\{\s*\n(?P<indent>[ \t]*)"id":\s*"' + item_id + r'",']
+            patterns = [r'\{\s*?\r?\n(?P<indent>[ \t]*)"id":\s*"' + item_id + r'",']
             if f.name == "guide.json":
                 patterns.append(r'"substanceGuides":\s*\{[^\0]*?\n(?P<indent0>[ \t]*)"' + item_id + r'":\s*\{(?=\s*\n(?P<indent>[ \t]*)")')
             for pattern in patterns:
@@ -94,8 +96,9 @@ def main(args):
             sys.exit(f"No material, recipe or substance guide has the ID {item_id}. Nothing was changed.")
     save_picture(source, ids[0])
     for f, text in texts.items():
-        if text != f.read_text(encoding="utf-8"):
-            f.write_text(text, encoding="utf-8")
+        if text != read(f):
+            with f.open("w", encoding="utf-8", newline="") as out:
+                out.write(text)
     print(f"Saved dist/{icon} for " + ", ".join(ids))
 
 

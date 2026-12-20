@@ -13,7 +13,7 @@ const named=[
  ...Object.entries({...guide.substanceGuides,...guide.gatheringGuides}).map(([id,g])=>[id,g.icon]),
 ].filter(([,icon])=>icon!==undefined);
 const folder=new URL('icons/items/',dist);
-const files=()=>fs.existsSync(folder)?fs.readdirSync(folder).filter(name=>!name.startsWith('.')):[];
+const files=()=>fs.existsSync(folder)?fs.readdirSync(folder).filter(name=>name.endsWith('.webp')):[];
 
 test('every icon the data names is a small picture in dist/icons/items',()=>{
  assert.ok(named.length>=10);
@@ -39,11 +39,13 @@ test('a recipe shows its own icon, else what it makes, else the blueprint it use
  assert.equal(recipeIcon(g,{outputItemId:'steel',ingredients:[{itemId:'iron'}]}),'');
  assert.equal(recipeIcon(g,undefined),'');
 });
-test('the real data: ammo has its own icon, guns borrow their blueprint\'s and smelting its ingot\'s',()=>{
+test('the real data: ammo and guns have their own icons, a gun without one borrows its blueprint\'s, smelting its ingot\'s',()=>{
  const byId=id=>recipes.find(r=>r.id===id);
  assert.equal(recipeIcon(guide,byId('ammo-556x45')),'icons/items/ammo-556x45.webp');
  assert.equal(recipeIcon(guide,byId('ammo-cayo-556x45')),'icons/items/ammo-556x45.webp');
- assert.equal(recipeIcon(guide,byId('weapon-ap-pistol')),itemIcon(guide,'ap-pistol-blueprint'));
+ // A gun with a picture of its own shows the gun; one without would show its blueprint.
+ assert.equal(recipeIcon(guide,byId('weapon-ap-pistol')),'icons/items/weapon-ap-pistol.webp');
+ assert.equal(recipeIcon(guide,{...byId('weapon-ap-pistol'),icon:undefined}),itemIcon(guide,'ap-pistol-blueprint'));
  assert.equal(recipeIcon(guide,recipes.find(r=>r.categoryId==='smelting'&&r.outputItemId==='gold-ingot')),itemIcon(guide,'gold-ingot'));
 });
 test('a badly written icon is refused when the data is checked',()=>{
@@ -66,4 +68,9 @@ test('every page that names a material or recipe can show its icon',()=>{
  assert.match(app('guides.js'),/icon\(entry\.icon,'medium'\)/,'a substance guide');
  // The name is always written beside an icon, so screen readers skip the picture.
  assert.match(app('ui.js'),/<img class="item-icon \$\{size\}" src="\$\{esc\(src\)\}" alt=""/);
+});
+test('icons from other projects keep their credit and licence beside them',()=>{
+ const credits=fs.readFileSync(new URL('CREDITS.md',folder),'utf8');
+ assert.match(credits,/ox_inventory/);assert.match(credits,/lation_mining/);
+ assert.match(fs.readFileSync(new URL('GPL-3.0.txt',folder),'utf8'),/GNU GENERAL PUBLIC LICENSE\s+Version 3/);
 });

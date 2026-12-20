@@ -54,7 +54,7 @@ test('the first visit saves everything the guide needs to open with no connectio
  for(const src of referenced)assert.ok(saved.includes(thumbFor(src)),thumbFor(src));
  assert.ok(saved.includes('city-outline.webp'),'the city outline on the home page');
  // The in-game item icons, wherever the data names them (guide.json for materials, a recipe file for ammo).
- const icons=fs.readdirSync(new URL('icons/items/',dist));
+ const icons=fs.readdirSync(new URL('icons/items/',dist)).filter(name=>name.endsWith('.webp'));
  assert.ok(icons.length>=10);
  for(const name of icons)assert.ok(saved.includes('icons/items/'+name),'icons/items/'+name);
  // Full-size photos are only saved once they have been looked at.
