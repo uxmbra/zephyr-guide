@@ -1,5 +1,14 @@
 [
   {
+    "id": "2027-01-01-the-guide-s-maintainer-is-taking-a-break",
+    "date": "2027-01-01",
+    "title": "The guide's maintainer is taking a break",
+    "notes": [
+      "A notice at the top of every page says the maintainer is taking a break from FiveM and Zephyr.",
+      "The guide still gets updated as players send in what they see. If something is wrong, tap contact via Discord in that notice."
+    ]
+  },
+  {
     "id": "2026-12-20-more-item-icons-ores-ammo-and-guns",
     "date": "2026-12-20",
     "title": "More item icons: ores, ammo and guns",

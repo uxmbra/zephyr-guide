@@ -47,6 +47,7 @@ if(toTop){
 }
 $('#copy-discord').onclick=async e=>{const status=$('#copy-discord-status');try{await navigator.clipboard.writeText(e.currentTarget.dataset.username);status.textContent='Copied.';}catch{status.textContent='Copy failed. The username is uxmbra.';}};
 $('#feedback').onclick=()=>$('#feedback-dialog').showModal();
+$('#maintainer-contact').onclick=()=>$('#feedback-dialog').showModal();
 // Manage guide data is a maintainer tool: open the guide with ?edit to show it.
 $('#manage').hidden=!EDITING;
 // The editor's code is fetched when it is asked for, so visitors never download it.
